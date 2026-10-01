@@ -624,7 +624,7 @@ export function createSolarRenderer(canvas) {
     earthAnalogue: textureLoader.load('./assets/textures/earth-analogue-albedo-generated-v1.png'),
     moonColor: textureLoader.load('./assets/textures/moon-lroc-color-2048.jpg'),
     moonElevation: textureLoader.load('./assets/textures/moon-lola-elevation-1024.jpg'),
-    marsLike: textureLoader.load('./assets/textures/mars-like-albedo-gpt-image-2.png'),
+    marsLike: textureLoader.load('./assets/textures/mars-like-albedo-gpt-image-2.webp'),
     gasGiant: textureLoader.load('./assets/textures/gas-giant-albedo-generated-v1.png'),
     iceGiant: textureLoader.load('./assets/textures/ice-giant-albedo-generated-v1.png'),
     superEarth: textureLoader.load('./assets/textures/super-earth-albedo-generated-v1.png'),

@@ -15,3 +15,6 @@ for(const name of ['stylized-ocean-texture-tile','ship-damage-vfx-sheet','floati
 // Runtime uses hero-web.png and adventure-chart.jpg; preserve those optimized versions.
 rmSync('dist/client/games/tides/landing/tides-of-infamy-hero.png',{force:true});
 rmSync('dist/client/games/tides/assets/map/adventure-chart.png',{force:true});
+
+// Same dimensions, lighter runtime encoding; original retained in source.
+rmSync('dist/client/games/spacetime-lab/assets/textures/mars-like-albedo-gpt-image-2.png',{force:true});
