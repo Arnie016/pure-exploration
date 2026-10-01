@@ -1,0 +1,12 @@
+{
+  "source": "https://github.com/Arnie016/galevein-stormflight",
+  "commit": "e56401e9ddb296a45048554c1adacf499a009dab",
+  "edition": "Public Sablewing release",
+  "hub_adaptations": [
+    "Shared capture and sound hooks",
+    "HUD spacing",
+    "Same-device duel wording retained"
+  ],
+  "previous_bundle_preserved": true,
+  "full_campaign_and_duel": "NOT_TESTED"
+}

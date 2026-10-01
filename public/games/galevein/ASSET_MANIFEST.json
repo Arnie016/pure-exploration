@@ -1,0 +1,337 @@
+{
+  "artifact": "Galevein: Stormflight public demo",
+  "generatedAt": "2026-08-31T08:59:58.777Z",
+  "policy": "explicit allowlist; no retired prototype rigs, source packs, reports, or local production sources",
+  "files": [
+    {
+      "path": ".nojekyll",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "assets/galevein_sablewing.glb",
+      "bytes": 4278588,
+      "sha256": "32bcf1ca5feb22537a94cb3bb4c548c215103e9498c5bc50c84e4c2e529576f0"
+    },
+    {
+      "path": "audio/amb_sea.mp3",
+      "bytes": 257088,
+      "sha256": "67289d5fc2c4836bf48cfd867056b81675cb2a77139dcde55b8b5f89974a4932"
+    },
+    {
+      "path": "audio/crash.mp3",
+      "bytes": 14151,
+      "sha256": "6a0c0a76a93c7cdf0969a90880ad51634d25f70b0ef1451b6c7df71af6ebb576"
+    },
+    {
+      "path": "audio/detected.mp3",
+      "bytes": 9449,
+      "sha256": "6c2c6e3d1eabd129b418c402c55eb031c21ac590bb5b4f908feb0840294e4464"
+    },
+    {
+      "path": "audio/flap.mp3",
+      "bytes": 9135,
+      "sha256": "e10f97b0f72153285e241b83d31c1ca6caca80b5fc9e46c7935bea8c3dc957c1"
+    },
+    {
+      "path": "audio/menu_music_cc0.mp3",
+      "bytes": 926741,
+      "sha256": "3f25710090659287e3f184a2968af8c965b1480eb6d7665b0a0c43866eb8af85"
+    },
+    {
+      "path": "audio/music_tension.mp3",
+      "bytes": 240789,
+      "sha256": "fd97a4f5cf3e5c85d65c55e47c0c1f93c5ee98fed0749b9ae4ee71107f2f5785"
+    },
+    {
+      "path": "audio/ring.mp3",
+      "bytes": 18226,
+      "sha256": "748288b8d03041b03673a540d4238d92c2b95fc386c75fd1cd640c3482f882ae"
+    },
+    {
+      "path": "audio/thunder.mp3",
+      "bytes": 61902,
+      "sha256": "b2077a83cb9b0bb5bf30bc06deaabad68c91aaf1234180d620993999cd7c4824"
+    },
+    {
+      "path": "audio/wind.mp3",
+      "bytes": 257088,
+      "sha256": "ffc752cfde9440004aebe89c219e3a95120f9f4ac42e8618abbc9a3a5fe023a7"
+    },
+    {
+      "path": "audio/zap.mp3",
+      "bytes": 10076,
+      "sha256": "65940fc34d084f67eff155fc77c820072825675d53182dc938d13617e5f7dbad"
+    },
+    {
+      "path": "GPU_COMPUTE_PROVENANCE.md",
+      "bytes": 1718,
+      "sha256": "3cc5d181e6bae59ad0555b1ac8488576c414e4bbbc84552975b6d42bd6bea6dc"
+    },
+    {
+      "path": "index.html",
+      "bytes": 336298,
+      "sha256": "ab045c51ff982f4fe1cd038c11333ca61ac148311d177365ede30a3ef0d5725d"
+    },
+    {
+      "path": "licenses/gpujs-2.24.0-MIT.txt",
+      "bytes": 1072,
+      "sha256": "b5a4c63459a9411286766fd3b0a1a5ffdfe8533d7dd3d8295b0b51d7193aa8c7"
+    },
+    {
+      "path": "licenses/poseidon-MIT.txt",
+      "bytes": 1067,
+      "sha256": "453959c42b49782fa6e3154fbba21720582694547e073e0647de1d042522c424"
+    },
+    {
+      "path": "licenses/three-r184-MIT.txt",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
+      "path": "licenses/wyvern-animated-CC-BY-4.0.txt",
+      "bytes": 984,
+      "sha256": "f1e7f218d5aad2643b4c0e432cdfd74a83a1c8fc406d0037e8c3d5389f3ac9b0"
+    },
+    {
+      "path": "OCEAN_PROVENANCE.md",
+      "bytes": 2697,
+      "sha256": "f88c6c4ff38c559c83edc4de3305318eb2b73306d267f74789b9c3ba5c57c7cd"
+    },
+    {
+      "path": "README.md",
+      "bytes": 18072,
+      "sha256": "530254d5776400881cea280b7c2d23a3d011452fbf019b12df60603451d0196e"
+    },
+    {
+      "path": "RELEASE_READINESS.md",
+      "bytes": 24734,
+      "sha256": "5782a6f371f2f2e7383cc08d7886a30752d782479066e997f24569dba558240e"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 3387,
+      "sha256": "dd2f9d1602842ffe4a1d8ba654429fbad86f65563e6a01d3f764ac521f578d1f"
+    },
+    {
+      "path": "utils/BufferGeometryUtils.js",
+      "bytes": 31768,
+      "sha256": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6"
+    },
+    {
+      "path": "vendor/draco/draco_decoder.js",
+      "bytes": 512465,
+      "sha256": "8625489da79a805f4f2a7d511c3e52d8b4085608a9d2a4d5f4f9de5db0aea04f"
+    },
+    {
+      "path": "vendor/draco/draco_decoder.wasm",
+      "bytes": 192420,
+      "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac"
+    },
+    {
+      "path": "vendor/draco/draco_wasm_wrapper.js",
+      "bytes": 58456,
+      "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6"
+    },
+    {
+      "path": "vendor/DRACOLoader.js",
+      "bytes": 13637,
+      "sha256": "cc54e930544deb21180d2b3425138556b7e4d27a01c8f58caf132eb8d8b731a5"
+    },
+    {
+      "path": "vendor/GLTFLoader.js",
+      "bytes": 109831,
+      "sha256": "32e8ea1535e3016302dec82371beccd60e9cd371ee09fd8daee2ac45e8148a56"
+    },
+    {
+      "path": "vendor/gpujs/gpu-browser-2.24.0.min.js",
+      "bytes": 640086,
+      "sha256": "68d8be4bcb15e755d396268b9045fa6e157a818701237e72df2f8f9ea38991ed"
+    },
+    {
+      "path": "vendor/poseidon-ocean/atmosphere.js",
+      "bytes": 2156,
+      "sha256": "664b3a69c9bea7adabb03cb4804be25b42edf354d1253ca5bf0ae1fcd1df9e3b"
+    },
+    {
+      "path": "vendor/poseidon-ocean/detailTexture.js",
+      "bytes": 10793,
+      "sha256": "98e0080aed7f78f36ebcc90ae61397616a20187bb0c94d9b5939964457f2786d"
+    },
+    {
+      "path": "vendor/poseidon-ocean/fft.js",
+      "bytes": 5815,
+      "sha256": "2f8e95db5137c26880ba4d505338610e0125f9cfe04c97b6b261637ea5712418"
+    },
+    {
+      "path": "vendor/poseidon-ocean/gaussianNoise.js",
+      "bytes": 1886,
+      "sha256": "315120cb6d9c6fb6bb5495e763b2e7e2c2ca600cd26a5b478c126bf694db6281"
+    },
+    {
+      "path": "vendor/poseidon-ocean/maps.js",
+      "bytes": 2650,
+      "sha256": "787b1c6221ad5c6a0d50a3a97ae20ad275376e75b5e3ebafd2602895587c11ae"
+    },
+    {
+      "path": "vendor/poseidon-ocean/Ocean.js",
+      "bytes": 4357,
+      "sha256": "124124b31e89c6e8567d522151c03ba22b1cf84af20e2d73ac8247280677d820"
+    },
+    {
+      "path": "vendor/poseidon-ocean/OceanCascade.js",
+      "bytes": 1800,
+      "sha256": "91fffde4ceb1e7c9cb494d21c79d7c0da9b8528243cd4d6c9aa66a78d8e8648a"
+    },
+    {
+      "path": "vendor/poseidon-ocean/oceanGrid.js",
+      "bytes": 3576,
+      "sha256": "06c42608882e20743814e98479841463fd3f74c000a0528872a59cecc2c9f423"
+    },
+    {
+      "path": "vendor/poseidon-ocean/oceanSurfaceMaterial.js",
+      "bytes": 77133,
+      "sha256": "9fdc164a99da517780b1d76757831cb37f4f7636946c48ae2930ecee79fc83f6"
+    },
+    {
+      "path": "vendor/poseidon-ocean/params.js",
+      "bytes": 22294,
+      "sha256": "d5eda6e83cc36e7875248557536d7256f22af28f3fce8a9a95f089f0147740f6"
+    },
+    {
+      "path": "vendor/poseidon-ocean/spectrum.js",
+      "bytes": 16925,
+      "sha256": "69a9b7a98f827aa24c2492af61245124467f5c2ef8d9f37c0d7d22cfda7daba1"
+    },
+    {
+      "path": "vendor/poseidon-ocean/water.js",
+      "bytes": 3154,
+      "sha256": "6889a78c24ff4e73dc16c62e878bf18ae4743c3aa4cd87dc361476a88e0e7b38"
+    },
+    {
+      "path": "vendor/poseidon-r184/three.core.js",
+      "bytes": 1427503,
+      "sha256": "8e9859d01fe1b91b0f486dd7d0109c0aba76258e885764fa905609eb18c91d3b"
+    },
+    {
+      "path": "vendor/poseidon-r184/three.tsl.js",
+      "bytes": 33614,
+      "sha256": "e6c3b8f03ef9e4a2fdf5500db72399a2e36574287e55190c9e641bc72968e436"
+    },
+    {
+      "path": "vendor/poseidon-r184/three.webgpu.js",
+      "bytes": 2061465,
+      "sha256": "444f623f1dc99228ee6fc68b68f83a8e1741059363df9796c48a68925ca05363"
+    },
+    {
+      "path": "vendor/three.module.js",
+      "bytes": 1284652,
+      "sha256": "5916c8dfb5f4e3eede312de305345868d4a0a8105383b080c6985565d6e79b46"
+    },
+    {
+      "path": "world-expansion/data/chapters.json",
+      "bytes": 7451,
+      "sha256": "1effe1a2610f3ad44255fc9b037ac90c75d4b3c36bebc5b1feccf26fd7d76230"
+    },
+    {
+      "path": "world-expansion/data/regions.json",
+      "bytes": 5884,
+      "sha256": "b3bcc9ef9f534c4b4ccb0b000208209c615783c47d203fc78d683ee58777c534"
+    },
+    {
+      "path": "world-expansion/modules/atmosphereProfile.js",
+      "bytes": 2141,
+      "sha256": "03c46c983af438a5be4bf628c7acf91c2df0d6cc524d30db0106fb80b55f7498"
+    },
+    {
+      "path": "world-expansion/modules/chapterDirector.js",
+      "bytes": 13251,
+      "sha256": "74b87ab79f57da60b00e958652037739ac283dade9c9f661c105a6daeaedab32"
+    },
+    {
+      "path": "world-expansion/modules/cinematicDof.js",
+      "bytes": 4700,
+      "sha256": "cd7fc0d30ea02b7b9882504ef8693d013f9c2a246f63c27c5d0682c5060161fc"
+    },
+    {
+      "path": "world-expansion/modules/crownfallRange.js",
+      "bytes": 23331,
+      "sha256": "826102f1de0c5f3e3562461c0e123c9a624f17693856c05108c9a8092020d6c4"
+    },
+    {
+      "path": "world-expansion/modules/dragonRigs.js",
+      "bytes": 1487,
+      "sha256": "a5e7bc5779dc922e8698a8a7ad9da423a387a0f1061b22977f1f2b74749f17af"
+    },
+    {
+      "path": "world-expansion/modules/galeveinPoseidonSky.js",
+      "bytes": 2845,
+      "sha256": "cce49f990795423dfeb4d7cd899f376a09b4f5c3b2a088e7b06ea76e9e6e6c10"
+    },
+    {
+      "path": "world-expansion/modules/gameStructure.js",
+      "bytes": 8203,
+      "sha256": "18e9745c8a81a1d72435355f5a9cf0eb928b8945714006bb839ab96f9020f39d"
+    },
+    {
+      "path": "world-expansion/modules/gpuAtmosphereField.js",
+      "bytes": 12694,
+      "sha256": "414e4da58d2106102cc8d6f083f39186e673b225d2ea610460c96ac27b840b53"
+    },
+    {
+      "path": "world-expansion/modules/hearthDecision.js",
+      "bytes": 4649,
+      "sha256": "bf9dad232e66d02b6cfaec5586459b2dd833dc5a3fb657a88a27607037217261"
+    },
+    {
+      "path": "world-expansion/modules/horizonDirector.js",
+      "bytes": 24427,
+      "sha256": "d2dbee1104936334d9b5111390733dd4d8454fa62a35cccefd30e27c908bbf12"
+    },
+    {
+      "path": "world-expansion/modules/keeperHollowBiome.js",
+      "bytes": 32114,
+      "sha256": "3140af5736fed9800867c28a7a1f6bf1c814f6e1888310a8799ee6c17a0c7db6"
+    },
+    {
+      "path": "world-expansion/modules/landmarkPath.js",
+      "bytes": 11082,
+      "sha256": "31021eca0c5d6053b8ccefdf28de4f6d65973698382bda1a63264f8be7f110bb"
+    },
+    {
+      "path": "world-expansion/modules/lobbyHub.js",
+      "bytes": 10893,
+      "sha256": "28f79ada182206a85b63cb38ebe66c6fcfd969e3b1c7a1ae774c6f55c07c8d14"
+    },
+    {
+      "path": "world-expansion/modules/localDuel.js",
+      "bytes": 16123,
+      "sha256": "7c9fd068970298f6f15c980d96b04dfe0ea2fa130a6646416d38e7e103b973d1"
+    },
+    {
+      "path": "world-expansion/modules/meadowPerch.js",
+      "bytes": 7504,
+      "sha256": "01540bdbd588a9e34551d51624f1147e97792bbf955eff8a4d4e1f81f9e88fe1"
+    },
+    {
+      "path": "world-expansion/modules/poseidonOceanLayer.js",
+      "bytes": 10946,
+      "sha256": "b698b576045ed112ba16c0da515d4ba7cebfe7675c29d0ca122148c6e4a9439b"
+    },
+    {
+      "path": "world-expansion/modules/proceduralLandmarks.js",
+      "bytes": 64707,
+      "sha256": "f079eec963ef0e63ad3e733b88b630fbe23253df81fbffabd86815fd5874af2b"
+    },
+    {
+      "path": "world-expansion/modules/serpentCoast.js",
+      "bytes": 13786,
+      "sha256": "ab7751deb5f3dee96482e5528f9188c5fc0f77d8506aa03fd0b017ef84176f3c"
+    },
+    {
+      "path": "world-expansion/modules/windField.js",
+      "bytes": 4190,
+      "sha256": "0757d0cd3904a254505db4f8bd0190e3775500a554370686da183a4dac543314"
+    }
+  ]
+}

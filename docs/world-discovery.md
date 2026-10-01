@@ -94,3 +94,9 @@ Hub capture and sound hooks are restored. Camera/settings, rank/coaching, route 
 Publication and complete flight assessment remain separate. The initial storm flight renders locally inside the hub. Full flight, all twenty lessons, and human gameplay assessment remain NOT_TESTED. Source-comparison, asset optimization and audio checks are in the task proof folder.
 
 Phone opening now uses compact flight choices above the hub portal cards. Desktop storm departure and cockpit view were exercised; screenshots saved outside the web checkout. Full takeoff/landing, all lessons and human comprehension remain NOT_TESTED. TypeScript and production build passed.
+
+### Distinct public Galevein release
+
+Recovered Arnie016/galevein-stormflight at e56401e9ddb296a45048554c1adacf499a009dab. This is a distinct 67-file public runtime, not the earlier dragon-storm-game index. It includes Sablewing, authored regions, five story chapters, a practice cove, local duel transport, self-hosted Three.js/Draco and a Poseidon ocean with WebGL fallback. Original third-party notices and license files are retained. The previous hub bundle is backed up in task staging.
+
+The public source opening and Story render were reviewed. Inside the hub, Practice launches, one ring registers, and V changes CHASE to RIDE. The hub capture/sound hooks and HUD spacing are restored; the flight plan is compact at 390x844. A known browser-injected MutationObserver exception remains separate from game source. Full campaign, duel, browser compatibility, sound listening and human gameplay assessment remain NOT_TESTED. No internet multiplayer server was configured. The pirategame repository returns an empty-repository response.

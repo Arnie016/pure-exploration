@@ -1,6 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "game": "Galevein: Stormflight",
+  "journeyProfile": "authored-ten-minute-flight-v1",
+  "maxDurationSeconds": 600,
   "totalBeacons": 12,
   "tutorialRings": 3,
   "chapters": [
@@ -8,7 +10,11 @@
       "id": "first_flight",
       "index": 0,
       "roman": "I",
-      "title": "FIRST FLIGHT",
+      "title": "FIRST BOND",
+      "timeWindowSeconds": [0, 90],
+      "humanCue": "Feel Sablewing's wingbeat; let the three low rings teach the cove's rhythm.",
+      "phasePromise": "Learn her weight, not a list of buttons.",
+      "reward": "Sablewing trusts the saddle.",
       "regionId": "wake_cove",
       "storyBeat": "bond_dragon",
       "beaconRange": null,
@@ -20,36 +26,32 @@
         "narrative": "Galevein trusts the saddle. The cove is behind you."
       },
       "loss": {
-        "conditions": [
-          "crash",
-          "dragon_down"
-        ],
+        "conditions": ["crash", "dragon_down"],
         "narrative": "The stacks reclaim another attempt."
       },
       "hud": {
-        "chapterLabel": "Chapter I · First Flight",
-        "objectiveTemplate": "I · learn to fly — rings {tutorialDone}/3",
-        "goalText": "Clear three practice rings in the cove",
+        "chapterLabel": "First Bond",
+        "objectiveTemplate": "Stay with Sablewing. Rings {tutorialDone}/3",
+        "goalText": "Follow three low wind rings and learn her rhythm",
         "distanceLabel": "Next ring",
         "showHeightAboveWater": false,
-        "subHints": [
-          "Feel beat and brake before open water"
-        ]
+        "subHints": ["Three low rings wake in sequence"]
       },
-      "storyLine": "Three rings. Learn her weight before the open water.",
-      "popupOnEnter": "CHAPTER I · FIRST FLIGHT"
+      "storyLine": "Rook, breathe with her. Three rings, then the open water.",
+      "popupOnEnter": "FIRST BOND"
     },
     {
       "id": "home_waters",
       "index": 1,
       "roman": "II",
-      "title": "HOME WATERS",
+      "title": "THREE LIGHTS",
+      "timeWindowSeconds": [90, 210],
+      "humanCue": "The fog brightens wherever the old lighthouse vanes remember the wind.",
+      "phasePromise": "Relight a safe road for the fishing coast.",
+      "reward": "The drowned coast answers your echo.",
       "regionId": "keeper_shallows",
-      "storyBeat": "destroy_tower",
-      "beaconRange": [
-        1,
-        4
-      ],
+      "storyBeat": "rebuild_trust",
+      "beaconRange": [1, 4],
       "requiresTutorialRings": false,
       "unlockAtScore": 0,
       "win": {
@@ -58,36 +60,32 @@
         "narrative": "The inner road opens. Echo carries farther than fear."
       },
       "loss": {
-        "conditions": [
-          "shot_down",
-          "nightfall_before_beacon_4"
-        ],
+        "conditions": ["shot_down", "nightfall_before_beacon_4"],
         "narrative": "The keepers hold the shallows."
       },
       "hud": {
-        "chapterLabel": "Chapter II · Home Waters",
-        "objectiveTemplate": "II · home waters — beacons {score}/4 · echo at 1",
-        "goalText": "Reach four beacons through the keeper shallows",
+        "chapterLabel": "Three Lights",
+        "objectiveTemplate": "Wake the lighthouse road. Signals {score}/4",
+        "goalText": "Echo through the fog and wake the four coastal lights",
         "distanceLabel": "Next beacon",
         "showHeightAboveWater": true,
-        "subHints": [
-          "Press C to echo — lights reveal the road"
-        ]
+        "subHints": ["Echo-sense reveals what the fog hides"]
       },
-      "storyLine": "Echo through the rain. The first lights are still slow.",
-      "popupOnEnter": "CHAPTER II · HOME WATERS"
+      "storyLine": "Three lighthouses are dark. Give the coast its horizon back.",
+      "popupOnEnter": "THREE LIGHTS"
     },
     {
       "id": "serpent_run",
       "index": 2,
       "roman": "III",
-      "title": "SERPENT RUN",
+      "title": "THE LOST WING",
+      "timeWindowSeconds": [210, 330],
+      "humanCue": "Take the high air, listen for the lone hearth, then decide whether to answer.",
+      "phasePromise": "Follow a strange echo to a dragon left behind.",
+      "reward": "Neris, a young Tidevein, joins your flight.",
       "regionId": "serpent_reach",
       "storyBeat": "thread_canyon",
-      "beaconRange": [
-        5,
-        8
-      ],
+      "beaconRange": [5, 8],
       "requiresTutorialRings": false,
       "unlockAtScore": 4,
       "win": {
@@ -96,76 +94,66 @@
         "narrative": "The canyon spits you onto the cinder coast alive."
       },
       "loss": {
-        "conditions": [
-          "shot_down",
-          "nightfall_before_beacon_8"
-        ],
+        "conditions": ["shot_down", "nightfall_before_beacon_8"],
         "narrative": "The serpent closes its jaws."
       },
       "hud": {
-        "chapterLabel": "Chapter III · Serpent Run",
-        "objectiveTemplate": "III · Serpent Run — beacons {score}/8 · dive and flock",
-        "goalText": "Thread three canyon gates and reach beacon eight",
+        "chapterLabel": "The Lost Wing",
+        "objectiveTemplate": "Follow the answering echo. Signals {score}/8",
+        "goalText": "Map the harbor from 120m and answer the Last Hearth",
         "distanceLabel": "Next beacon",
         "showHeightAboveWater": true,
-        "subHints": [
-          "Thread canyon gates for cover",
-          "Climb over harbor works — collect altitude"
-        ]
+        "subHints": ["Canyon gates are optional cover rewards", "Beacon eight opens after 120m AGL and a Last Hearth choice"]
       },
-      "storyLine": "The canyon tightens. Dive, pull out, and break their lock.",
-      "popupOnEnter": "CHAPTER III · SERPENT RUN"
+      "storyLine": "That echo is not a lighthouse. Something alive is calling back.",
+      "popupOnEnter": "THE LOST WING"
     },
     {
       "id": "long_night",
       "index": 3,
       "roman": "IV",
-      "title": "THE LONG NIGHT",
+      "title": "STORMWAKE PURSUIT",
+      "timeWindowSeconds": [330, 465],
+      "humanCue": "The three wind shrines are feeding the pursuit; break their hold on the valley.",
+      "phasePromise": "Protect Neris while the Keeper net closes.",
+      "reward": "The Tempest Gate road opens.",
       "regionId": "rib_wastes",
-      "storyBeat": "thread_ribs",
-      "beaconRange": [
-        9,
-        11
-      ],
+      "storyBeat": "destroy_tower",
+      "beaconRange": [9, 11],
       "requiresTutorialRings": false,
       "unlockAtScore": 8,
       "win": {
         "condition": "beacons_reached",
         "threshold": 11,
-        "narrative": "Towers fall. The bone arches fade in the rear mirror of rain."
+        "narrative": "The wind shrines fall silent. The bone arches fade behind the rain."
       },
       "loss": {
-        "conditions": [
-          "shot_down",
-          "nightfall_before_beacon_11"
-        ],
+        "conditions": ["shot_down", "nightfall_before_beacon_11"],
         "narrative": "Night takes the wastes before the gate."
       },
       "hud": {
-        "chapterLabel": "Chapter IV · The Long Night",
-        "objectiveTemplate": "IV · the long night — beacons {score}/11",
-        "goalText": "Cross the rib wastes and destroy keeper towers",
+        "chapterLabel": "Stormwake Pursuit",
+        "objectiveTemplate": "Break the pursuit net. Signals {score}/11",
+        "goalText": "Shield Neris and silence the three Keeper wind shrines",
         "distanceLabel": "Next beacon",
         "showHeightAboveWater": false,
-        "subHints": [
-          "Hold X to charge plasma — shatter searchlights",
-          "Press F to hide in the flock"
-        ]
+        "subHints": ["Charged lightning breaks the wind shrines", "The wild flock can hide your wake"]
       },
-      "storyLine": "No more shelter. The keepers turn faster now.",
-      "popupOnEnter": "CHAPTER IV · THE LONG NIGHT"
+      "storyLine": "Neris is with you. Now the whole storm turns to follow.",
+      "popupOnEnter": "STORMWAKE PURSUIT"
     },
     {
       "id": "tempest_gate",
       "index": 4,
       "roman": "V",
-      "title": "TEMPEST GATE",
+      "title": "CROWN OF THE GALE",
+      "timeWindowSeconds": [465, 600],
+      "humanCue": "The Crowned Maw guards the final vane; wait for its breath, then answer with lightning.",
+      "phasePromise": "Face the apex dragon guarding the way home.",
+      "reward": "The pair become a flight, not fugitives.",
       "regionId": "aurora_gate",
       "storyBeat": "nightfall_escape",
-      "beaconRange": [
-        12,
-        12
-      ],
+      "beaconRange": [12, 12],
       "requiresTutorialRings": false,
       "unlockAtScore": 11,
       "win": {
@@ -174,33 +162,26 @@
         "narrative": "The aurora curtain parts. Galevein carries you through."
       },
       "loss": {
-        "conditions": [
-          "shot_down",
-          "nightfall_before_escape"
-        ],
+        "conditions": ["shot_down", "nightfall_before_escape"],
         "narrative": "The gate is lost to nightfall."
       },
       "hud": {
-        "chapterLabel": "Chapter V · Tempest Gate",
-        "objectiveTemplate": "V · reach the Tempest Gate — {score}/12",
-        "goalText": "Reach the final beacon before full nightfall",
+        "chapterLabel": "Crown of the Gale",
+        "objectiveTemplate": "Face the Crowned Maw. Final signal {score}/12",
+        "goalText": "Bring down the apex dragon and cross the Tempest Gate",
         "distanceLabel": "Tempest Gate",
         "showHeightAboveWater": true,
-        "subHints": [
-          "Nightfall accelerates after beacon eleven",
-          "The aurora marks home"
-        ]
+        "subHints": ["Nightfall accelerates after beacon eleven", "The aurora marks home"]
       },
-      "storyLine": "One beacon remains. Reach the aurora before nightfall.",
-      "popupOnEnter": "CHAPTER V · TEMPEST GATE"
+      "storyLine": "The Crowned Maw owns this sky. Tonight, it learns to share it.",
+      "popupOnEnter": "CROWN OF THE GALE"
     }
   ],
   "metaObjectives": {
     "save_dragon": "Wake Galevein in the cove and earn her trust through the first rings.",
     "rebuild": "Cross home waters without losing the Codex to reckless violence.",
-    "rescue": "Find the spared torch in the drowned village — someone still tends a hearth.",
+    "rescue": "Find the spared torch in the drowned village. Someone still tends a hearth.",
     "collect_at_altitude": "Climb above harbor masts and cinder stacks to read the coast.",
-    "destroy_tower": "Charge plasma (X) and shatter keeper searchlights blocking the road.",
-    "thread_ribs": "Fly the ribcage low — thread every arch before the rain closes in."
+    "destroy_tower": "Break the Keeper wind shrines reading your wake with charged lightning."
   }
 }

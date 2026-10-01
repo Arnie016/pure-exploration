@@ -99,13 +99,14 @@ function createRuntime(S, D, landmarkPath, options) {
   function buildState(extra = {}) {
     return {
       tutDone: !!S.tutDone,
-      tutorialDone: (S._tutSeen = extra.tutorialDone ?? S.tutorialDone ?? 0),
+      tutorialDone: extra.tutorialDone ?? S.tutorialDone ?? 0,
       score: S.score ?? 0,
       dayAmount: getDay(),
       finishing: !!S.finishing,
       done: !!S.done,
       cause: S.cause ?? '',
       hp: S.hp ?? 100,
+      flightT: S.flightT ?? 0,
       position: D?.group?.position ?? null,
       target: getTarget(),
       heightAboveWater: getHaw(D?.group?.position),
@@ -134,16 +135,11 @@ function createRuntime(S, D, landmarkPath, options) {
       const distEl = dom.distanceV ?? (typeof document !== 'undefined' ? document.getElementById('distanceV') : null);
       const heightEl = dom.heightV ?? (typeof document !== 'undefined' ? document.getElementById('heightV') : null);
       const beatEl = dom.missionBeat ?? (typeof document !== 'undefined' ? document.getElementById('missionBeat') : null);
+      const cueEl = dom.coachCue ?? (typeof document !== 'undefined' ? document.getElementById('coachCue') : null);
+      const clockEl = dom.journeyClock ?? (typeof document !== 'undefined' ? document.getElementById('journeyClock') : null);
+      const railEl = dom.journeyRail ?? (typeof document !== 'undefined' ? document.getElementById('journeyRail') : null);
 
-      if (objText) {
-        // One plain instruction: what to do next and how far it is. Chapter context lives in the label above.
-        const score = S.score ?? 0, ch = S.chapter ?? 0;
-        const need = [3, 4, 8, 11, 12][Math.min(4, ch)];
-        const action = S.mystLine ? S.mystLine : S.raid ? `Defend Hearthholm · ${S.raidLeft ?? 0} raiders` : ch === 0 ? `Fly through ring ${Math.min(3, (S._tutSeen ?? 0) + 1)} of 3`
-          : score >= 11 ? 'Reach the Tempest Gate'
-          : `Fly to beacon ${score + 1} of ${need}`;
-        objText.innerHTML = `${action}<span class="dist">${hud.distanceText && hud.distanceText !== '—' ? ' · ' + hud.distanceText : ''}</span>`;
-      }
+      if (objText) objText.textContent = hud.missionBeatText || hud.objectiveText;
       if (beaconV) beaconV.textContent = `${S.score ?? 0}/${totalBeacons}`;
       if (chapterEl) chapterEl.textContent = hud.chapterLabel;
       if (distEl) distEl.textContent = hud.distanceText;
@@ -151,10 +147,18 @@ function createRuntime(S, D, landmarkPath, options) {
         heightEl.textContent = hud.heightText ?? '';
         heightEl.style.display = hud.heightText ? '' : 'none';
       }
-      if (beatEl) {
-        const beat = S.raid ? '' : (hud.missionBeatText ?? '');   // nothing competes with the raid
-        beatEl.textContent = beat;
-        beatEl.classList.toggle('on', !!beat);
+      if (beatEl) { beatEl.textContent = ''; beatEl.classList.remove('on'); }
+      if (cueEl) cueEl.textContent = '';
+      if (clockEl) {
+        const remaining = Math.max(0, Math.ceil(hud.journeyRemainingSeconds ?? 0));
+        clockEl.textContent = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+      }
+      if (railEl) {
+        railEl.querySelectorAll('[data-journey-phase]').forEach((node, index) => {
+          node.classList.toggle('done', index < hud.chapterIndex);
+          node.classList.toggle('current', index === hud.chapterIndex);
+          node.setAttribute('aria-current', index === hud.chapterIndex ? 'step' : 'false');
+        });
       }
     },
 
@@ -188,6 +192,10 @@ function createRuntime(S, D, landmarkPath, options) {
     dragonWingspanUnits: _regions?.dragonWingspanUnits ?? 8,
 
     snapshot() {
+      return _director?.snapshot() ?? null;
+    },
+
+    journey() {
       return _director?.snapshot() ?? null;
     }
   };

@@ -1,17 +1,39 @@
 /**
- * Pre-flight lobby hub — Story / Practice / Chapter Select nodes.
- * MVP: DOM overlay + lightweight 3D pillar markers at the hub anchor.
+ * Pre-flight lobby hub — select a route, review its contract, then launch.
+ * The DOM console and lightweight 3D pillar markers keep the choice legible
+ * without adding a second map scene or changing flight simulation code.
  */
 
 import * as THREE from 'three';
 
 export const LOBBY_MODES = Object.freeze({
-  story: { id: 'story', label: 'Story', sub: 'Full beacon road · 12 rings before nightfall' },
-  practice: { id: 'practice', label: 'Practice', sub: 'Wake Cove rings only — no keeper hunt' },
-  chapter: { id: 'chapter', label: 'Chapter Select', sub: 'Jump to a saved chapter checkpoint' }
+  story: {
+    id: 'story', label: 'Story flight', sub: 'Five chapters · about ten minutes',
+    contract: 'Bond, relight the coast, rescue Neris, and face the apex.', kind: 'campaign'
+  },
+  practice: {
+    id: 'practice', label: 'Practice cove', sub: 'Three rings · no pursuit',
+    contract: 'Fly three rings without pursuit.', kind: 'utility'
+  },
+  duel: {
+    id: 'duel', label: 'Stormscar duel', sub: '1v1 · three attacks · first to three',
+    contract: 'Fight above Stormscar Shelf. First to three wins.', kind: 'versus'
+  },
+  chapter: {
+    id: 'chapter', label: 'Checkpoint', sub: 'Continue from a reached chapter',
+    contract: 'Continue from a reached chapter.', kind: 'utility'
+  }
 });
 
-/** Three instanced pillars + platform disc — +2 draw calls, no per-frame alloc. */
+const CHAPTER_NAMES = ['First Bond', 'Three Lights', 'The Lost Wing', 'Stormwake Pursuit', 'Crown of the Gale'];
+
+/**
+ * Authored Wake Perch lobby landmark.
+ *
+ * This is deliberately a place in the world, not three abstract mode-select pillars.
+ * The basalt stack, bronze mooring deck and keeper lamps give the resting dragon a
+ * readable home silhouette while all route selection remains in accessible DOM UI.
+ */
 export class LobbyMarkers {
   /**
    * @param {THREE.Scene} scene
@@ -21,43 +43,56 @@ export class LobbyMarkers {
     this.scene = scene;
     this.anchor = anchor;
     this.root = new THREE.Group();
-    this.root.name = 'LobbyHubMarkers';
+    this.root.name = 'WakePerch';
     this.root.userData.visualOnly = true;
+    this.root.userData.authoredScene = 'wake-perch-v1';
 
-    const platform = new THREE.Mesh(
-      new THREE.CylinderGeometry(58, 62, 1.8, 24),
-      new THREE.MeshStandardMaterial({
-        color: 0x141c2c, emissive: 0x1e2840, emissiveIntensity: 0.35, roughness: 0.92, metalness: 0.08
-      })
-    );
-    platform.position.y = -6;
-    this.root.add(platform);
-
-    const pillarGeo = new THREE.CylinderGeometry(2.8, 3.6, 24, 8);
-    const pillarMat = new THREE.MeshStandardMaterial({
-      color: 0x222a3c, emissive: 0x6a4cff, emissiveIntensity: 1.1, roughness: 0.75, metalness: 0.12
+    this.basalt = new THREE.MeshStandardMaterial({
+      color: 0x17212b, emissive: 0x07131a, emissiveIntensity: 0.12,
+      roughness: 0.96, metalness: 0.02, flatShading: true
     });
-    this.pillars = new THREE.InstancedMesh(pillarGeo, pillarMat, 3);
-    this.pillars.name = 'LobbyPillars';
-    this.root.add(this.pillars);
-
-    this.capGeo = new THREE.CylinderGeometry(4.2, 3.2, 2.4, 8);
-    this.capMat = new THREE.MeshStandardMaterial({
-      color: 0x283048, emissive: 0x9a5cff, emissiveIntensity: 1.6, roughness: 0.6, metalness: 0.2
+    this.bronze = new THREE.MeshStandardMaterial({
+      color: 0x70583d, emissive: 0x171006, emissiveIntensity: 0.08,
+      roughness: 0.76, metalness: 0.22
     });
-    this.caps = [
-      new THREE.Mesh(this.capGeo, this.capMat.clone()),
-      new THREE.Mesh(this.capGeo, this.capMat.clone()),
-      new THREE.Mesh(this.capGeo, this.capMat.clone())
-    ];
-    for (const cap of this.caps) this.root.add(cap);
+    this.lampMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffd6a0, emissive: 0xffb867, emissiveIntensity: 2.1,
+      roughness: 0.42, metalness: 0.06
+    });
+
+    const stack = new THREE.Mesh(new THREE.CylinderGeometry(18, 28, 40, 12, 3), this.basalt);
+    stack.name = 'WakePerch_BasaltStack';
+    stack.position.y = -26;
+    stack.scale.z = 0.82;
+    this.root.add(stack);
+
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(21, 18, 4.5, 12), this.basalt);
+    crown.name = 'WakePerch_Crown';
+    crown.position.y = -5;
+    crown.scale.z = 0.82;
+    this.root.add(crown);
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(28, 1.8, 12), this.bronze);
+    deck.name = 'WakePerch_MooringDeck';
+    deck.position.set(0, -2.2, 30);
+    this.root.add(deck);
+
+    const postGeo = new THREE.CylinderGeometry(0.7, 0.9, 9, 8);
+    this.posts = new THREE.InstancedMesh(postGeo, this.bronze, 4);
+    this.posts.name = 'WakePerch_LampPosts';
+    this.root.add(this.posts);
+
+    const lampGeo = new THREE.OctahedronGeometry(1.45, 0);
+    this.lamps = new THREE.InstancedMesh(lampGeo, this.lampMaterial, 4);
+    this.lamps.name = 'WakePerch_Lamps';
+    this.root.add(this.lamps);
 
     this.offsets = [
-      new THREE.Vector3(-36, 10, 32),
-      new THREE.Vector3(36, 10, 32),
-      new THREE.Vector3(0, 10, -38)
+      new THREE.Vector3(-14, 2.2, 20),
+      new THREE.Vector3(14, 2.2, 20),
+      new THREE.Vector3(-18, 2.2, -9),
+      new THREE.Vector3(18, 2.2, -9)
     ];
-    this.emissive = [0x9a5cff, 0x38e6d0, 0xffbe6a];
     this.matrix = new THREE.Matrix4();
     this.position = new THREE.Vector3();
     this.quaternion = new THREE.Quaternion();
@@ -69,21 +104,19 @@ export class LobbyMarkers {
   }
 
   _applyInstances(t) {
-    for (let i = 0; i < 3; i++) {
-      const bob = Math.sin(t * 1.4 + i * 2.1) * 1.2;
+    for (let i = 0; i < this.offsets.length; i++) {
       this.position.copy(this.offsets[i]);
-      this.position.y += bob;
       this.matrix.compose(this.position, this.quaternion, this.scale);
-      this.pillars.setMatrixAt(i, this.matrix);
-      this.caps[i].position.copy(this.offsets[i]);
-      this.caps[i].position.y = 22 + bob;
-      const pulse = 0.85 + 0.15 * Math.sin(t * 2.2 + i);
-      this.caps[i].material.emissive.setHex(this.emissive[i]);
-      this.caps[i].material.emissiveIntensity = 1.4 * pulse;
+      this.posts.setMatrixAt(i, this.matrix);
+      this.position.y += 5.8;
+      this.scale.setScalar(1 + 0.035 * Math.sin(t * 1.15 + i * 0.7));
+      this.matrix.compose(this.position, this.quaternion, this.scale);
+      this.lamps.setMatrixAt(i, this.matrix);
+      this.scale.setScalar(1);
     }
-    this.pillars.instanceMatrix.needsUpdate = true;
-    const pillarPulse = 0.9 + 0.1 * Math.sin(t * 1.8);
-    this.pillars.material.emissiveIntensity = 0.9 * pillarPulse;
+    this.posts.instanceMatrix.needsUpdate = true;
+    this.lamps.instanceMatrix.needsUpdate = true;
+    this.lampMaterial.emissiveIntensity = 2.0 + 0.16 * Math.sin(t * 1.15);
   }
 
   setVisible(show) {
@@ -101,7 +134,16 @@ export class LobbyMarkers {
   }
 
   snapshot() {
-    return { visible: this._visible, drawCalls: 2, instances: 3 };
+    return {
+      visible: this._visible,
+      scene: 'wake-perch-v1',
+      authored: true,
+      deterministic: true,
+      drawCalls: 5,
+      lamps: 4,
+      anchor: this.root.position.toArray().map((value) => +value.toFixed(1)),
+      palette: ['basalt', 'weathered-bronze', 'warm-keeper-lamp']
+    };
   }
 }
 
@@ -111,7 +153,9 @@ export class LobbyHub {
     this.onSelect = options.onSelect ?? (() => {});
     this.onReturn = options.onReturn ?? (() => {});
     this.markers = options.markers ?? null;
+    this.duelTransport = options.duelTransport === 'server' ? 'server' : 'local';
     this.mode = null;
+    this.selection = null;
     this.chapterPick = 0;
     this._bound = false;
   }
@@ -122,12 +166,7 @@ export class LobbyHub {
     this.root.querySelectorAll('[data-lobby-mode]').forEach((node) => {
       node.addEventListener('click', (e) => {
         e.stopPropagation();
-        const mode = node.dataset.lobbyMode;
-        if (mode === 'chapter') {
-          this._toggleChapterPanel(true);
-          return;
-        }
-        this.select(mode);
+        this.select(node.dataset.lobbyMode);
       });
     });
     const confirm = this.root.querySelector('[data-lobby-chapter-go]');
@@ -141,6 +180,9 @@ export class LobbyHub {
     }
     const back = this.root.querySelector('[data-lobby-chapter-back]');
     if (back) back.addEventListener('click', (e) => { e.stopPropagation(); this._toggleChapterPanel(false); });
+    const launch = this.root.querySelector('[data-lobby-launch]');
+    if (launch) launch.addEventListener('click', (e) => { e.stopPropagation(); this.launch(); });
+    this.select('story');
   }
 
   _toggleChapterPanel(show) {
@@ -149,13 +191,76 @@ export class LobbyHub {
   }
 
   select(mode, extra = {}) {
+    if (!LOBBY_MODES[mode]) return false;
+    if (mode === 'chapter' && extra.chapterIndex == null) {
+      this._toggleChapterPanel(true);
+      return false;
+    }
     this.mode = mode;
+    this.selection = { mode, ...(mode === 'chapter' ? { chapterIndex: Number(extra.chapterIndex) } : {}) };
+    this._toggleChapterPanel(false);
+    this._renderSelection();
+    return true;
+  }
+
+  launch() {
+    if (!this.selection) return false;
     this.markers?.setVisible(false);
-    this.onSelect(mode, extra);
+    this.onSelect(this.selection.mode, this.selection);
+    return true;
+  }
+
+  _renderSelection() {
+    if (!this.root) return;
+    const selected = this.selection;
+    this.root.querySelectorAll('[data-lobby-mode]').forEach((node) => {
+      const on = node.dataset.lobbyMode === selected?.mode;
+      node.classList.toggle('on', on);
+      node.setAttribute('aria-pressed', String(on));
+    });
+    const world = this.root.querySelector('[data-lobby-world]');
+    const contract = this.root.querySelector('[data-lobby-contract]');
+    const launch = this.root.querySelector('[data-lobby-launch]');
+    const statusLabel = this.root.querySelector('[data-lobby-status-label]');
+    const statusValue = this.root.querySelector('[data-lobby-status-value]');
+    const statusNote = this.root.querySelector('[data-lobby-status-note]');
+    const definition = selected ? LOBBY_MODES[selected.mode] : null;
+    if (world) {
+      world.textContent = selected?.mode === 'chapter'
+        ? `Phase · ${CHAPTER_NAMES[selected.chapterIndex] ?? 'First Bond'}`
+        : (definition?.label ?? 'Select a route');
+    }
+    if (contract) {
+      contract.textContent = selected?.mode === 'chapter'
+        ? `Resume ${CHAPTER_NAMES[selected.chapterIndex] ?? 'First Bond'} · checkpoint ready`
+        : (definition?.contract ?? 'Choose a route to prepare the flight contract');
+    }
+    if (launch) {
+      launch.disabled = !selected;
+      launch.textContent = selected?.mode === 'story'
+        ? 'Start story flight'
+        : (selected?.mode === 'duel' ? (this.duelTransport === 'server' ? 'Find online rival' : 'Create local 1v1')
+        : (selected ? 'Fly this route' : 'Choose a route'));
+    }
+    const status = !selected
+      ? ['Next step', 'Choose a route', 'Select story, duel, practice, or a reached checkpoint.']
+      : selected.mode === 'duel'
+      ? (this.duelTransport === 'server'
+        ? ['Selected', 'Online 1v1 matchmaking', 'The match server handles damage, victory, and respawns.']
+        : ['Selected', 'Local 1v1 · two tabs', 'Open a second tab on this device to meet your rival.'])
+      : selected.mode === 'story'
+        ? ['Selected', 'Story flight · five chapters', 'One complete journey from first bond to the apex showdown.']
+        : selected.mode === 'practice'
+          ? ['Selected', 'Practice cove · three rings', 'Learn weight, climbing, diving, and banking without pursuit.']
+          : ['Selected', `${CHAPTER_NAMES[selected.chapterIndex] ?? 'First Bond'} checkpoint`, 'Continue the story from this chapter.'];
+    if (statusLabel) statusLabel.textContent = status[0];
+    if (statusValue) statusValue.textContent = status[1];
+    if (statusNote) statusNote.textContent = status[2];
   }
 
   show() {
     if (this.root) {
+      this.root.classList.add('on');
       this.root.classList.remove('hide');
       this._toggleChapterPanel(false);
     }
@@ -169,14 +274,21 @@ export class LobbyHub {
 
   returnToHub(reason = '') {
     this.mode = null;
+    this.selection = null;
     this.show();
+    this._renderSelection();
     this.onReturn(reason);
   }
 
   snapshot() {
     return {
+      profile: 'wake-perch-operations-v2',
       mode: this.mode,
+      selection: this.selection ? { ...this.selection } : null,
       chapterPick: this.chapterPick,
+      duelTransport: this.duelTransport,
+      primaryModes: ['story', 'duel'],
+      utilityModes: ['practice', 'chapter'],
       visible: this.root ? !this.root.classList.contains('hide') : false,
       markers: this.markers?.snapshot?.() ?? null
     };

@@ -1,7 +1,7 @@
 /**
  * Chapter state machine for Galevein: Stormflight.
  * Owns region gates, objective strings, and win/loss evaluation.
- * Does not touch the DOM — returns HUD payloads for the playability layer.
+ * Does not touch the DOM. returns HUD payloads for the playability layer.
  */
 
 const DEFAULT_TOTAL_BEACONS = 12;
@@ -36,6 +36,8 @@ export class ChapterDirector {
     this.regionById = Object.fromEntries(this.regions.map((region) => [region.id, region]));
     this.totalBeacons = chapterData.totalBeacons ?? DEFAULT_TOTAL_BEACONS;
     this.tutorialRings = chapterData.tutorialRings ?? DEFAULT_TUTORIAL_RINGS;
+    this.journeyProfile = chapterData.journeyProfile ?? 'chapter-route-v1';
+    this.maxDurationSeconds = chapterData.maxDurationSeconds ?? 600;
     this.metaObjectives = chapterData.metaObjectives ?? {};
 
     this.callbacks = {
@@ -198,16 +200,33 @@ export class ChapterDirector {
   buildMissionBeat(chapter, state, vars) {
     const beat = chapter.storyBeat;
     if (beat === 'thread_canyon') {
-      const target = 80;
+      const hearth = state.hearthDecision;
+      if (hearth?.status === 'prompted') {
+        return 'Choose the Last Hearth\'s fate.';
+      }
+      const target = 120;
       const peak = state.altitudePeak ?? 0;
-      if (state.altitudeCollected) return '✓ Coast mapped from above';
-      return `Optional · climb above ${target} m to map the coast`;
+      if (!state.altitudeCollected) return `▲ Rise above the harbor. ${Math.max(0, Math.round(peak))}/${target}m`;
+      if (hearth?.status === 'resolved' && hearth.choice === 'answer') {
+        return '✓ The harbor is mapped. The hearth answers. Beacon eight wakes.';
+      }
+      if (hearth?.status === 'resolved' && hearth.choice === 'silent') {
+        return '✓ The harbor is mapped. The hearth fades behind you. Beacon eight wakes.';
+      }
+      if ((state.score ?? 0) >= 6) {
+        return '◇ The coast is clear below. Find the Last Hearth beneath beacon seven.';
+      }
+      return '✓ You can read the coast now. Follow the vanes to the Last Hearth.';
     }
     if (beat === 'destroy_tower') {
       const td = vars.towersDestroyed ?? 0;
       const need = Math.min(3, state.towerTarget ?? 3);
-      if (td >= need) return `✓ ${need} lights shattered — the shallows go dark`;
-      return `Optional · shatter the keeper lights ${td}/${need} · hold X`;
+      if (td >= need) return 'The last shrine is quiet. Reach the final vane.';
+      return `Silence the wind shrines. ${td}/${need}`;
+    }
+    if (beat === 'nightfall_escape') {
+      if (state.apexDefeated) return 'Cross the final vane.';
+      return `Break the Crowned Maw. ${Math.max(0, state.apexHp ?? 10)}/${state.apexMaxHp ?? 10} resolve`;
     }
     const meta = this.metaObjectives[beat];
     if (meta && chapter.index > 0 && chapter.index < 4) return meta;
@@ -231,6 +250,7 @@ export class ChapterDirector {
     const objectiveText = fillTemplate(hud.objectiveTemplate ?? '', vars);
     const distance = this.computeDistance(state.position, state.target);
     const missionBeatText = this.buildMissionBeat(chapter, state, vars);
+    const elapsedSeconds = clamp(state.flightT ?? 0, 0, this.maxDurationSeconds);
 
     return {
       chapterIndex: chapter.index,
@@ -244,7 +264,7 @@ export class ChapterDirector {
       goalText: hud.goalText ?? '',
       distanceM: distance,
       distanceLabel: hud.distanceLabel ?? 'Next objective',
-      distanceText: distance != null ? `${Math.round(distance)} m` : '—',
+      distanceText: distance != null ? `${Math.round(distance)} m` : '',
       heightAboveWater: hud.showHeightAboveWater ? (state.heightAboveWater ?? null) : null,
       heightText: hud.showHeightAboveWater && state.heightAboveWater != null
         ? `${Math.max(0, Math.round(state.heightAboveWater))} m AGL`
@@ -253,6 +273,16 @@ export class ChapterDirector {
       storyLine: chapter.storyLine ?? '',
       popupOnEnter: chapter.popupOnEnter ?? '',
       metaObjective: this.metaObjectives[chapter.storyBeat] ?? '',
+      journeyProfile: this.journeyProfile,
+      journeyPhase: chapter.index + 1,
+      journeyTotalPhases: this.chapters.length,
+      journeyElapsedSeconds: elapsedSeconds,
+      journeyRemainingSeconds: Math.max(0, this.maxDurationSeconds - elapsedSeconds),
+      journeyMaxSeconds: this.maxDurationSeconds,
+      timeWindowSeconds: chapter.timeWindowSeconds ?? null,
+      humanCue: chapter.humanCue ?? '',
+      phasePromise: chapter.phasePromise ?? '',
+      reward: chapter.reward ?? '',
       skyPresetId: region?.skyPreset?.id ?? null,
       ambientLine: region?.ambientLine ?? ''
     };
@@ -268,7 +298,7 @@ export class ChapterDirector {
 
   /**
    * Apply sky preset fields onto a HorizonDirector instance.
-   * Cheap extension — does not allocate per frame.
+   * Cheap extension. does not allocate per frame.
    * @param {import('./horizonDirector.js').HorizonDirector} horizonDirector
    * @param {string} [regionId]
    */
@@ -297,6 +327,16 @@ export class ChapterDirector {
       completed: this.completed,
       failed: this.failed,
       failureReason: this.failureReason,
+      journeyProfile: this.journeyProfile,
+      maxDurationSeconds: this.maxDurationSeconds,
+      phases: this.chapters.map((chapter) => ({
+        id: chapter.id,
+        index: chapter.index,
+        title: chapter.title,
+        timeWindowSeconds: chapter.timeWindowSeconds ?? null,
+        humanCue: chapter.humanCue ?? '',
+        reward: chapter.reward ?? ''
+      })),
       hud: this.lastHud
     };
   }
