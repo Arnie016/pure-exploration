@@ -92,3 +92,5 @@ The runtime includes the new modules and referenced models. Ten PCM sounds were 
 Hub capture and sound hooks are restored. Camera/settings, rank/coaching, route map and instruments reserve space for hub controls. Automatic voice startup is disabled because this hub has no voice bridge; text coaching remains. The authored world brief works without connecting an Azure Maps provider. No paid provider, microphone or cloud progression is activated.
 
 Publication and complete flight assessment remain separate. The initial storm flight renders locally inside the hub. Full flight, all twenty lessons, and human gameplay assessment remain NOT_TESTED. Source-comparison, asset optimization and audio checks are in the task proof folder.
+
+Phone opening now uses compact flight choices above the hub portal cards. Desktop storm departure and cockpit view were exercised; screenshots saved outside the web checkout. Full takeoff/landing, all lessons and human comprehension remain NOT_TESTED. TypeScript and production build passed.
