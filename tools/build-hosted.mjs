@@ -12,3 +12,6 @@ rmSync('dist/client/games/tides/assets/generated/corsair-tides/textures-v3',{rec
 for(const name of ['stylized-ocean-texture-tile','ship-damage-vfx-sheet','floating-shipyard-shop-kiosk','rogue-wave-vfx-sheet','weather-wind-vfx-sheet']){
  rmSync(`dist/client/games/tides/assets/generated/corsair-tides/${name}.png`,{force:true});
 }
+// Runtime uses hero-web.png and adventure-chart.jpg; preserve those optimized versions.
+rmSync('dist/client/games/tides/landing/tides-of-infamy-hero.png',{force:true});
+rmSync('dist/client/games/tides/assets/map/adventure-chart.png',{force:true});

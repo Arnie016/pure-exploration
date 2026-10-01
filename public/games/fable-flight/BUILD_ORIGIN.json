@@ -1,0 +1,13 @@
+{
+  "source": "Original local Fable Flight Trainer project",
+  "original_index_sha256": "d2ca662092ef4995e9ed2c470e4f3bab34c9f0a3be77814611f57fe86693ccea",
+  "adaptations": [
+    "Self-host Three.js r152",
+    "Restore hub capture and sound hooks",
+    "Compress ten PCM effects to MP3 160 kbit/s",
+    "Compress runtime PNG and two embedded GLB textures to WebP quality 95; preserve geometry",
+    "Retain local text coaching; voice and Azure Maps providers are not connected",
+    "Reserve hub HUD space"
+  ],
+  "original_project_modified": false
+}

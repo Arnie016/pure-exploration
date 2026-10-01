@@ -82,3 +82,13 @@ Added `/world/apex-aura` with the original solo first-person boxing game, its 3D
 Local browser evidence: Practice enters Gym Sparring Floor, the round timer advances, movement changes the surface label, a left hook consumes stamina, and Escape opens Pause. Menu returns to the opening. Desktop HUD spacing and phone-width opening were inspected. No missing referenced assets; module syntax and TypeScript pass. Full tournament, successful landed-punch assessment and human gameplay review remain NOT_TESTED. The browser-injected observer exception persists and is recorded separately from game behavior.
 
 Design direction: visitors enter an original boxing arena directly; preserve the game's gold-and-black system and 3D core loop, keep the hub navigation outside the ring HUD, and make Practice the easiest learning route. Screenshots and publication receipts live in the task proof folder.
+
+### Fable Flight refreshed runtime checkpoint
+
+The newer local Trainer has been integrated in the hub working tree. It preserves the six weather scenarios, twenty-lesson curriculum, systems training, flight atlas, cockpit controls, authored landmarks, local reflection and scorecards. Original source is untouched; the prior hub copy is preserved in the task staging folder.
+
+The runtime includes the new modules and referenced models. Ten PCM sounds were encoded as MP3 at 160 kbit/s with matching durations and successful decode checks. Three landing PNGs and two embedded model textures were converted to WebP quality 95; non-image GLB buffer views remain byte-identical. Three.js r152 and its loader remain self-hosted. Fab assets remain incorporated into the game; their source pack is excluded. Attribution is retained.
+
+Hub capture and sound hooks are restored. Camera/settings, rank/coaching, route map and instruments reserve space for hub controls. Automatic voice startup is disabled because this hub has no voice bridge; text coaching remains. The authored world brief works without connecting an Azure Maps provider. No paid provider, microphone or cloud progression is activated.
+
+Publication and complete flight assessment remain separate. The initial storm flight renders locally inside the hub. Full flight, all twenty lessons, and human gameplay assessment remain NOT_TESTED. Source-comparison, asset optimization and audio checks are in the task proof folder.
