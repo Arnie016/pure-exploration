@@ -5,3 +5,20 @@
 
 /* Keep icon and label inside the control at every inherited HUD size. */
 .world-utilities .tree-utility,.world-utilities .help-utility{display:inline-flex!important;align-items:center;justify-content:center;flex-direction:row;flex-wrap:nowrap;line-height:1;min-height:36px}.world-utilities .tree-utility svg,.world-utilities .help-utility svg{flex-shrink:0}.world-utilities .utility-label{white-space:nowrap;line-height:1}
+
+/* A proportionate, static map keeps the two-thumb gesture easy to scan. */
+.help-slide:has(.skyline-input-guide){min-height:370px}
+.help-slide:has(.skyline-input-guide)>img{height:370px}
+.skyline-input-guide{display:grid;gap:10px}
+.help-input-modes{display:flex;gap:8px;flex-wrap:wrap}
+.help-input-modes button[aria-pressed=true]{background:#e7cea0;color:#15222a;border-color:#e7cea0}
+.help-touch-map{display:grid;grid-template-columns:2fr 3fr;border:1px solid #e7cea066;border-radius:10px;overflow:hidden;background:#10242df2}
+.help-touch-map>div{display:flex;flex-direction:column;gap:5px;padding:12px;min-width:0}
+.help-touch-map>div+div{border-left:1px dashed #e7cea088;background:#203b42}
+.help-touch-map svg{color:#e7cea0}
+.help-touch-map strong{font:600 16px/1.3 system-ui}
+.help-touch-map span{font:14px/1.5 system-ui;color:#edf2ef}
+.help-slide .help-touch-tip{font:14px/1.45 system-ui;color:#d2e0e2}
+@media(max-width:600px){.help-slide:has(.skyline-input-guide),.help-slide:has(.skyline-input-guide)>img{height:420px;min-height:420px}.help-touch-map>div{padding:10px}.help-input-modes button{padding:8px}}
+
+@media(max-width:380px){.world-help nav{display:grid;grid-template-columns:44px 1fr 44px;gap:4px}.world-help nav>button{font-size:0;padding:0;gap:0;width:44px}.world-help nav>div{justify-content:center;gap:3px}.world-help nav>div button{width:32px;padding:0}.help-touch-map>div{padding:8px}.help-touch-map span{font-size:13px}}

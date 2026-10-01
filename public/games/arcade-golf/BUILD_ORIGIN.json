@@ -1,0 +1,28 @@
+{
+  "source": "Original local Arcade Golf project (windrunner-shockwave-run)",
+  "copiedAt": "2026-10-01T22:20:37.892584+00:00",
+  "files": [
+    {
+      "file": "index.html",
+      "sha256": "910cc44a169397bf4c152342b4fcabc3558585183d52ae9ff8604472a9d22c61"
+    },
+    {
+      "file": "assets/club-upgrade-atlas.png",
+      "sha256": "9585b0cb0ac801eca4473701d018923534db38e13657dc34838fcddb26a4525f"
+    },
+    {
+      "file": "assets/openai/arcade-golf-openai-hero.png",
+      "sha256": "0ddf230f867511707785b1d5ed5e5156e1581e95580932910991a3b1e3008604"
+    },
+    {
+      "file": "assets/course-material-atlas.png",
+      "sha256": "c8c7eb245395d2865c9d2da49767beabbfe64b52148fd7ebb43e8fe220a6b8d8"
+    }
+  ],
+  "adaptations": [
+    "Neutral default player name",
+    "Render saved leaderboard names as text",
+    "Embedded-only HUD spacing preserves hub controls"
+  ],
+  "edition": "Solo browser game with local profile, benchmark scores and earned-coin equipment; no real payments or online players"
+}

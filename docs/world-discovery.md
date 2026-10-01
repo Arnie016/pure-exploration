@@ -53,3 +53,24 @@ A bounded read-only scan of recent parent-session titles found:
 - Other recent sessions concerned research, developer tools, native apps or services and did not meet the immersive-browser-world scope.
 
 Only the authentic reef was added in this pass. A title or agent completion message alone was not used as proof of playable quality or public deployment.
+
+## Accessible game sources — 2 October 2026
+
+Read-only discovery used the active GitHub identity `Arnie016`: 180 accessible repositories, including 98 owned by this account. This does not establish access to another account.
+
+| Game | Verified source | Current universe status | Next check |
+|---|---|---|---|
+| Galevein: Stormflight | https://github.com/Arnie016/dragon-storm-game | Existing portal; remote index blob differs from bundled index | Compare runtime assets and host adaptations before refreshing |
+| Fable Flight | https://github.com/Arnie016/flight-simulator-fable5 | Existing portal; remote index blob differs from bundled index | Compare local uncommitted improvements and runtime dependencies |
+| Apex Aura – Final Round | `/Users/arnav/Desktop/higgfield/games/apex-aura-final-round/index.html` | Browser entry found; not in portal registry | Render and test core loop; vendor Three.js dependencies |
+| Arcade Golf | `/Users/arnav/Desktop/higgfield/games/windrunner-shockwave-run/index.html` | Browser entry title confirmed; not in portal registry | Inspect runtime assets and render controls |
+| Beer Hunter | Named in supplied screenshot | Source not found in bounded GitHub/local checks | Owner supplies other account or project link |
+| Wall-E exploration RPG | Named in supplied screenshot | Source not found in bounded GitHub/local checks | Owner supplies other account or project link |
+
+Disposition for accessible game source links: **BOUNDED_EXPERIMENT**. Repository differences are not proof of a better build. No newly discovered game has been published, playtested or promoted by this pass. Both Desktop dragon and flight projects have dirty files; preserve their working trees.
+
+Discovery metadata and exact index comparison: task `outputs/proof/github-game-discovery-repos.jsonl` and `outputs/proof/github-game-source-comparison.json`. No private repository content is copied into public assets. Another account's private repositories require that account's authorized access.
+
+### Arcade Golf integration checkpoint
+
+Added `/world/arcade-golf` locally with the authentic canvas game and only its three referenced image assets. The 15-hole course, practice, shifting hazards, earned-coin equipment and local scores are preserved. Added a short controls guide, neutral default player name, text-only saved-name rendering, and embedded HUD spacing for desktop/phone. Desktop drag shot advanced strokes from zero to one. TypeScript and script syntax passed. Full round and human gameplay review remain NOT_TESTED. The observer exception was traced to an anonymous injected browser script with an Electron call frame; the failing code is absent from the game and host source. It is recorded as a browser-layer issue, not a verified game fault. No public deployment in this pass.
