@@ -1,0 +1,27 @@
+{
+  "source": "Original local Apex Aura Final Round project",
+  "original_index_sha256": "fc13b4b576cc812e23b694245029d4f782d2fc9ee2ec40f53f55a0bc78cac659",
+  "original_asset_sha256": {
+    "assets/cover.png": "e4d149ea4e3e1ff2bf722d2d7b7091027f1a5d460862905f27ecb5c787fa7e4f",
+    "assets/texture-atlas.png": "c7cc3ae6df612c8c0bf5b8efcf5bf9deeb736447ce77c9191c9b7ca5892bdf28",
+    "assets/rival-atlas-idle.png": "4bbcac5e731b35fc356344282e7808757827a1935a4f1203fe3064135e696db1",
+    "assets/rival-atlas-footwork.png": "4dd2fc63e6ea672cc71beada4d8f01126286dacc024c8ad0f161b1428efae074",
+    "assets/rival-atlas-rush.png": "00026287cb5895732a8d5c9d4a8be0718518676926be3480f361f750a7126a01",
+    "assets/rival-atlas-attack.png": "b7a9cc783f5c2db1d3c82b35e7f8d7895dd2c9277aedae881b218fde1f6fda6b",
+    "assets/3d/rival-boxer.higgsfield.glb": "9bce256e3ce4bef23e1d85bc9d04c24e7c58009b894144d52e7c24a87527a453",
+    "assets/audio/jab.wav": "85653d740857784b909f84fbd2714c3642513833e57b0dc3bf78b98fc1e3d0e7",
+    "assets/audio/cross.wav": "acc6fb7ec71610719d7fadcae9a3f8107394e57420d8ae71e202efeecc8d616e",
+    "assets/audio/body.wav": "1ceb0a55837a02df793f4726826ffe26ae153a043c1fa48d611bf7c060c7e80a",
+    "assets/audio/footwork.wav": "a3b6b2a3a6b17483619c488e2ddf72cffd74e72b0cdfc113076acfd389c7061f",
+    "assets/audio/crowd.wav": "78074e35e5ede41dd3450a4fa412d44792d49099cc3aa91b14d8d1804e27dc51",
+    "assets/favicon.png": "6aff9bff6318ba31f8d32fb4226f3630f9db93fd55289a8c04edd8d506460dc3",
+    "assets/favicon.svg": "292c1ed70626cc02c4faf22497beb9e4d38bf6981b8b4cadf853e0c98c88f6fe"
+  },
+  "adaptations": [
+    "Self-host exact Three.js r160 modules",
+    "Runtime PNG copies converted to WebP quality 95 with original dimensions and alpha",
+    "Embedded HUD spacing",
+    "Concise opening copy"
+  ],
+  "original_project_modified": false
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Apex Aura icon">
+  <rect width="512" height="512" rx="96" fill="#08070a"/>
+  <path d="M256 50 C332 128 370 206 350 310 C333 401 291 462 256 462 C221 462 179 401 162 310 C142 206 180 128 256 50 Z" fill="#f4c542"/>
+  <path d="M256 126 C298 188 318 246 306 322 C295 392 273 426 256 426 C239 426 217 392 206 322 C194 246 214 188 256 126 Z" fill="#fff3bd"/>
+  <circle cx="167" cy="286" r="58" fill="#b9272e"/>
+  <circle cx="345" cy="286" r="58" fill="#263d68"/>
+</svg>

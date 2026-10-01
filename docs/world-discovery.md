@@ -74,3 +74,11 @@ Discovery metadata and exact index comparison: task `outputs/proof/github-game-d
 ### Arcade Golf integration checkpoint
 
 Added `/world/arcade-golf` locally with the authentic canvas game and only its three referenced image assets. The 15-hole course, practice, shifting hazards, earned-coin equipment and local scores are preserved. Added a short controls guide, neutral default player name, text-only saved-name rendering, and embedded HUD spacing for desktop/phone. Desktop drag shot advanced strokes from zero to one. TypeScript and script syntax passed. Full round and human gameplay review remain NOT_TESTED. The observer exception was traced to an anonymous injected browser script with an Electron call frame; the failing code is absent from the game and host source. It is recorded as a browser-layer issue, not a verified game fault. No public deployment in this pass.
+
+### Apex Aura integration checkpoint
+
+Added `/world/apex-aura` with the original solo first-person boxing game, its 3D rival, four animation atlases, five sound effects and surface atlas. Source remains untouched. Runtime PNGs were converted to WebP at quality 95, preserving dimensions and alpha; only referenced assets were copied. The exact Three.js r160 dependencies are self-hosted with their MIT license. The opening clearly requires keyboard and mouse; the host guide starts with Practice.
+
+Local browser evidence: Practice enters Gym Sparring Floor, the round timer advances, movement changes the surface label, a left hook consumes stamina, and Escape opens Pause. Menu returns to the opening. Desktop HUD spacing and phone-width opening were inspected. No missing referenced assets; module syntax and TypeScript pass. Full tournament, successful landed-punch assessment and human gameplay review remain NOT_TESTED. The browser-injected observer exception persists and is recorded separately from game behavior.
+
+Design direction: visitors enter an original boxing arena directly; preserve the game's gold-and-black system and 3D core loop, keep the hub navigation outside the ring HUD, and make Practice the easiest learning route. Screenshots and publication receipts live in the task proof folder.
