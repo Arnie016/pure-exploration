@@ -14,5 +14,8 @@
 
 @media(max-width:600px){.embedded-world .world-dock{bottom:94px!important}.embedded-world .portal-shortcut{bottom:94px!important}}
 
+/* On small screens the portal browser replaces cards so game controls stay clear. */
+@media(max-width:600px){.hands-on-world .world-dock{display:none}.hands-on-world .portal-shortcut{bottom:17px!important}}
+
 /* The game's intro owns the viewport; its Skip intro control remains available. */
 .world-cinematic .world-dock,.world-cinematic .capture-float,.world-cinematic .world-utilities,.world-cinematic .portal-shortcut,.world-cinematic .world-back,.world-cinematic .world-frame-tools{opacity:0!important;visibility:hidden;pointer-events:none}

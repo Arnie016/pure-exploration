@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useId,useRef,useState} from 'react';
-import {ArrowUpRight,Check,Cloud,Orbit,Plus,Minus,Maximize,X} from 'lucide-react';
+import {ArrowUpRight,Check,Cloud,Orbit,Shuffle,Plus,Minus,Maximize,X} from 'lucide-react';
 import {projects,worldHref,type Project} from '../projects';
 import {track,type Pulse} from '../activity';
 import {achievements,addProgress,emptyProgress,mergeVisited,readProgress,PROGRESS_KEY,type ExplorationProgress,type ProgressEvent} from '../achievement-model';
@@ -29,7 +29,7 @@ const MAP_WIDTH=2000,MAP_HEIGHT=1500,ROOT={x:1000,y:750};
 const branchPoints=[{x:650,y:490},{x:1390,y:710},{x:835,y:1110}];
 const leafPoints=[
  [{x:320,y:310},{x:565,y:200},{x:850,y:215},{x:1100,y:285},{x:290,y:590},{x:480,y:760},{x:735,y:365},{x:180,y:890}],
- [{x:1370,y:280},{x:1670,y:410},{x:1770,y:680},{x:1650,y:970},{x:1390,y:1170},{x:1235,y:965},{x:1565,y:1350},{x:1860,y:1120}],
+ [{x:1370,y:280},{x:1670,y:410},{x:1770,y:680},{x:1650,y:970},{x:1390,y:1170},{x:1235,y:965},{x:1565,y:1350},{x:1860,y:1120},{x:1840,y:150},{x:1860,y:1360}],
  [{x:570,y:1230},{x:850,y:1370},{x:300,y:1100},{x:1070,y:1310}]
 ];
 type Point={x:number;y:number};
@@ -38,8 +38,14 @@ export function ExplorationTree({worlds,pulse,current,onOpenAchievements}:{world
  const {progress,readFailed}=useExplorationTrail(pulse),[selected,setSelected]=useState<Project|null>(null),id=useId(),viewport=useRef<HTMLDivElement>(null);
  const [camera,setCamera]=useState({x:0,y:0,zoom:.7}),[size,setSize]=useState({width:0,height:0}),[dragging,setDragging]=useState(false);
  const pointers=useRef(new Map<number,Point>()),gesture=useRef<{point:Point;distance:number}|null>(null),buttons=useRef(new Map<string,HTMLButtonElement>());
+ const originPress=useRef<{pointerId:number;point:Point;moved:boolean}|null>(null);
  const badges=progress?achievements(progress,eligible):[],visited=new Set(progress?.visit||[]),earned=badges.filter(b=>b.award).length;
  const visible=new Set(worlds.map(world=>world.id));
+ // The public catalogue contains connected, free worlds. Paid access is not inferred from a local trail.
+ const randomWorlds=worlds.filter(world=>world.featured!==false&&world.url&&world.category!=='Tools'&&world.kind!=='showcase');
+ const otherWorlds=randomWorlds.filter(world=>world.id!==current),randomChoices=otherWorlds.length?otherWorlds:randomWorlds;
+ const rememberOriginMove=(e:React.PointerEvent)=>{const press=originPress.current;if(press?.pointerId===e.pointerId&&Math.hypot(e.clientX-press.point.x,e.clientY-press.point.y)>8)press.moved=true;};
+ const surprise=()=>{const world=randomChoices[Math.floor(Math.random()*randomChoices.length)];if(!world)return;track('project_open',world.id);window.location.assign(worldHref(world));};
  const nodes=worldCategories.flatMap((category,branch)=>projects.filter(p=>p.featured!==false&&p.category===category.id).map((world,index)=>({world,branch,point:leafPoints[branch][index]||{x:branchPoints[branch].x+(index%2?160:-160),y:180+index*145}}))).filter(node=>visible.has(node.world.id));
  const fit=(width=size.width,height=size.height)=>{const zoom=clamp(Math.min(width/MAP_WIDTH,(height-110)/MAP_HEIGHT),.16,1);setCamera({x:(width-MAP_WIDTH*zoom)/2,y:(height-MAP_HEIGHT*zoom)/2,zoom});};
  useEffect(()=>{const el=viewport.current;if(!el)return;const observer=new ResizeObserver(entries=>{const {width,height}=entries[0].contentRect;setSize({width,height});const zoom=width<650?.54:clamp(Math.min(width/MAP_WIDTH,(height-110)/MAP_HEIGHT),.16,1);setCamera({x:width/2-ROOT.x*zoom,y:height/2-ROOT.y*zoom,zoom});});observer.observe(el);return()=>observer.disconnect();},[]);
@@ -58,7 +64,7 @@ export function ExplorationTree({worlds,pulse,current,onOpenAchievements}:{world
    data-dragging={dragging}>
    <div className="exploration-map-space" style={{width:MAP_WIDTH,height:MAP_HEIGHT,transform:`translate(${camera.x}px,${camera.y}px) scale(${camera.zoom})`}}>
     <svg className="exploration-map-paths" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">{worldCategories.map((c,i)=><path className="map-main-branch" key={c.id} d={`M ${ROOT.x} ${ROOT.y} Q ${branchPoints[i].x} ${ROOT.y} ${branchPoints[i].x} ${branchPoints[i].y}`}/>)}{nodes.map(({world,branch,point})=><path key={world.id} className={visited.has(world.id)?'is-lit':''} d={`M ${branchPoints[branch].x} ${branchPoints[branch].y} Q ${(branchPoints[branch].x+point.x)/2} ${branchPoints[branch].y} ${point.x} ${point.y}`}/>)}{badges.map((b,i)=>{const angle=i*Math.PI*2/6-.8,point={x:ROOT.x+Math.cos(angle)*205,y:ROOT.y+Math.sin(angle)*175};return <path key={b.id} className={b.award?'is-lit':''} d={`M ${ROOT.x} ${ROOT.y} Q ${ROOT.x} ${point.y} ${point.x} ${point.y}`}/>;})}</svg>
-    <button className="map-origin" style={{left:ROOT.x,top:ROOT.y}} onClick={()=>fit()} aria-label="Pure Exploration. Fit all worlds on the map"><Orbit size={42}/><strong>Pure Exploration</strong><small>{progress?`${visited.size} discoveries · ${earned} mementos`:'Reading your trail…'}</small></button>
+    <button type="button" className="map-origin" style={{left:ROOT.x,top:ROOT.y}} disabled={!randomChoices.length} onPointerDown={e=>{originPress.current={pointerId:e.pointerId,point:{x:e.clientX,y:e.clientY},moved:!e.isPrimary||e.button!==0};}} onPointerMove={rememberOriginMove} onPointerUp={rememberOriginMove} onPointerCancel={()=>{if(originPress.current)originPress.current.moved=true;}} onKeyDown={()=>{originPress.current=null;}} onClick={e=>{if(originPress.current?.moved){e.preventDefault();originPress.current=null;return;}originPress.current=null;surprise();}} aria-label={randomChoices.length?'Surprise me. Enter a random playable world from this map':'No playable worlds in this view'}><Shuffle size={42} aria-hidden="true"/><strong>Surprise me</strong><span className="map-origin-action">{randomChoices.length?'Enter a random world':'No playable worlds in this view'}</span><small>{progress?`${visited.size} discoveries · ${earned} mementos`:'Reading your trail…'}</small></button>
     {worldCategories.map((category,index)=><div key={category.id} className="map-branch-label" style={{left:branchPoints[index].x,top:branchPoints[index].y}}><span>{category.id==='Understand'?'✧':category.id==='Play'?'◈':'☾'}</span><strong>{category.label}</strong></div>)}
     {nodes.map(({world,point})=>{const explored=visited.has(world.id);return <button ref={el=>{if(el)buttons.current.set(world.id,el);else buttons.current.delete(world.id);}} key={world.id} className={`map-world ${explored?'is-explored':'is-clouded'} ${selected?.id===world.id?'is-selected':''}`} style={{left:point.x,top:point.y}} onFocus={()=>{const x=camera.x+point.x*camera.zoom,y=camera.y+point.y*camera.zoom;if(x<70||x>size.width-70||y<90||y>size.height-100)setCamera(c=>({...c,x:size.width/2-point.x*c.zoom,y:size.height/2-point.y*c.zoom}));}} onClick={()=>setSelected(world)} onKeyDown={e=>nodeKey(e,world,point)} aria-controls={id} aria-expanded={selected?.id===world.id} aria-label={`${world.title}, ${explored?'visited':'unexplored'}. Reveal world`}><span className="map-world-orb"><ProjectArt project={world}/>{!explored&&<span className="map-cloud" aria-hidden="true"/>}{explored&&<i aria-hidden="true"><Check size={15}/></i>}</span><strong>{world.title}</strong><small>{world.id===current?'You are here':explored?'Visited':'Unexplored'}</small></button>;})}
     {badges.map((badge,index)=>{const angle=index*Math.PI*2/6-.8;return <button key={badge.id} className={`map-memento ${badge.award?'is-earned':''}`} style={{left:ROOT.x+Math.cos(angle)*205,top:ROOT.y+Math.sin(angle)*175}} onClick={onOpenAchievements} aria-label={`${badge.title}, ${badge.award?'collected':`${Math.min(badge.current,badge.target)} of ${badge.target}`}. Open achievements`}><span>{badge.symbol}{badge.award&&<i><Check size={12}/></i>}</span><strong>{badge.title}</strong></button>;})}

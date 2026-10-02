@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Fifty hands-on physics exhibits. Predict, move the apparatus, and find out why.">
+  <title>Field Garden · Pure Exploration</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="masthead">
+    <a href="/" target="_top" class="brand" aria-label="Return to Pure Exploration"><span class="brand-mark" aria-hidden="true">✺</span><span>FIELD<br><b>GARDEN</b></span></a>
+    <div class="header-actions"><button id="browse"><span aria-hidden="true">▦</span> 50 exhibits</button><button id="notebook">My discoveries <span id="discovery-count">0</span></button></div>
+  </header>
+  <main>
+    <section class="scene-heading" aria-labelledby="title"><p id="category" class="eyebrow"></p><h1 id="title"></h1><p id="promise"></p></section>
+    <div id="stage"><p id="loading" class="loading">Preparing the apparatus…</p></div>
+    <aside class="reading" aria-label="Measured result"><span id="metric"></span><strong id="value"></strong><span id="extra"></span></aside>
+    <div class="scene-actions"><button id="replay" title="Replay motion"><span aria-hidden="true">↺</span> Replay</button><button id="motion" aria-pressed="false">Pause motion</button><button id="isolate" hidden aria-pressed="false">Disconnect battery</button></div>
+    <section class="experiment" aria-label="Experiment controls">
+      <div class="control-top"><p id="drag-hint">Drag the apparatus, or use the controls.</p><button id="reset">Reset</button></div>
+      <div id="controls"></div>
+      <section class="prediction" aria-labelledby="question"><div class="prediction-copy"><span class="eyebrow">MAKE A PREDICTION</span><p id="question"></p><small id="change"></small></div><div class="prediction-actions"><div role="group" aria-label="Your prediction"><button data-answer="up" aria-pressed="false">↑ Rise</button><button data-answer="down" aria-pressed="false">↓ Fall</button><button data-answer="same" aria-pressed="false">= Stay</button></div><button id="test" class="primary" disabled>Test prediction <span aria-hidden="true">↗</span></button></div></section>
+      <div id="verdict" aria-live="polite" hidden></div>
+    </section>
+    <footer class="footnote"><button id="previous" aria-label="Previous exhibit">←</button><span id="position"></span><button id="next" aria-label="Next exhibit">→</button><button id="why">Why it works <span aria-hidden="true">↗</span></button><span class="scale-note">Sizes illustrative · motion slowed</span></footer>
+  </main>
+  <dialog id="exhibits"><div class="dialog-header"><div><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h2>Fifty little revelations.</h2></div><button class="close" aria-label="Close exhibits">×</button></div><nav id="filters" aria-label="Topic categories"></nav><div id="topic-list"></div></dialog>
+  <dialog id="notes"><div class="dialog-header"><div><p class="eyebrow">SAVED ON THIS DEVICE</p><h2>My discoveries.</h2></div><button class="close" aria-label="Close discoveries">×</button></div><p class="dialog-intro">An exhibit is kept here after you test a prediction. This is your exploration trail, not a grade.</p><div id="note-list"></div><button id="clear-notes">Clear my trail</button></dialog>
+  <dialog id="explanation"><div class="dialog-header"><div><p class="eyebrow">LOOK A LITTLE CLOSER</p><h2 id="why-title"></h2></div><button class="close" aria-label="Close explanation">×</button></div><p id="why-copy"></p><div class="equation" id="equation"></div><h3>What this model leaves out</h3><p id="assumption"></p><a href="https://openstax.org/books/physics/pages/1-introduction" target="_blank" rel="noopener">Read the physics reference ↗</a><p class="privacy">Your exploration trail stays in this browser. No account needed.</p></dialog>
+  <noscript>This interactive exhibit needs JavaScript. The <a href="https://openstax.org/books/physics/pages/1-introduction">free OpenStax physics book</a> works without this simulation.</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

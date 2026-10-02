@@ -5,7 +5,7 @@ import{portalBatch,PORTAL_SLOT_COUNT}from'./portal-recycling';
 
 // Keep the whole playable catalog available; only a bounded batch occupies the garden.
 export const SHRINE_RADIUS=32;
-const colors:Record<string,number>={'hollow-bloom':0xd1b68b,'plate-engine':0xf0b478,telescope:0xe8c58c,airport:0x89d9e7,lightning:0xbbadf0,aeolith:0xe6a6be,'fable-flight':0xb5d5a1,galevein:0x8edbc5,'universe-clash':0xefb287,spacetime:0xf2c78d,poe:0xc2b2dd,tides:0x8edacb,skyline:0xf0a9a2};
+const colors:Record<string,number>={'field-garden':0x9ac8d4,'last-call':0xf1a6cb,'hollow-bloom':0xd1b68b,'plate-engine':0xf0b478,telescope:0xe8c58c,airport:0x89d9e7,lightning:0xbbadf0,aeolith:0xe6a6be,'fable-flight':0xb5d5a1,galevein:0x8edbc5,'universe-clash':0xefb287,spacetime:0xf2c78d,poe:0xc2b2dd,tides:0x8edacb,skyline:0xf0a9a2};
 export const shrinePortals=projects.filter(p=>!!p.url).map((p,i,list)=>{const angle=Math.PI+i/list.length*Math.PI*2;return{id:p.id,title:p.title,description:p.subtitle,category:p.category,image:p.image,color:colors[p.id]||0xa9d8cf,x:Math.sin(angle)*SHRINE_RADIUS,z:Math.cos(angle)*SHRINE_RADIUS};});
 export type ShrinePortal=typeof shrinePortals[number];
 // Architecture stays put; destinations cycle through these eight shared doorways.
@@ -15,6 +15,8 @@ export const shrineSlots=shrineBatch(0);
 function stoneTexture(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d')!;g.fillStyle='#aab5b0';g.fillRect(0,0,256,256);let seed=73;for(let i=0;i<6000;i++){seed=(seed*1664525+1013904223)>>>0;const x=seed%256;seed=(seed*1664525+1013904223)>>>0;const y=seed%256;g.fillStyle=i%3?'#8e9d9819':'#d4dbd628';g.fillRect(x,y,1+(i%4),1);}for(let i=0;i<7;i++){g.strokeStyle='#526d6917';g.beginPath();g.moveTo(i*43,0);g.bezierCurveTo(i*43+35,80,i*43-20,160,i*43+12,256);g.stroke();}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,4);t.colorSpace=T.SRGBColorSpace;return t;}
 function emblem(id:string,color:string){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const c=canvas.getContext('2d')!;c.translate(128,128);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=8;c.lineCap='round';c.lineJoin='round';c.shadowColor=color;c.shadowBlur=16;const path=(pts:number[][],close=false)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(close)c.closePath();c.stroke();};const circle=(r:number,x=0,y=0)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();};
  switch(id){case'telescope':circle(48);c.save();c.rotate(-.65);c.scale(1.55,.45);circle(61);c.restore();c.beginPath();c.arc(58,-58,8,0,Math.PI*2);c.fill();break;
+ case'field-garden':path([[-24,-65],[-24,65]]);path([[24,-65],[24,65]]);path([[-80,0],[-24,0]]);path([[24,0],[80,0]]);for(const y of[-40,0,40]){path([[-8,y],[9,y]]);path([[2,y-6],[9,y],[2,y+6]]);}break;
+ case'last-call':c.beginPath();c.ellipse(-12,17,39,23,-.2,0,Math.PI*2);c.stroke();path([[19,5],[35,-18],[24,-44],[28,-64],[47,-72],[60,-56],[44,-51],[36,-57]]);path([[-5,40],[-5,80],[24,80]]);path([[-24,40],[-35,62],[-18,68]]);break;
  case'airport':case'fable-flight':path([[0,-78],[17,-13],[74,21],[74,35],[14,21],[12,64],[32,80],[0,68],[-32,80],[-12,64],[-14,21],[-74,35],[-74,21],[-17,-13],[0,-78]]);break;
  case'lightning':path([[18,-82],[-43,7],[0,7],[-20,83],[47,-15],[5,-15],[18,-82]],true);break;
  case'skyline':for(let i=0;i<8;i++){const a=i*Math.PI/4;path([[0,0],[Math.cos(a)*83,Math.sin(a)*83]]);}for(const r of[30,58,82]){c.beginPath();for(let i=0;i<=8;i++){const a=i*Math.PI/4,x=Math.cos(a)*r,y=Math.sin(a)*r;i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}break;
@@ -47,6 +49,16 @@ export function buildShrines(scene:T.Scene,portals:ShrinePortal[]){const root=ne
  if(p.image?.startsWith('/')){const texture=loader.load(p.image,image=>{if(disposed){image.dispose();return;}image.colorSpace=T.SRGBColorSpace;veil.uniforms.cover.value=image;veil.uniforms.hasCover.value=1;},undefined,()=>{});textures.push(texture);}
  const icon=emblem(p.id,'#'+color.getHexString());textures.push(icon);const glyph=shape(new T.PlaneGeometry(1.48,1.48),new T.MeshBasicMaterial({map:icon,transparent:true,depthWrite:false,side:T.DoubleSide}),0,5.77,.25);
  // Each destination changes the silhouette of its shrine.
+ if(p.id==='field-garden'){
+  // Twin field plates and wound coils make this entrance a physical exhibit.
+  for(const sign of[-1,1]){shape(boxGeo,metal,sign*3.35,2.65,.2,.19,3.7,1.25);shape(cylGeo,dark,sign*3.65,.74,.05,.6,.38,.6);for(let n=0;n<7;n++){const winding=shape(new T.TorusGeometry(.32,.04,6,20),brass,sign*3.65,1.12+n*.19,.08);winding.rotation.x=Math.PI/2;}}
+  for(const y of[1.4,2.6,3.8])shape(boxGeo,glow,0,y,-.3,4.6,.025,.025);
+ }
+ if(p.id==='last-call'){
+  // Neon marquees and velvet ropes carry the club identity into the garden.
+  const velvet=material(0x751940,.78);for(const sign of[-1,1]){shape(cylGeo,brass,sign*3.68,1.25,1.6,.12,1.7,.12);shape(cylGeo,dark,sign*3.68,.48,1.6,.55,.1,.55);shape(new T.SphereGeometry(.17,12,8),metal,sign*3.68,2.13,1.6);const rope=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(sign*3.68,2.05,1.6),new T.Vector3(sign*3.1,1.76,1.15),new T.Vector3(sign*2.85,2.05,.6)]),16,.055,6,false),velvet);gate.add(rope);}
+  shape(boxGeo,dark,0,6.06,-.2,3.2,.6,.72);shape(boxGeo,glow,0,6.38,.2,3.15,.045,.04);for(const sign of[-1,1])shape(boxGeo,glow,sign*1.57,6.08,.2,.035,.58,.04);
+ }
  if(['telescope','spacetime'].includes(p.id)){const orbit=new T.Mesh(new T.TorusGeometry(3.32,.035,6,96),brass);orbit.position.set(0,3,.15);orbit.rotation.set(.18,.28,-.3);gate.add(orbit);shape(cylGeo,glow,-3.08,3.8,.4,.12,.16,.12);}
  if(['airport','fable-flight'].includes(p.id)){for(const sign of[-1,1])shape(boxGeo,stone,sign*2.15,6.08,-.1,3.9,.18,1.25,-sign*.18);shape(boxGeo,glow,0,5.83,.56,4.6,.035,.02);}
  if(['galevein','tides'].includes(p.id)){for(const sign of[-1,1]){shape(capGeo,metal,sign*3.13,5.93,-.05,.42,2.4,.48,-sign*.24);shape(boxGeo,garden,sign*3.25,.85,-.6,.85,.62,1.4);}if(p.id==='tides')for(const dx of[-.6,0,.6])shape(capGeo,brass,dx,6.92,0,.11,1.2,.11);}
