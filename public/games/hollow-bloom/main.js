@@ -25,7 +25,7 @@ await preload(p => { $('loadbar').style.width = Math.round(p * 100) + '%'; });
 // Original compact Blender prop; the existing model remains a load-failure fallback.
 const originalPistol = await load('assets/models/survival-pistol-original.glb');
 if (originalPistol) loaded.props.survival_pistol_original = { scene: originalPistol.scene, def: { env: 0.45 } };
-$('loading').textContent = 'CLICK TO BEGIN · HEADPHONES RECOMMENDED'; $('loading').classList.add('go');
+$('loading').textContent = 'Ready to explore';
 
 // ------------------------------------------------------------------ renderer / scene / post
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -213,19 +213,50 @@ addEventListener('mousemove', e => {
   const s = 0.0022 * (P.aimK > 0.5 ? 0.55 : 1);
   camYaw -= e.movementX * s; camPitch = clamp(camPitch - e.movementY * s, -1.1, 0.85);
 });
-$('title').addEventListener('click', () => {
+let filmWatchdog;
+function beginEntry(watchFilm) {
   if (mode !== 'title') return;
-  audio.init(); $('title').style.display = 'none';
-  const v = $('trailer'); mode = 'trailer';
-  if (!v || v.dataset.skip === '1') return endTrailer();
-  v.style.display = 'block'; $('skip').style.display = 'block'; v.currentTime = 0;
-  v.play().catch(() => endTrailer()); v.onended = endTrailer; v.onerror = endTrailer;
+  audio.init(); $('title').style.display = 'none'; mode = 'trailer';
+  if (!watchFilm) return endTrailer();
+  const v = $('trailer');
+  v.style.opacity = '1'; v.style.display = 'block'; $('skip').style.display = 'block';
+  $('film-status').hidden = false; $('film-status').textContent = 'Loading opening film…';
+  v.currentTime = 0;
+  v.play().catch(() => {
+    $('film-status').hidden = false;
+    $('film-status').textContent = 'Press play on the film, or choose Skip opening film to play the game.';
+  });
+  // A missing or stalled media request must never trap the player on black.
+  filmWatchdog = setTimeout(() => {
+    if (mode === 'trailer' && (v.readyState < 2 || v.paused)) {
+      $('film-status').hidden = false;
+      $('film-status').textContent = 'Film is taking longer to load. Press play or skip to the game.';
+    }
+  }, 8000);
+}
+$('play-game').disabled = false; $('watch-film').disabled = false;
+$('play-game').addEventListener('click', () => beginEntry(false));
+$('watch-film').addEventListener('click', () => beginEntry(true));
+$('trailer').addEventListener('playing', () => { $('film-status').hidden = true; });
+$('trailer').addEventListener('timeupdate', () => {
+  const v = $('trailer');
+  if (mode === 'trailer' && Number.isFinite(v.duration)) {
+    v.style.opacity = String(Math.min(1, Math.max(0, v.duration - v.currentTime)));
+  }
 });
-$('trailer')?.addEventListener('click', () => endTrailer());
+$('trailer').addEventListener('ended', () => endTrailer());
+$('trailer').addEventListener('error', () => {
+  if (mode !== 'trailer') return;
+  endTrailer(); toast('Opening film unavailable. You can still play.');
+});
 $('skip').addEventListener('click', () => endTrailer());
 function endTrailer() {
-  if (mode !== 'trailer') return; const v = $('trailer'); v.pause(); v.style.display = 'none'; $('skip').style.display = 'none';
-  mode = 'play'; cv.requestPointerLock?.(); startGame();
+  if (mode !== 'trailer') return;
+  clearTimeout(filmWatchdog);
+  const v = $('trailer'); v.pause(); v.style.display = 'none';
+  $('film-status').hidden = true; $('skip').style.display = 'none';
+  mode = 'play'; startGame();
+  cv.requestPointerLock?.().catch?.(() => {});
 }
 
 // ------------------------------------------------------------------ sound events
