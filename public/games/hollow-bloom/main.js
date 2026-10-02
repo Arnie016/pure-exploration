@@ -25,7 +25,7 @@ await preload(p => { $('loadbar').style.width = Math.round(p * 100) + '%'; });
 // Original compact Blender prop; the existing model remains a load-failure fallback.
 const originalPistol = await load('assets/models/survival-pistol-original.glb');
 if (originalPistol) loaded.props.survival_pistol_original = { scene: originalPistol.scene, def: { env: 0.45 } };
-$('loading').textContent = 'Ready to explore';
+$('loading').textContent = 'The city is listening.'; $('loadbar').parentElement.hidden = true;
 
 // ------------------------------------------------------------------ renderer / scene / post
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -234,9 +234,8 @@ function beginEntry(watchFilm) {
     }
   }, 8000);
 }
-$('play-game').disabled = false; $('watch-film').disabled = false;
-$('play-game').addEventListener('click', () => beginEntry(false));
-$('watch-film').addEventListener('click', () => beginEntry(true));
+$('play-game').disabled = false;
+$('play-game').addEventListener('click', () => beginEntry(true));
 $('trailer').addEventListener('playing', () => { $('film-status').hidden = true; });
 $('trailer').addEventListener('timeupdate', () => {
   const v = $('trailer');
@@ -601,7 +600,7 @@ const clock = new THREE.Clock();
 function update(dt) {
   W.time += dt; grade.uniforms.time.value = W.time % 100;
   if (mode === 'ending') { updateEnding(dt); commonWorld(dt, 0); return; }
-  if (mode !== 'play') { commonWorld(dt, 0); return; }
+  if (mode !== 'play') { if (mode === 'title') animatePlayer(dt, false, false); commonWorld(dt, 0); return; }
   for (const k of ['lockT', 'strikeT', 'fireCool', 'dodgeT', 'dodgeCool', 'iframe', 'pickT']) P[k] = Math.max(0, P[k] - dt);
   if (P.anim) { P.anim.t -= dt; if (P.anim.t <= 0) P.anim = null; }
   P.recoil *= Math.exp(-dt * 10); P.flinch = Math.max(0, P.flinch - dt * 1.4);
@@ -790,6 +789,7 @@ function loop() {
   composer.render(dt);
 }
 { const c = L.center(L.START.x, L.START.z); P.pos.set(c.x, 0, c.z); camPivot.set(c.x, 1.5, c.z); (heroC?.root || hero.root).position.copy(P.pos); (heroC?.root || hero.root).rotation.y = P.yaw; camera.position.set(c.x - 1.8, 1.6, c.z + 0.6); camera.lookAt(c.x + 5, 1.4, c.z); curArea = L.areaAt(c.x, c.z); }
+fade(0, 2);
 loop();
 
 // ------------------------------------------------------------------ dev hooks + self test

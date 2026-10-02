@@ -5,7 +5,7 @@ import{portalBatch,PORTAL_SLOT_COUNT}from'./portal-recycling';
 
 // Keep the whole playable catalog available; only a bounded batch occupies the garden.
 export const SHRINE_RADIUS=32;
-const colors:Record<string,number>={'plate-engine':0xf0b478,telescope:0xe8c58c,airport:0x89d9e7,lightning:0xbbadf0,aeolith:0xe6a6be,'fable-flight':0xb5d5a1,galevein:0x8edbc5,'universe-clash':0xefb287,spacetime:0xf2c78d,poe:0xc2b2dd,tides:0x8edacb,skyline:0xf0a9a2};
+const colors:Record<string,number>={'hollow-bloom':0xd1b68b,'plate-engine':0xf0b478,telescope:0xe8c58c,airport:0x89d9e7,lightning:0xbbadf0,aeolith:0xe6a6be,'fable-flight':0xb5d5a1,galevein:0x8edbc5,'universe-clash':0xefb287,spacetime:0xf2c78d,poe:0xc2b2dd,tides:0x8edacb,skyline:0xf0a9a2};
 export const shrinePortals=projects.filter(p=>!!p.url).map((p,i,list)=>{const angle=Math.PI+i/list.length*Math.PI*2;return{id:p.id,title:p.title,description:p.subtitle,category:p.category,image:p.image,color:colors[p.id]||0xa9d8cf,x:Math.sin(angle)*SHRINE_RADIUS,z:Math.cos(angle)*SHRINE_RADIUS};});
 export type ShrinePortal=typeof shrinePortals[number];
 // Architecture stays put; destinations cycle through these eight shared doorways.
@@ -19,6 +19,7 @@ function emblem(id:string,color:string){const canvas=document.createElement('can
  case'lightning':path([[18,-82],[-43,7],[0,7],[-20,83],[47,-15],[5,-15],[18,-82]],true);break;
  case'skyline':for(let i=0;i<8;i++){const a=i*Math.PI/4;path([[0,0],[Math.cos(a)*83,Math.sin(a)*83]]);}for(const r of[30,58,82]){c.beginPath();for(let i=0;i<=8;i++){const a=i*Math.PI/4,x=Math.cos(a)*r,y=Math.sin(a)*r;i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}break;
  case'tides':path([[0,79],[0,-73]]);path([[-62,-66],[-60,-5],[0,26],[60,-5],[62,-66]]);for(const x of[-62,0,62])path([[x-12,-46],[x,-73],[x+12,-46]]);break;
+ case'hollow-bloom':path([[0,76],[0,-15]]);for(const y of[-42,-8,26]){c.beginPath();c.ellipse(0,y,58-y*.25,18,0,Math.PI,Math.PI*2);c.stroke();path([[-58+y*.25,y],[58-y*.25,y]]);}break;
  case'poe':path([[-80,23],[-38,-25],[0,-8],[36,-58],[68,-42],[44,-20],[76,10],[20,8],[-13,46],[-35,30],[-80,23]],true);break;
  case'galevein':path([[-80,48],[-62,-47],[-24,-14],[0,-74],[24,-14],[62,-47],[80,48],[33,17],[0,65],[-33,17],[-80,48]],true);break;
  case'spacetime':circle(37);c.save();c.rotate(-.45);c.scale(1.45,.42);circle(65);c.restore();break;
@@ -52,6 +53,34 @@ export function buildShrines(scene:T.Scene,portals:ShrinePortal[]){const root=ne
  if(['poe','lightning'].includes(p.id)){for(const sign of[-1,1])shape(capGeo,black,sign*2.85,6.14,0,.59,2.4,.6);shape(capGeo,metal,0,6.61,-.1,.16,1.5,.2);}
  if(p.id==='skyline'){for(let n=0;n<5;n++){const h=1.2+(n%3)*.45;shape(boxGeo,stone,(n-2)*.45,6.1+h*.25,-.16,.32,h,.36);shape(boxGeo,glow,(n-2)*.45,6.1+h*.25,.035,.06,h*.65,.018);}}
  if(['aeolith','universe-clash'].includes(p.id)){for(const sign of[-1,1])shape(capGeo,metal,sign*3.35,3.72,0,.42,4.15,.7,-sign*.21);}
+ // After the Bloom: a reclaimed ruin with fungal sentinels and climbing foliage.
+ if(p.id==='hollow-bloom'){
+  const bark=material(0x40372c,.98),fungus=material(0xa98c5f,.94),pale=material(0xd3bd8a,.9),moss=material(0x3e5934,1),leaf=material(0x527247,.95);
+  const sphere=new T.SphereGeometry(1,10,8),stem=new T.CylinderGeometry(.65,1,1,8),frond=new T.SphereGeometry(1,8,6);
+  for(const sign of[-1,1]){
+   // Weathered humanoid silhouettes become layered cordyceps sculptures.
+   const x=sign*3.75;
+   shape(boxGeo,dark,x,.62,.1,1.15,.3,1.2);
+   shape(stem,bark,x,1.85,.05,.65,2.2,.5,sign*.13);
+   shape(sphere,bark,x-sign*.12,3.05,.1,.42,.52,.38);
+   shape(stem,bark,x-sign*.48,1.94,.1,.18,1.3,.18,-sign*.43);
+   for(let n=0;n<9;n++){
+    const y=1.35+n*.25,dx=Math.sin(n*2.1+sign)*.23;
+    const cap=shape(sphere,n%3?pale:fungus,x+dx,y,.32,.48+(n%3)*.07,.08,.34);cap.rotation.z=sign*(.12+n*.025);
+   }
+   // Vines follow the columns, leaving the doorway and label unobstructed.
+   const pts=Array.from({length:15},(_,n)=>new T.Vector3(sign*2.95+Math.sin(n*.9)*.2,.65+n*.36,.56));
+   const vine=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.055,5,false),moss);gate.add(vine);
+   for(let n=0;n<13;n++){const y=.8+n*.36;shape(frond,n%2?moss:leaf,sign*2.98+Math.sin(n*.9)*.2,y,.6,.26,.08,.12,sign*(n%2?.65:-.5));}
+   for(let n=0;n<7;n++){
+    const fern=shape(frond,leaf,sign*(3.1+n*.19),.7+n*.04,1.2+(n%3)*.25,.1,.6,.08,sign*(-.9+n*.19));fern.castShadow=true;
+   }
+   shape(sphere,moss,sign*2.25,.56,1.25,.8,.13,.5);
+  }
+  // Broken lintel and irregular moss soften the formal shrine architecture.
+  shape(boxGeo,stone,-1.7,5.77,-.15,.65,.36,.8,.17);
+  for(let n=0;n<7;n++)shape(sphere,moss,(n-3)*.72,5.25+Math.sin(n)*.18,.18,.5,.14,.27);
+ }
  // Halo and trace are shader passes; no added point lights or postprocessing buffers.
  const halo=new T.Mesh(haloGeo,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{tint:{value:color}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec2 vUv;uniform vec3 tint;void main(){vec2 q=(vUv-.5)*vec2(1.,1.12);float r=length(q);float a=exp(-pow((r-.29)*13.,2.))*.095;gl_FragColor=vec4(tint,a);}`}));halo.position.set(0,3.05,-.08);gate.add(halo);
  const orbit=new T.Group();orbit.position.set(0,2.9,.13);const arcGeo=new T.TorusGeometry(2.41,.02,5,40,Math.PI*.5);for(let n=0;n<3;n++){const arc=new T.Mesh(arcGeo,glow);arc.rotation.z=n*Math.PI*2/3;orbit.add(arc);}gate.add(orbit);fx.push({halo,orbit,glyph,phase:index});

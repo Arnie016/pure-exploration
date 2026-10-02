@@ -46,9 +46,9 @@
 #pack{display:none;position:fixed;right:28px;top:80px;width:min(380px,85vw);background:#141b17eb;border:1px solid #74765c;padding:20px;z-index:8}
 #packItems{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.slot b{display:block}.empty{opacity:.35}.recipe{padding:10px 0;display:flex;gap:8px}.recipe span{font-size:11px}.ok{color:#dfce9b}
 
-#title{align-items:flex-end;justify-content:flex-end;background:linear-gradient(90deg,transparent 35%,#090b0b55 65%,#090b0bcc),url('/covers/hollow-bloom.jpg') center/cover;cursor:default;overflow:auto;padding:32px clamp(24px,5vw,72px);box-sizing:border-box}
-.entry-copy{width:min(360px,100%);text-shadow:0 2px 8px #000}.eyebrow{font-size:10px;letter-spacing:.2em;color:#c5bda9}#title h1{font-family:Georgia,serif;font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:.06em;padding:0;font-weight:400;margin:18px 0}#title h1 em{font-style:normal;color:#d7cbb0}.entry-story{font-size:14px;line-height:1.6;color:#e0ded5}.entry-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.entry-actions button{font-family:inherit;font-weight:500;font-size:13px;padding:12px 16px;border-radius:2px;border:1px solid #9d927b;color:#eee8da;background:#1c1a16c9;cursor:pointer;min-height:44px}.entry-actions button:first-child{background:#d0c2a2;color:#171714}.entry-actions button span{margin-left:10px}.entry-actions button:disabled{opacity:.5;cursor:wait}.entry-actions button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:4px}.load-track{height:1px;background:#514d40;margin-top:18px;max-width:320px}#loadbar{height:100%;background:#d0c2a2;width:0}#loading{font-size:11px;color:#c4beae;min-height:14px}.quick-controls{display:flex;gap:18px;margin:18px 0 10px}.quick-controls span{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#ddd7c8}kbd{font-family:inherit;font-size:11px;border-bottom:1px solid #928974;padding:3px 2px;text-align:center}#title details{font-size:12px;max-width:360px}#title summary{cursor:pointer;padding:8px 0;color:#d4c9b1}#title .keys{margin-top:8px;line-height:1.6;letter-spacing:0}.entry-note{font-size:10px;color:#bbb5a6;margin-top:14px;line-height:1.6}.art-note{position:absolute;left:20px;bottom:18px;color:#cad7cd;font-size:10px;background:#08141188;padding:4px 6px}#film-status{position:fixed;left:24px;bottom:50px;z-index:32;background:#14231e;color:#fff;padding:12px;border-radius:4px;max-width:calc(100vw - 72px)}
-@media(max-width:600px){#title{padding:20px;background:linear-gradient(0deg,#090b0bf5,transparent 85%),url('/covers/hollow-bloom.jpg') 36% center/cover;justify-content:flex-end}.entry-copy{width:100%}.quick-controls{gap:18px}#title h1{font-size:32px}.entry-story{font-size:13px}.art-note{display:none}#skip{right:16px;top:20px}}
+#title{align-items:flex-end;justify-content:flex-end;background:linear-gradient(0deg,#080908cc,transparent 62%);cursor:default;overflow:auto;padding:32px clamp(24px,5vw,72px);box-sizing:border-box}
+.entry-copy{width:min(330px,100%);text-shadow:0 2px 8px #000}.eyebrow{font-size:10px;letter-spacing:.3em;color:#b9b3a3}#title h1{font-family:Georgia,serif;font-size:clamp(28px,4vw,44px);line-height:1.2;letter-spacing:.1em;padding:0;font-weight:400;margin:18px 0}#title h1 em{font-style:normal;color:#d7cbb0}.entry-story{font-family:Georgia,serif;font-style:italic;font-size:15px;line-height:1.6;color:#c5beae}.entry-actions{margin-top:24px}.entry-actions button{font-family:inherit;font-weight:400;letter-spacing:.25em;text-transform:uppercase;font-size:12px;padding:12px 0;border:0;border-bottom:1px solid #9d927b;color:#eee8da;background:transparent;cursor:pointer;min-width:140px;min-height:44px;text-align:left}.entry-actions button span{float:right}.entry-actions button:disabled{opacity:.4;cursor:wait}.entry-actions button:focus-visible{outline:2px solid #fff;outline-offset:4px}.load-track{height:1px;background:#514d40;margin-top:18px;max-width:140px}#loadbar{height:100%;background:#d0c2a2;width:0}#loading{font-size:11px;color:#c4beae;min-height:14px}.entry-note{font-size:10px;color:#bbb5a6;margin-top:18px;line-height:1.6}#film-status{position:fixed;left:24px;bottom:50px;z-index:32;background:#14231e;color:#fff;padding:12px;border-radius:4px;max-width:calc(100vw - 72px)}
+@media(max-width:600px){#title{padding:24px;justify-content:flex-end}.entry-copy{width:100%}#title h1{font-size:32px}#skip{right:16px;top:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
@@ -67,15 +67,13 @@
 <div id="fade"></div>
 <main id="title" aria-labelledby="game-name">
   <div class="entry-copy">
-    <p class="eyebrow">SURVIVAL HORROR · DESKTOP GAME</p>
+    <p class="eyebrow">A SURVIVAL STORY</p>
     <h1 id="game-name">AFTER THE<br><em>BLOOM</em></h1>
-    <p class="entry-story">Find medicine in an abandoned pharmacy.<br>Stay quiet. The infected are listening.</p>
-    <div class="entry-actions"><button id="play-game" disabled>Play game <span aria-hidden="true">↗</span></button><button id="watch-film" disabled>Watch opening film <span aria-hidden="true">▷</span></button></div>
-    <div class="load-track"><div id="loadbar"></div></div><p id="loading" role="status">Loading the city…</p>
-    <div class="quick-controls" aria-label="First controls"><span><kbd>W A S D</kbd>Move</span><span><kbd>C</kbd>Stay quiet</span><span><kbd>E</kbd>Search</span><span><kbd>Q</kbd>Listen</span></div>
-    <details><summary>All controls</summary><div class="keys"><b>Shift</b><span>Run</span><b>Right / left mouse</b><span>Aim / attack</span><b>F</b><span>Knife · escape a grab</span><b>G</b><span>Throw bottle / brick</span><b>R / H</b><span>Reload / heal</span><b>Tab</b><span>Backpack · 1 / 2 / 3 to craft</span><b>Space</b><span>Dodge</span><b>L / X</b><span>Flashlight / swap shoulder</span></div></details>
-    <p class="entry-note">Keyboard & mouse · Headphones recommended · Frightening encounters</p>
-  </div><small class="art-note">Concept artwork</small>
+    <p class="entry-story">It remembers your footsteps.</p>
+    <div class="entry-actions"><button id="play-game" disabled>Enter <span aria-hidden="true">→</span></button></div>
+    <div class="load-track"><div id="loadbar"></div></div><p id="loading" role="status">Something stirs in the rain…</p>
+    <p class="entry-note">Headphones recommended · Keyboard & mouse · Horror</p>
+  </div>
 </main>
 <video id="trailer" src="assets/trailer.mp4" poster="/covers/hollow-bloom.jpg" playsinline preload="metadata" controls style="display:none" aria-label="Opening film"></video>
 <p id="film-status" role="status" hidden>Loading opening film…</p>
