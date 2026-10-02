@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Club, moveEntity, MAX_GUESTS, SHIFT_SECONDS, EXIT, distance } from './model.mjs';
+import { Club, moveEntity, MAX_GUESTS, SHIFT_SECONDS, EXIT, OUTSIDE, SECURITY, WORLD, distance, walkRoute } from './model.mjs';
 function isolated() { const c = new Club(234, 1); c.nextIncident = 10000; c.nextArrival = 10000; c.nextEvent = 10000; return c; }
 function advance(c, seconds, input = {}) { for (let i = 0; i < Math.ceil(seconds / .05); i++) c.tick(.05, input); }
 
@@ -18,7 +18,7 @@ test('endless arrivals stay bounded and a new shift starts clean', () => {
 test('player collision slides along fixtures rather than walking through the bar', () => {
   const p = { x: -11.7, z: -4 }; moveEntity(p, -1, 1);
   assert.equal(p.x, -11.7); assert.equal(p.z, -3);
-  moveEntity(p, 100, 100); assert.ok(p.x <= 16.3 && p.z <= 17.3);
+  moveEntity(p, 100, 100); assert.ok(p.x <= WORLD.maxX && p.z <= WORLD.maxZ);
 });
 test('talk and a warning can settle an incident without ejection', () => {
   const c = isolated(), g = c.guests[1]; c.activate(g, 'vip'); c.player.x = g.x; c.player.z = g.z;
@@ -70,4 +70,57 @@ test('shift reports count actual actions and regulars remember ejections next sh
   const c = isolated(), g = c.guests[7]; c.player.x = g.x; c.player.z = g.z; c.grab(g); c.player.x = EXIT.x; c.player.z = EXIT.z; g.x = EXIT.x; g.z = EXIT.z - 1; c.tick(.05);
   advance(c, SHIFT_SECONDS); const r = c.report(); assert.equal(r.stats.ejected, 1); assert.equal(r.stats.cleaned, 0);
   const next = new Club(c.seed, 2, c.memory); assert.equal(next.memory.Tess.ejected, 1); assert.ok(next.memory.Tess.visits > 0);
+});
+test('bag checks require the door queue, proximity and inspection before admission', () => {
+  const c = isolated(), g = c.guests.find(g => g.state === 'queue');
+  assert.equal(c.inspectBag(g), false); assert.equal(c.admit(g), false);
+  c.player.x = g.x; c.player.z = g.z - 1;
+  assert.equal(c.admit(g), false); assert.equal(g.state, 'queue');
+  assert.equal(c.inspectBag(g), true); assert.equal(c.inspectBag(g), true); assert.equal(c.stats.bags, 1); assert.equal(c.dialogue.name, g.name);
+  g.bag.prohibited = true; assert.equal(c.admit(g), true); assert.equal(g.bag.prohibited, false); assert.equal(g.state, 'social'); assert.equal(c.stats.admitted, 1);
+  advance(c, 4); assert.ok(g.route.length || g.activity !== 'chat');
+});
+test('a refused guest walks out, while ignoring the bounded queue creates no complaint', () => {
+  const c = isolated(), g = c.guests.find(g => g.state === 'queue'); c.player.x = g.x; c.player.z = g.z;
+  assert.equal(c.deny(g), true); assert.equal(g.state, 'leaving'); assert.equal(c.stats.denied, 1);
+  advance(c, 12); assert.equal(g.state, 'gone'); assert.ok(distance(g, OUTSIDE) < 2.1);
+  for (let i = 0; i < 20; i++) c.arrival(); assert.equal(c.guests.filter(g => g.state === 'queue').length, 3);
+  advance(c, 80); assert.equal(c.guests.filter(g => g.state === 'queue').length, 0); assert.equal(c.stats.complaints, 0);
+});
+test('settling incidents and cleaning hazards restores functioning despite historical damage', () => {
+  const c = isolated(), g = c.guests[7]; c.guests = [g]; c.stats.damage = 30; c.strain = 6;
+  assert.ok(c.functionality() < 100); c.player.x = g.x; c.player.z = g.z; c.settle(g, 'Tess: Fine.');
+  const spill = c.messes[0]; c.player.x = spill.x; c.player.z = spill.z; c.useTool('mop', null, spill);
+  advance(c, 15); assert.equal(c.functionality(), 100); assert.equal(c.stats.damage, 30); assert.deepEqual(c.condition(), { incidents: 0, hazards: 0, strain: 0, score: 100 });
+});
+test('normal guests cross the venue on navigable routes and have contextual dialogue', () => {
+  const c = isolated(), g = c.guests[10]; c.guests = [g]; const start = { x: g.x, z: g.z }; g.activityUntil = 0;
+  advance(c, 15); assert.ok(distance(g, start) > 4); assert.ok(g.activityLabel); assert.ok(g.target);
+  c.player.x = g.x; c.player.z = g.z; assert.equal(c.talk(g), true); assert.equal(c.dialogue.id, g.id); assert.equal(c.dialogue.until, c.time + 9);
+});
+test('police response is a moving NPC, respects cooldown and resolves a real incident', () => {
+  const c = isolated(), g = c.guests[7]; c.guests = [g]; c.messes = [];
+  assert.equal(c.dispatchPolice(g.id), true); const officer = c.guests.find(g => g.special === 'police'); const start = { ...officer };
+  assert.equal(c.dispatchPolice(g.id), false); assert.ok(g.incident);
+  advance(c, 2); assert.ok(distance(officer, start) > 2); assert.ok(g.incident);
+  advance(c, 15); assert.equal(g.incident, null); assert.equal(c.stats.settled, 1); assert.equal(c.stats.police, 1); assert.ok(['leaving', 'gone'].includes(officer.state));
+  advance(c, 15); assert.equal(officer.state, 'gone'); assert.ok(distance(officer, OUTSIDE) < 2.1);
+  assert.equal(c.dispatchPolice(), false);
+});
+test('the CCTV desk is reachable in the expanded courtyard and only usable nearby', () => {
+  const c = isolated(); assert.equal(c.canUseSecurity(), false); const path = walkRoute(c.player, SECURITY); assert.ok(path.length > 10);
+  for (const waypoint of path) for (let i = 0; i < 100 && distance(c.player, waypoint) > .22; i++) { const d = distance(c.player, waypoint); moveEntity(c.player, (waypoint.x - c.player.x) / d * .12, (waypoint.z - c.player.z) / d * .12); }
+  assert.ok(distance(c.player, SECURITY) < 1); assert.equal(c.canUseSecurity(), true);
+});
+test('sprinting covers more ground, consumes stamina, and rest recovers it', () => {
+  const walk = isolated(), run = isolated(); walk.player.x = run.player.x = 0; walk.player.z = run.player.z = 17;
+  advance(walk, 1, { z: 1 }); advance(run, 1, { z: 1, run: true }); assert.ok(run.player.z - walk.player.z > 1.5); assert.ok(run.player.stamina < 90);
+  const used = run.player.stamina; advance(run, 1); assert.ok(run.player.stamina > used);
+});
+test('special-event guests cannot exceed the five-incident cap', () => {
+  const c = isolated(); for (let i = 0; i < 40; i++) c.event(); assert.ok(c.activeIncidents() <= 5); assert.ok(c.guests.filter(g => g.state !== 'gone').length <= MAX_GUESTS);
+});
+test('camera alerts use the incident location, including the relocated first encounter', () => {
+  const c = isolated(), task = c.tasks().find(t => t.name === 'Tess'); assert.equal(task.room, 'door');
+  const g = c.guests.find(g => g.id === task.guestId); advance(c, 2); c.activate(g, 'stool'); assert.equal(c.tasks().find(t => t.guestId === g.id).room, 'alley');
 });

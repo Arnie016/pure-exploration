@@ -1,5 +1,19 @@
 # Local proof · 2026-10-02
 
+## Security patrol 2 · root verification
+
+This section supersedes the original preview's guest/hazard limits below. The current map adds a courtyard and physical security office, collision-aware guest routes, door screening, live CCTV, dispatched in-game officers, and a playable 2D plan using the same simulation as 3D.
+
+- `npm run typecheck` and `npm test`: passed, **100 tests, 0 failures**, including **22 Last Call simulation tests**. Tests cover bag screening and admission/refusal, guest activity/navigation, room-specific incident feeds, officer response and departure, recoverable club condition, and bounded population/hazards.
+- Ordinary CUA interaction at `http://localhost:4317/world/last-call`: Clock in, Sprint toggle, Door route, Check bag, and Admit succeeded. The visible bag dialogue matched the admission action, and the read-only snapshot recorded `bags: 1`, `admitted: 1`.
+- CCTV desk route physically walked the player to the office. Seven live camera feeds were available. Dispatch from the front-door feed recorded `police: 1` and one responding officer; a later snapshot recorded `settled: 1` and no remaining responder after the officer completed the incident and left. This is fictional in-game response, not contact with emergency services.
+- `New guest` added a second queued visitor through the ordinary button. The 3D / 2D control switched to a real moving plan view; the final plan follows the player and supports wheel zoom. The snapshot recorded `camera: 2d-plan`, two queued visitors, and 16 guests moving at that moment.
+- Embedded desktop and 390 × 844 layouts were inspected. Corrected an overlapping CCTV dispatch action, a narrow-screen radio width regression, and tool-row / help placement. Dialogue takes priority over the incident board on narrow screens.
+- The condition readout now explains active incidents, floor hazards, and temporary strain. Historical damage remains in the shift report, while cleared problems allow functioning to recover.
+- Browser logs contained an unattributed `MutationObserver.observe` error at page loads; the game does not instantiate MutationObserver. Gameplay and renderer startup succeeded in the observed runs, but this record does not claim an error-free console.
+
+Current limits: 42 active customers plus up to two responding officers, 14 active floor hazards, repeatable seeded shifts with local regular-guest memory. Characters remain stylized. Human comprehension, sustained keyboard feel, touch-device performance, and audio mix judgment are **NOT_TESTED**. Screenshots and automated tests do not establish human approval or launch readiness.
+
 ## Scope
 
 Last Call at the Flamingo 3D preview, a separate implementation in this directory. No original deployed 2D source was found by bounded filename/content searches. No commit, push, publication, paid generation or third-party asset upload was performed by this worker.
