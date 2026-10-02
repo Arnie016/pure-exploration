@@ -217,26 +217,33 @@ let filmWatchdog;
 function beginEntry(watchFilm) {
   if (mode !== 'title') return;
   audio.init(); $('title').style.display = 'none'; mode = 'trailer';
+  if(window.parent!==window)window.parent.postMessage({type:'pe-cinematic',active:true},location.origin);
   if (!watchFilm) return endTrailer();
   const v = $('trailer');
-  v.style.opacity = '1'; v.style.display = 'block'; $('skip').style.display = 'block';
+  v.style.opacity = '1'; v.style.display = 'block'; $('skip').style.display = 'block'; $('film-sound').style.display = 'block';
   $('film-status').hidden = false; $('film-status').textContent = 'Loading opening film…';
   v.currentTime = 0;
   v.play().catch(() => {
     $('film-status').hidden = false;
-    $('film-status').textContent = 'Press play on the film, or choose Skip opening film to play the game.';
+    $('film-status').textContent = 'Continue the intro, or skip to the game.'; $('film-resume').hidden = false;
   });
   // A missing or stalled media request must never trap the player on black.
   filmWatchdog = setTimeout(() => {
     if (mode === 'trailer' && (v.readyState < 2 || v.paused)) {
       $('film-status').hidden = false;
-      $('film-status').textContent = 'Film is taking longer to load. Press play or skip to the game.';
+      $('film-status').textContent = 'The film is waiting. Continue or skip intro.'; $('film-resume').hidden = false;
     }
   }, 8000);
 }
 $('play-game').disabled = false;
 $('play-game').addEventListener('click', () => beginEntry(true));
-$('trailer').addEventListener('playing', () => { $('film-status').hidden = true; });
+$('trailer').addEventListener('playing', () => { $('film-status').hidden = true; $('film-resume').hidden = true; $('film-sound').textContent = $('trailer').muted ? 'Sound off' : 'Sound on'; });
+$('film-sound').addEventListener('click', () => {
+  if(window.parent!==window)window.parent.dispatchEvent(new Event('pe-toggle-sound'));
+  else $('trailer').muted = !$('trailer').muted;
+  setTimeout(() => { $('film-sound').textContent = $('trailer').muted ? 'Sound off' : 'Sound on'; }, 50);
+});
+$('film-resume').addEventListener('click', () => { $('trailer').play().catch(() => {}); });
 $('trailer').addEventListener('timeupdate', () => {
   const v = $('trailer');
   if (mode === 'trailer' && Number.isFinite(v.duration)) {
@@ -253,7 +260,8 @@ function endTrailer() {
   if (mode !== 'trailer') return;
   clearTimeout(filmWatchdog);
   const v = $('trailer'); v.pause(); v.style.display = 'none';
-  $('film-status').hidden = true; $('skip').style.display = 'none';
+  $('film-status').hidden = true; $('film-resume').hidden = true; $('skip').style.display = 'none'; $('film-sound').style.display = 'none';
+  if(window.parent!==window)window.parent.postMessage({type:'pe-cinematic',active:false},location.origin);
   mode = 'play'; startGame();
   cv.requestPointerLock?.().catch?.(() => {});
 }
@@ -789,6 +797,7 @@ function loop() {
   composer.render(dt);
 }
 { const c = L.center(L.START.x, L.START.z); P.pos.set(c.x, 0, c.z); camPivot.set(c.x, 1.5, c.z); (heroC?.root || hero.root).position.copy(P.pos); (heroC?.root || hero.root).rotation.y = P.yaw; camera.position.set(c.x - 1.8, 1.6, c.z + 0.6); camera.lookAt(c.x + 5, 1.4, c.z); curArea = L.areaAt(c.x, c.z); }
+document.body.classList.add('scene-ready');
 fade(0, 2);
 loop();
 
@@ -798,7 +807,8 @@ window.__game = {
   P, W, gtao, bloom, grade, heroC, flags: () => flags, obstacles: L.obstacles, enemies: () => enemies.map(e => ({ id: e.id, type: e.type, state: e.state, alive: e.alive, x: +e.pos.x.toFixed(1), z: +e.pos.z.toFixed(1), rig: !!e.c })),
   teleport(name, yaw) { const [x, z] = TP[name]; const c = L.center(x, z); P.pos.set(c.x, 0, c.z); P.vel.set(0, 0, 0); camPivot.set(c.x, 1.5, c.z); if (yaw !== undefined) { camYaw = yaw; P.yaw = yaw; } },
   look(yaw, pitch = -0.08) { camYaw = yaw; camPitch = pitch; P.yaw = yaw; },
-  start() { if (mode === 'title') { audio.init(); $('title').style.display = 'none'; mode = 'trailer'; endTrailer(); } },
+  start() { if (mode === 'title') { audio.init(); $('title').style.display = 'none'; mode = 'trailer';
+  if(window.parent!==window)window.parent.postMessage({type:'pe-cinematic',active:true},location.origin); endTrailer(); } },
   step(n = 1, dt = 1 / 30) { for (let i = 0; i < n; i++) update(dt); composer.render(dt); return W.time; },
   emitSound, interact, craft: (i) => startCraft(RECIPES[i]), give(k, n = 1) { P.items[k] = (P.items[k] || 0) + n; },
   openAll() { for (const d of L.doors.values()) { d.open = true; setDoorVisual(d); } },

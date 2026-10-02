@@ -40,12 +40,13 @@
   #end p { font-size: 11px; letter-spacing: 0.3em; opacity: 0; transition: opacity 3s 2s; }
   #sub { position: fixed; left: 50%; bottom: 12%; transform: translateX(-50%); font-size: 15px; opacity: 0; transition: opacity 0.6s; text-shadow: 0 1px 6px #000; font-style: italic; }
 
-#trailer {position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:30;transition:opacity .35s linear}
+#trailer {position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:30;transition:opacity .35s linear}
 #skip {display:none;position:fixed;top:88px;right:28px;z-index:31;background:#171c17;color:#eee;border:1px solid #a49b7c;border-radius:8px;padding:12px;cursor:pointer}
 #weapon {position:fixed;right:32px;bottom:32px;z-index:6;font-size:24px} #weapon i{display:block;font-size:11px;font-style:normal;letter-spacing:.15em}
 #pack{display:none;position:fixed;right:28px;top:80px;width:min(380px,85vw);background:#141b17eb;border:1px solid #74765c;padding:20px;z-index:8}
 #packItems{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.slot b{display:block}.empty{opacity:.35}.recipe{padding:10px 0;display:flex;gap:8px}.recipe span{font-size:11px}.ok{color:#dfce9b}
 
+#entry-atmosphere{position:fixed;inset:0;z-index:6;background:linear-gradient(0deg,#08090888,transparent),url('/covers/hollow-bloom.jpg') 35% center/cover;transition:opacity 1.5s;pointer-events:none}.scene-ready #entry-atmosphere{opacity:0}#film-sound{position:fixed;left:24px;top:24px;z-index:33;color:#eee8da;background:#15181299;border:1px solid #a49b7c66;padding:12px;font-size:11px;cursor:pointer}#film-resume{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:33;color:#eee8da;background:#1a1916d9;border:1px solid #9d927b;padding:14px 24px;cursor:pointer}#skip{top:24px;background:#15181299;border-color:#a49b7c66;border-radius:2px;font-size:11px;letter-spacing:.1em}
 #title{align-items:flex-end;justify-content:flex-end;background:linear-gradient(0deg,#080908cc,transparent 62%);cursor:default;overflow:auto;padding:32px clamp(24px,5vw,72px);box-sizing:border-box}
 .entry-copy{width:min(330px,100%);text-shadow:0 2px 8px #000}.eyebrow{font-size:10px;letter-spacing:.3em;color:#b9b3a3}#title h1{font-family:Georgia,serif;font-size:clamp(28px,4vw,44px);line-height:1.2;letter-spacing:.1em;padding:0;font-weight:400;margin:18px 0}#title h1 em{font-style:normal;color:#d7cbb0}.entry-story{font-family:Georgia,serif;font-style:italic;font-size:15px;line-height:1.6;color:#c5beae}.entry-actions{margin-top:24px}.entry-actions button{font-family:inherit;font-weight:400;letter-spacing:.25em;text-transform:uppercase;font-size:12px;padding:12px 0;border:0;border-bottom:1px solid #9d927b;color:#eee8da;background:transparent;cursor:pointer;min-width:140px;min-height:44px;text-align:left}.entry-actions button span{float:right}.entry-actions button:disabled{opacity:.4;cursor:wait}.entry-actions button:focus-visible{outline:2px solid #fff;outline-offset:4px}.load-track{height:1px;background:#514d40;margin-top:18px;max-width:140px}#loadbar{height:100%;background:#d0c2a2;width:0}#loading{font-size:11px;color:#c4beae;min-height:14px}.entry-note{font-size:10px;color:#bbb5a6;margin-top:18px;line-height:1.6}#film-status{position:fixed;left:24px;bottom:50px;z-index:32;background:#14231e;color:#fff;padding:12px;border-radius:4px;max-width:calc(100vw - 72px)}
 @media(max-width:600px){#title{padding:24px;justify-content:flex-end}.entry-copy{width:100%}#title h1{font-size:32px}#skip{right:16px;top:20px}}
@@ -54,6 +55,7 @@
 <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
 <script defer src="/world-audio.js"></script></head>
 <body>
+<div id="entry-atmosphere" aria-hidden="true"></div>
 <div id="hurt"></div>
 <div id="objective"><small>objective</small><span></span></div>
 <div id="hud"><div id="hp"><div></div></div></div>
@@ -75,9 +77,9 @@
     <p class="entry-note">Headphones recommended · Keyboard & mouse · Horror</p>
   </div>
 </main>
-<video id="trailer" src="assets/trailer.mp4" poster="/covers/hollow-bloom.jpg" playsinline preload="metadata" controls style="display:none" aria-label="Opening film"></video>
+<video id="trailer" src="assets/trailer.mp4" poster="/covers/hollow-bloom.jpg" playsinline preload="auto" style="display:none" aria-label="Opening film"></video>
 <p id="film-status" role="status" hidden>Loading opening film…</p>
-<button id="skip">Skip opening film</button><div id="weapon"></div><section id="pack"><h2>Backpack</h2><p>Press Tab to close · 1 / 2 / 3 to craft</p><div id="packItems"></div><div id="packCraft"></div></section><div id="end"><h1>AFTER THE BLOOM</h1><p>THANK YOU FOR PLAYING · PRESS ENTER</p></div>
+<button id="film-sound" style="display:none" aria-label="Toggle intro sound">Sound</button><button id="film-resume" hidden>Continue intro</button><button id="skip">Skip intro</button><div id="weapon"></div><section id="pack"><h2>Backpack</h2><p>Press Tab to close · 1 / 2 / 3 to craft</p><div id="packItems"></div><div id="packCraft"></div></section><div id="end"><h1>AFTER THE BLOOM</h1><p>THANK YOU FOR PLAYING · PRESS ENTER</p></div>
 <script type="module" src="./main.js"></script>
 </body>
 </html>

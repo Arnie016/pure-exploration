@@ -12,6 +12,16 @@ export default function ExternalWorld({project}:{project:Project}){
  const local=project.url?.startsWith('/games/');
  const frame=useRef<HTMLIFrameElement|null>(null);const embedded=project.embed==='frame';
  useEffect(()=>{if(!embedded)return;const poll=setInterval(()=>{try{const d=frame.current?.contentDocument;if(d&&d.URL!=='about:blank'&&d.readyState!=='loading'&&d.body?.childElementCount){setPhase('loaded');clearInterval(poll);}}catch{/* Cross-origin worlds use the frame load event. */}},300);const timer=setTimeout(()=>{clearInterval(poll);setPhase(p=>p==='loaded'?p:'slow');},18000);return()=>{clearTimeout(timer);clearInterval(poll);};},[attempt,embedded]);
+ useEffect(()=>{
+  if(project.id!=='hollow-bloom')return;
+  document.body.classList.add('world-cinematic');
+  const cinematic=(event:MessageEvent)=>{
+   if(event.origin!==location.origin||event.source!==frame.current?.contentWindow||event.data?.type!=='pe-cinematic'||typeof event.data.active!=='boolean')return;
+   document.body.classList.toggle('world-cinematic',event.data.active);
+  };
+  window.addEventListener('message',cinematic);
+  return()=>{window.removeEventListener('message',cinematic);document.body.classList.remove('world-cinematic');};
+ },[project.id,attempt]);
  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),4500);return()=>clearTimeout(timer);},[notice]);
  // Keep the pirate world's informational HUD quiet while retaining sailing controls.
  useEffect(()=>{
