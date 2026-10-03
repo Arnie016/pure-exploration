@@ -29,6 +29,7 @@ import { Tutorial } from './game/tutorial.js';
 import { Physics } from './game/physics.js';
 import { Hazards } from './game/hazards.js';
 import { Director } from './game/director.js';
+import { mountPlayerTools } from './game/player-tools.js';
 
 const W = CFG.corridorHalf;
 const LW = CFG.laneWidth;
@@ -136,6 +137,7 @@ class Game {
       studioRefresh: () => this.ui.studio(this.save, this.look()),
       click: () => this.audio.play('ui'),
     });
+    this.playerTools = mountPlayerTools(() => ({ platform: window.SkylineBilling ? 'Android app' : 'Web', screen: this.ui.current || this.state, quality: this.save.quality, viewport: `${innerWidth} × ${innerHeight}` }));
     paidInventory.setEffectHandler((item) => {
       if (this.state !== 'playing') return false;
       this.applyGadgetEffect(item);
@@ -375,6 +377,10 @@ class Game {
 
   /** Keyboard shortcuts outside of gameplay (gameplay drains the queue itself). */
   onKey(a) {
+    if (document.getElementById('report-dialog').open) {
+      if (a === 'pause') document.getElementById('report-dialog').close();
+      return;
+    }
     this.audio.unlock();
     const screen = this.ui.current;
     if (this.state === 'intro' && (a === 'confirm' || a === 'pause')) this.intro.skip();
@@ -409,6 +415,15 @@ class Game {
       return;
     }
     switch (a) {
+      case 'report-bug':
+        this.playerTools.report();
+        break;
+      case 'share-run':
+        if (this.result) this.playerTools.share(this.result, paidInventory.suit()?.name || PRESETS.find(p => p.id === this.save.preset)?.name || 'VOLT');
+        break;
+      case 'universe-tools':
+        if (window.parent !== window) window.parent.postMessage({ type: 'pe-universe-menu' }, location.origin);
+        break;
       case 'play':
       case 'retry':
         this.startRun();

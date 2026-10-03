@@ -112,6 +112,7 @@ export class UI {
   }
 
   screen(name) {
+    if (name === 'gameover') $('run-share-status').textContent = '';
     if (name !== null) {
       // A previous run's unlock must not appear to come from pausing or quitting.
       clearTimeout(this.achT);
@@ -422,6 +423,7 @@ export class UI {
   }
 
   shop(save, ups, gds, flash, presets = []) {
+    const focusedAction = document.activeElement?.closest?.('[data-act]')?.dataset.act;
     $('sh-bank').textContent = save.bank.toLocaleString();
     const lv = (id) => save.upgrades?.[id] || 0;
     $('shop-up').innerHTML = ups.map((u) => {
@@ -435,12 +437,13 @@ export class UI {
     $('shop-suits').innerHTML = presets.map((p) => {
       const owned = save.unlockedPresets.includes(p.id);
       const on = save.preset === p.id;
-      return `<button class="suit-card ${on ? 'on' : ''} ${owned ? 'owned' : ''}" data-act="suit-${p.id}">${suitPreview(p)}<b>${p.name}</b><i>${on ? 'WEARING' : owned ? 'OWNED' : `<i class="coin-icon"></i>${p.cost}`}</i></button>`;
+      return `<button type="button" class="suit-card ${on ? 'on' : ''} ${owned ? 'owned' : ''}" data-act="suit-${p.id}" aria-label="${p.name}: ${on ? 'wearing' : owned ? 'owned, wear suit' : `buy and wear for ${p.cost} earned coins`}" aria-pressed="${on}">${suitPreview(p)}<b>${p.name}</b><i>${on ? 'WEARING' : owned ? 'OWNED · WEAR' : `<i class="coin-icon"></i>${p.cost}`}</i></button>`;
     }).join('');
     $('shop-gd').innerHTML = gds.map((g) => {
       const n = save.gadgets?.[g.id] || 0;
       return `<div class="shop-card ${flash === g.id ? 'flash' : ''}"><div class="sc-icon">${g.icon}</div><div class="sc-body"><b>${g.name}${g.key ? ` <kbd>${g.key}</kbd>` : ''}</b><span>${g.desc}</span><div class="owned">OWNED ×${n}</div></div><button class="buy ${save.bank >= g.cost ? 'ok' : ''}" data-act="buy-${g.id}"><i class="coin-icon"></i>${g.cost}</button></div>`;
     }).join('');
+    if (focusedAction) document.querySelector(`#shop [data-act="${CSS.escape(focusedAction)}"]`)?.focus({ preventScroll: true });
   }
 
   soundChip(on, musicOn) {

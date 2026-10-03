@@ -612,6 +612,46 @@ canvas { cursor: crosshair; }
 .suit-card:focus-visible, .preset:focus-visible { outline: 3px solid #7b4dff; outline-offset: 3px; }
 .suit-card { min-height: 154px; }
 
+/* Hover is a preview, never a purchase. Keyboard focus gets the same pose. */
+.suit-card,.preset{transition:transform .18s ease,box-shadow .18s ease;background-position:center}
+.suit-card:is(:hover,:focus-visible),.preset:is(:hover,:focus-visible){transform:translateY(-4px);box-shadow:5px 7px 0 #1b1030;background-color:#fff8d6}
+.suit-preview{overflow:visible}
+.suit-avatar{transform-origin:40px 96px}
+.suit-arms{transform-origin:40px 39px}
+.suit-shadow{transform-origin:40px 105px}
+.suit-sparks{opacity:0;transform-origin:center;transition:opacity .18s}
+.suit-card:is(:hover,:focus-visible) .suit-avatar,.preset:is(:hover,:focus-visible) .suit-avatar{animation:suit-hover 1.5s ease-in-out infinite;filter:drop-shadow(0 0 5px var(--suit-glow))}
+.suit-card:is(:hover,:focus-visible) .suit-arms,.preset:is(:hover,:focus-visible) .suit-arms{animation:suit-pose 1.5s ease-in-out infinite}
+.suit-card:is(:hover,:focus-visible) .suit-shadow,.preset:is(:hover,:focus-visible) .suit-shadow{animation:suit-shadow 1.5s ease-in-out infinite}
+.suit-card:is(:hover,:focus-visible) .suit-sparks,.preset:is(:hover,:focus-visible) .suit-sparks{opacity:1}
+.suit-card:active{transform:translateY(1px);box-shadow:1px 1px 0 #1b1030}
+@keyframes suit-hover{0%,100%{transform:translateY(-2px) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes suit-pose{50%{transform:rotate(-7deg)}}
+@keyframes suit-shadow{50%{transform:scaleX(.75);opacity:.08}}
+.report-dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;border:3px solid #1b1030;padding:24px;background:#fff8e5;color:#1b1030;box-shadow:9px 9px 0 #1b1030;font-family:'Rubik',sans-serif}
+.report-dialog::backdrop{background:#11091cba;backdrop-filter:blur(4px)}
+.report-heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
+.report-heading h2{font:38px/1 'Bangers',sans-serif;margin:7px 0 0;letter-spacing:1px}
+.report-kicker{font-size:10px;letter-spacing:1.4px;font-weight:700;color:#674b88}
+#report-close{background:none;border:2px solid #1b1030;width:38px;height:38px;flex:none;font:27px/1 sans-serif;cursor:pointer;color:#1b1030}
+.report-dialog p{font-size:13px;line-height:1.6;margin:15px 0}
+.report-dialog label:not(.report-check){display:block;font-size:12px;font-weight:700;margin:15px 0 7px}
+.report-dialog select,.report-dialog textarea{display:block;width:100%;background:white;color:#1b1030;border:2px solid #1b1030;border-radius:0;padding:11px;font:14px/1.5 'Rubik',sans-serif}
+.report-dialog textarea{resize:vertical;min-height:106px;max-height:220px}
+.report-check{display:flex;align-items:flex-start;gap:8px;font:12px/1.5 'Rubik',sans-serif;margin:15px 0 6px}
+.report-check input{width:18px;height:18px;flex:none;accent-color:#7b4dff}
+.report-dialog small{display:block;font-size:11px;color:#58486c;margin:0 0 18px}
+.report-dialog .btn{display:block;text-decoration:none;text-align:center;width:100%;font-size:20px;padding:13px;transform:none}
+.report-footer{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-top:20px;font-size:11px;line-height:1.6}
+.report-footer a{color:#5d27c5;text-decoration:underline;font-size:12px}
+.report-footer .pill{font-size:14px;padding:9px}
+.player-tool-status{max-width:430px;white-space:pre-line;font:12px/1.5 'Rubik',sans-serif;text-align:center}
+.player-tool-status:empty{display:none}
+[data-act="universe-tools"][hidden]{display:none}
+.run-share{font-size:19px;padding:9px 18px;margin:7px auto}
+.report-dialog :focus-visible{outline:3px solid #7b4dff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.suit-card,.preset,.suit-sparks{transition:none!important}.suit-avatar,.suit-arms,.suit-shadow{animation:none!important}.suit-card:is(:hover,:focus-visible),.preset:is(:hover,:focus-visible){transform:none}}
+
 /* Rooftop menu: a clear launch point, with the living city still in view. */
 #title { align-items:flex-start; justify-content:center; padding:28px 5vw; background:linear-gradient(90deg,rgba(17,9,32,.82),rgba(17,9,32,.12) 65%,transparent); }
 .rooftop-menu { width:min(380px,100%); padding:24px; border-left:3px solid var(--cyan); background:linear-gradient(135deg,rgba(27,16,48,.94),rgba(27,16,48,.7)); box-shadow:0 18px 60px #10081b66; }

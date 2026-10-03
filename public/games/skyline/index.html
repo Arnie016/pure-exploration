@@ -94,6 +94,7 @@
     <button class="btn" data-act="settings">SETTINGS</button>
   </div>
   <div class="stats-row"><span>BEST RUN <b id="t-best">0</b></span><span><i class="coin-icon" aria-hidden="true"></i> <b id="t-bank">0</b> COINS</span></div>
+  <button class="pill" data-act="universe-tools" hidden>UNIVERSE TOOLS · CAPTURE &amp; PORTALS</button>
   </div>
   <button id="sound-chip" class="sound-chip" data-act="sound">🔊 <span>TAP FOR SOUND</span></button>
   <div class="controls">
@@ -187,6 +188,8 @@
   <div class="setting"><span>GRAPHICS</span><button class="toggle" id="set-quality">HIGH</button></div>
   <div class="setting"><span>MUSIC</span><button class="toggle" id="set-music">ON</button></div>
   <div class="setting"><span>SOUND FX</span><button class="toggle" id="set-sfx">ON</button></div>
+  <button class="btn" data-act="report-bug">REPORT A BUG</button>
+  <button class="pill" data-act="universe-tools" hidden>UNIVERSE TOOLS</button>
   <button class="btn" data-act="back">BACK</button>
 </div>
 
@@ -196,6 +199,8 @@
   <div class="menu">
     <button class="btn primary" data-act="resume">RESUME</button>
     <button class="btn" data-act="quit">QUIT TO TITLE</button>
+    <button class="btn" data-act="report-bug">REPORT A BUG</button>
+    <button class="pill" data-act="universe-tools" hidden>UNIVERSE TOOLS · CAPTURE &amp; PORTALS</button>
   </div>
 </div>
 
@@ -219,6 +224,8 @@
     <div class="ach-count"><b id="g-achn">0</b> / <span id="g-acht">0</span> ACHIEVEMENTS</div>
   </div>
   <div class="tbc paper">TO BE CONTINUED…</div>
+  <button class="btn run-share" data-act="share-run">SHARE THIS RUN ↗</button>
+  <p id="run-share-status" class="player-tool-status" role="status"></p>
   <div class="menu row">
     <button class="btn primary" data-act="retry">SWING AGAIN</button>
     <button class="btn shop-btn" data-act="shop" id="g-shop">SHOP</button>
@@ -228,6 +235,21 @@
 </div>
 
 <div id="wipe"></div>
+<dialog id="report-dialog" class="report-dialog" role="dialog" aria-labelledby="report-title">
+  <form id="report-form">
+    <div class="report-heading"><div><span class="report-kicker">ROOFTOP REPAIR DESK</span><h2 id="report-title">Found a glitch?</h2></div><button type="button" id="report-close" aria-label="Close bug report">×</button></div>
+    <p>Tell us what happened and how to repeat it.</p>
+    <label for="report-category">Where did it happen?</label>
+    <select id="report-category"><option>Controls &amp; movement</option><option>Shop &amp; suits</option><option>Purchases</option><option>Graphics &amp; sound</option><option>Something else</option></select>
+    <label for="report-message">What went wrong?</label>
+    <textarea id="report-message" required maxlength="1500" rows="4" placeholder="I was holding a swing when…"></textarea>
+    <label class="report-check"><input id="report-details" type="checkbox" checked /> Include game build, screen, graphics setting and window size</label>
+    <small>No account details or purchase codes are attached.</small>
+    <a id="report-email" class="btn primary" href="mailto:opencraft@agentmail.to" target="_blank" rel="noopener">REVIEW IN EMAIL APP ↗</a>
+    <div class="report-footer"><span>Agent inbox<br /><a href="mailto:opencraft@agentmail.to">opencraft@agentmail.to</a></span><button type="button" id="report-copy" class="pill">COPY REPORT</button></div>
+    <p id="report-status" class="player-tool-status" role="status"></p>
+  </form>
+</dialog>
 <div id="letterbox"><i></i><i></i></div>
 <div id="clue-card" class="clue-card paper hidden"></div>
 <div id="reticle" class="reticle hidden"><i></i></div>

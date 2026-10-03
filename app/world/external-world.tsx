@@ -11,6 +11,17 @@ export default function ExternalWorld({project}:{project:Project}){
  const {pulse,favorite}=usePulse(project.id),[attempt,setAttempt]=useState(0),[phase,setPhase]=useState<'loading'|'loaded'|'slow'>('loading'),[notice,setNotice]=useState(''),[preview,setPreview]=useState(false);
  const local=project.url?.startsWith('/games/');
  const frame=useRef<HTMLIFrameElement|null>(null);const embedded=project.embed==='frame';
+ const [gameFocus,setGameFocus]=useState(project.id==='skyline');
+ useEffect(()=>{setGameFocus(project.id==='skyline');},[project.id]);
+ useEffect(()=>{
+  if(project.id!=='skyline')return;
+  document.body.classList.toggle('world-game-focus',gameFocus);
+  const openTools=(event:MessageEvent)=>{
+   if(event.origin===location.origin&&event.source===frame.current?.contentWindow&&event.data?.type==='pe-universe-menu')setGameFocus(false);
+  };
+  window.addEventListener('message',openTools);
+  return()=>{document.body.classList.remove('world-game-focus');window.removeEventListener('message',openTools);};
+ },[project.id,gameFocus]);
  useEffect(()=>{if(!embedded)return;const poll=setInterval(()=>{try{const d=frame.current?.contentDocument;if(d&&d.URL!=='about:blank'&&d.readyState!=='loading'&&d.body?.childElementCount){setPhase('loaded');clearInterval(poll);}}catch{/* Cross-origin worlds use the frame load event. */}},300);const timer=setTimeout(()=>{clearInterval(poll);setPhase(p=>p==='loaded'?p:'slow');},18000);return()=>{clearTimeout(timer);clearInterval(poll);};},[attempt,embedded]);
  useEffect(()=>{
   if(project.id!=='hollow-bloom')return;
@@ -43,6 +54,7 @@ export default function ExternalWorld({project}:{project:Project}){
    {phase!=='loaded'&&<div className="world-arrival" aria-live="polite">{project.image&&<img className="arrival-image" src={project.image} alt=""/>}<div className="arrival-curtain"/><div className="arrival-orbit"/>{phase==='loading'&&<LoaderCircle className="arrival-spinner" size={24}/>}<span className="eyebrow">ENTERING YOUR NEXT WORLD</span><h1>{project.title}</h1><p>{phase==='loading'?'Opening the scene…':'This world is taking longer to answer.'}</p>{phase==='slow'&&<div className="arrival-actions"><button onClick={()=>(setPhase('loading'),setAttempt(v=>v+1))}><RotateCcw size={15}/>Try again</button><a href={project.url} target="_blank" rel="noreferrer" onClick={openOriginal}>Open original <ArrowUpRight size={15}/></a></div>}</div>}
   </div>:<div className={`external-showcase art-${project.art}`}><div className="showcase-orbits"><i/><i/><i/></div><div className="showcase-grain"/>{project.trailer?<video className="showcase-film" src={project.trailer} autoPlay={preview} muted loop playsInline controls={preview}/>:project.image?<img className="showcase-film" src={project.image} alt=""/>:null}<article className="showcase-story"><span className="eyebrow">{project.tag}</span><h1>{project.title}</h1><p>{project.subtitle}</p>{project.edition&&<p className="world-edition">{project.edition}</p>}<a className="showcase-enter" href={project.url} target="_blank" rel="noreferrer" onClick={openOriginal}>{project.kind==='showcase'?'Watch the original film':project.id==='tokenbar'?'Explore the source': 'Open this world'} <ArrowUpRight size={19}/></a><small>{project.kind==='showcase'?'The film opens on X. Your next door stays here.':'Opens in another tab. Come back here to continue your journey.'}</small>{project.trailer&&<button className="showcase-preview" onClick={()=>setPreview(v=>!v)}><Play size={15}/>{preview?'Pause trailer':'Play the trailer'}</button>}</article></div>}
   {embedded&&<CaptureControls project={project.id} title={project.title} sourceKind={local?'canvas':'tab'} selector={local?'iframe-world':undefined}/>}
+  {project.id==='skyline'&&!gameFocus&&<button className="return-to-game" onClick={()=>{setGameFocus(true);frame.current?.focus();}}>Back to Skyline Swing <Play size={14}/></button>}
   <WorldDock current={project.id} pulse={pulse} onFavorite={onFavorite}/>
   {notice&&<div className="toast" role="status">{notice}</div>}
  </main>;

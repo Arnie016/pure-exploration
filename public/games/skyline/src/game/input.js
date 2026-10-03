@@ -18,7 +18,9 @@ export class Input {
     this.aim = { x: 0, y: 0.4, active: false };
     this.holding = false;
     window.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && this.setAim(e.clientX, e.clientY));
+    const editing = (e) => e.target?.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName) || e.target?.closest?.('[role="dialog"]');
     window.addEventListener('keydown', (e) => {
+      if (editing(e)) return;
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
         if (!e.repeat) this.hold(true);
         return;
@@ -28,7 +30,8 @@ export class Input {
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.hold(false);
     });
     window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      if (editing(e)) return;
+      if (['Space', 'Enter'].includes(e.code) && ['BUTTON', 'A'].includes(e.target?.tagName)) return;
       const a = keyMap[e.code];
       if (!a) return;
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
@@ -40,71 +43,71 @@ export class Input {
     //   mouse:  move = aim · click = web shot · hold = grapple the aimed spot · release = fling
     //   touch:  left 40% = swipe lanes / tap hop / swipe down dive
     //           right 60% = tap web shot · hold = grapple (drag to re-aim) · lift = fling
-    let sx = 0, sy = 0, st = 0, fired = false, id = null, holdTimer = 0, webSide = false;
+    // One lane finger and one web finger may act independently. A second
+    // finger on the same side cannot steal a hold or release its owner.
+    const gestures = new Map();
+    let holdOwner = null;
     const HOLD_MS = 150;
-    target.addEventListener('contextmenu', (e) => e.preventDefault());
-    target.addEventListener('pointerdown', (e) => {
-      if (id !== null) return;
-      id = e.pointerId;
-      sx = e.clientX;
-      sy = e.clientY;
-      st = performance.now();
-      fired = false;
+    target.addEventListener('contextmenu', e => e.preventDefault());
+    target.addEventListener('pointerdown', e => {
+      if (!this.enabled || gestures.has(e.pointerId)) return;
       const touch = e.pointerType !== 'mouse';
-      webSide = !touch || e.clientX > window.innerWidth * 0.4;
-      if (e.button === 2) { // right mouse = hop
-        fired = true;
-        this.push('up');
-        return;
-      }
-      if (webSide) this.setAim(e.clientX, e.clientY);
-      clearTimeout(holdTimer);
+      const webSide = !touch || e.clientX > window.innerWidth * 0.4;
+      if ([...gestures.values()].some(g => !touch || !g.touch || g.webSide === webSide)) return;
+      const g = { sx:e.clientX, sy:e.clientY, st:performance.now(), fired:false, timer:0, webSide, touch };
+      gestures.set(e.pointerId, g);
+      try { target.setPointerCapture?.(e.pointerId); } catch { /* interrupted pointer */ }
+      if (e.button === 2) { g.fired = true; this.push('up'); return; }
       if (webSide) {
-        holdTimer = setTimeout(() => {
-          if (id !== null && !fired) {
-            fired = true;
+        this.setAim(e.clientX, e.clientY);
+        g.timer = setTimeout(() => {
+          if (gestures.get(e.pointerId) === g && !g.fired) {
+            g.fired = true;
+            holdOwner = e.pointerId;
             this.hold(true);
           }
         }, HOLD_MS);
       }
     });
-    target.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== id) return;
-      if (webSide) this.setAim(e.clientX, e.clientY);
-      if (fired || (webSide && e.pointerType === 'mouse')) return;
-      const dx = e.clientX - sx;
-      const dy = e.clientY - sy;
-      const th = Math.max(28, Math.min(window.innerWidth, window.innerHeight) * 0.05);
-      if (Math.hypot(dx, dy) > th && performance.now() - st < HOLD_MS + 60) {
-        fired = true;
-        clearTimeout(holdTimer);
-        if (Math.abs(dx) > Math.abs(dy)) this.push(dx > 0 ? 'right' : 'left');
-        else this.push(dy > 0 ? 'down' : 'up');
+    target.addEventListener('pointermove', e => {
+      const g = gestures.get(e.pointerId);
+      if (!g) return;
+      if (g.webSide) this.setAim(e.clientX, e.clientY);
+      if (g.fired || (g.webSide && !g.touch)) return;
+      const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+      const threshold = Math.max(28, Math.min(window.innerWidth, window.innerHeight) * 0.05);
+      if (Math.hypot(dx, dy) > threshold && performance.now() - g.st < HOLD_MS + 60) {
+        g.fired = true; clearTimeout(g.timer);
+        this.push(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
       }
     });
-    const resetGesture = (resetAim = false) => {
-      id = null;
-      clearTimeout(holdTimer);
-      holdTimer = 0;
-      fired = false;
-      // Clear the state even if input was disabled while the app lost focus.
+    const releaseHold = () => {
+      holdOwner = null;
       const wasHolding = this.holding;
       this.holding = false;
       if (wasHolding) this.push('holdEnd');
-      if (resetAim) this.aim.active = false;
     };
     const end = (e, cancel) => {
-      if (e.pointerId !== id) return;
-      const tap = !this.holding && !cancel && !fired && performance.now() - st < 350;
-      resetGesture(cancel);
-      if (tap) this.push(webSide ? 'web' : 'up');
+      const g = gestures.get(e.pointerId);
+      if (!g) return;
+      gestures.delete(e.pointerId); clearTimeout(g.timer);
+      const tap = !cancel && !g.fired && performance.now() - g.st < 350;
+      if (holdOwner === e.pointerId) releaseHold();
+      if (cancel && g.webSide) this.aim.active = false;
+      if (tap) this.push(g.webSide ? 'web' : 'up');
     };
-    target.addEventListener('pointerup', (e) => end(e, false));
-    target.addEventListener('pointercancel', (e) => end(e, true));
-    target.addEventListener('lostpointercapture', (e) => end(e, true));
-    window.addEventListener('blur', () => resetGesture(true));
+    target.addEventListener('pointerup', e => end(e, false));
+    target.addEventListener('pointercancel', e => end(e, true));
+    target.addEventListener('lostpointercapture', e => end(e, true));
+    window.addEventListener('pointerup', e => end(e, false));
+    window.addEventListener('pointercancel', e => end(e, true));
+    const resetGestures = () => {
+      for (const g of gestures.values()) clearTimeout(g.timer);
+      gestures.clear(); releaseHold(); this.aim.active = false;
+    };
+    window.addEventListener('blur', resetGestures);
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) resetGesture(true);
+      if (document.hidden) resetGestures();
     });
   }
 
