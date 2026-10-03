@@ -18,3 +18,6 @@ rmSync('dist/client/games/tides/assets/map/adventure-chart.png',{force:true});
 
 // Same dimensions, lighter runtime encoding; original retained in source.
 rmSync('dist/client/games/spacetime-lab/assets/textures/mars-like-albedo-gpt-image-2.png',{force:true});
+
+// Museum runtime uses the optimized JPEG; retain the original generated PNG in source only.
+rmSync('dist/client/games/ways-of-seeing/assets/dreamscape.png',{force:true});

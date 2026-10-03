@@ -14,5 +14,5 @@ test('artist search handles accents, case, empty and unmatched input',()=>{
 });
 test('each open room has a historical image and a direct museum attribution',()=>{
  for(const r of rooms){assert.ok(existsSync(new URL(`../public/games/ways-of-seeing/assets/${r.id}.jpg`,import.meta.url)));assert.match(r.source,/^https:\/\/www\.metmuseum\.org\/art\/collection\/search\/\d+$/);assert.ok(r.credit&&r.date&&r.medium);}
- assert.ok(existsSync(new URL('../public/games/ways-of-seeing/assets/dreamscape.png',import.meta.url)));
+ assert.ok(existsSync(new URL('../public/games/ways-of-seeing/assets/dreamscape.jpg',import.meta.url)));
 });
