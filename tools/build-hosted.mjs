@@ -1,5 +1,8 @@
 import {spawnSync} from 'node:child_process';
 import {rmSync} from 'node:fs';
+import {readdir,readFile,writeFile} from 'node:fs/promises';
+import {transform} from 'esbuild';
+import {init,parse} from 'es-module-lexer';
 const built=spawnSync(process.execPath,['node_modules/vinext/dist/cli.js','build'],{stdio:'inherit',env:process.env});
 if(built.error)throw built.error;
 if(built.status!==0)process.exit(built.status||1);
@@ -21,3 +24,26 @@ rmSync('dist/client/games/spacetime-lab/assets/textures/mars-like-albedo-gpt-ima
 
 // Museum runtime uses the optimized JPEG; retain the original generated PNG in source only.
 rmSync('dist/client/games/ways-of-seeing/assets/dreamscape.png',{force:true});
+
+// Compact deployment copies only. Preserve source, licenses, names, imports and exports.
+await init;
+let vendorBytesSaved=0;
+async function compactVendorModules(directory){
+ for(const entry of await readdir(directory,{withFileTypes:true})){
+  const path=`${directory}/${entry.name}`;
+  if(entry.isDirectory()){await compactVendorModules(path);continue;}
+  if(!path.includes('/vendor/')||!path.endsWith('.js'))continue;
+  const original=await readFile(path,'utf8');
+  if(Buffer.byteLength(original)<100000)continue;
+  const result=await transform(original,{minify:true,keepNames:true,legalComments:'inline',target:'esnext'});
+  const signature=code=>{
+   const [imports,exports]=parse(code);
+   return JSON.stringify({imports:imports.map(item=>item.n??code.slice(item.s,item.e)),exports:exports.map(item=>item.n).sort()});
+  };
+  if(signature(original)!==signature(result.code))throw new Error(`Module interface changed: ${path}`);
+  const saved=Buffer.byteLength(original)-Buffer.byteLength(result.code);
+  if(saved>0){await writeFile(path,result.code);vendorBytesSaved+=saved;}
+ }
+}
+await compactVendorModules('dist/client/games');
+console.log(`Vendor deployment copies compacted: ${vendorBytesSaved} bytes saved; module interfaces preserved.`);
