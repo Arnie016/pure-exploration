@@ -2,9 +2,9 @@ import { paidInventory, PAID_SUITS } from './paid-inventory.js';
 import { suitPreview } from './suit-preview.js';
 // Google Play offers are separate from the earned-coin shop. This UI never grants items.
 export const PLAY_OFFERS = Object.freeze([
+  { id: 'skyline_founder_bundle', name: 'FOUNDER BUNDLE', desc: 'Founder suit · 1,500 paid coins · 3 web nets · 3 smoke gadgets.', tag: 'SUIT + SUPPLIES', featured: true },
+  { id: 'skyline_coins_1500', name: '1,500 COINS', desc: 'Buy nets and smoke gadgets from your purchase wallet.', tag: 'GADGET FUEL' },
   { id: 'skyline_neon_suit', name: 'NEON SUIT', desc: 'A luminous cosmetic suit.' },
-  { id: 'skyline_founder_bundle', name: 'FOUNDER BUNDLE', desc: 'Founder suit, 1,500 paid coins, 3 nets and 3 smoke gadgets.' },
-  { id: 'skyline_coins_1500', name: '1,500 COINS', desc: '1,500 paid coins in your purchase wallet.' },
   { id: 'skyline_gadget_pack', name: 'GADGET PACK', desc: '3 nets and 3 smoke gadgets in your purchase wallet.' },
 ]);
 const offerIds = new Set(PLAY_OFFERS.map((offer) => offer.id));
@@ -88,6 +88,20 @@ export function canPurchase(state, id) {
   return state.paymentsEnabled === true && state.paymentHold !== true && !state.busy && offerIds.has(id) && Object.hasOwn(state.prices, id);
 }
 
+export function offerLabel(state, id, nativeAvailable) {
+  if (!nativeAvailable) return 'Android exclusive';
+  if (state.busy && state.request?.method === 'getProducts') return 'Loading price…';
+  if (state.prices[id]) return `${state.prices[id]}${state.paymentsEnabled ? '' : ' · Coming soon'}`;
+  return state.paymentsEnabled ? 'Price unavailable' : 'Coming soon';
+}
+
+function offerArtwork(offer) {
+  const suit = PAID_SUITS.find(s => s.id === offer.id);
+  if (suit) return suitPreview(suit);
+  if (offer.id === 'skyline_coins_1500') return '<svg viewBox="0 0 180 150" aria-hidden="true"><ellipse cx="90" cy="133" rx="58" ry="9" fill="#0003"/><g fill="#ffd84a" stroke="#1b1030" stroke-width="5"><ellipse cx="57" cy="109" rx="32" ry="16"/><ellipse cx="57" cy="97" rx="32" ry="16"/><ellipse cx="57" cy="85" rx="32" ry="16"/><ellipse cx="119" cy="113" rx="32" ry="16"/><ellipse cx="119" cy="101" rx="32" ry="16"/><circle cx="100" cy="57" r="35"/></g><path d="M103 32 81 61h18l-3 23 25-34h-19z" fill="#1b1030"/><path d="m36 30 3-10 4 10 10 3-10 4-4 10-3-10-10-4z" fill="#fff1d6"/></svg>';
+  return '<svg viewBox="0 0 180 150" aria-hidden="true"><ellipse cx="90" cy="133" rx="58" ry="9" fill="#0003"/><path d="M27 110 46 44h46l10 66z" fill="#3fe0ff" stroke="#1b1030" stroke-width="5"/><path d="m39 73 51 0M34 90h60M57 45l-7 65m27-65 8 65" stroke="#1b1030" stroke-width="3"/><rect x="112" y="66" width="35" height="60" rx="9" fill="#ff3fa4" stroke="#1b1030" stroke-width="5"/><path d="M122 65V52h16v13" fill="#fff1d6" stroke="#1b1030" stroke-width="4"/><g fill="#fff1d6"><circle cx="126" cy="34" r="12"/><circle cx="146" cy="26" r="17"/><circle cx="158" cy="43" r="10"/></g></svg>';
+}
+
 export function mountPlayShop(doc = document, host = window) {
   const panel = doc.querySelector('#shop .shop-panel');
   if (!panel || doc.getElementById('play-shop')) return;
@@ -98,7 +112,7 @@ export function mountPlayShop(doc = document, host = window) {
   section.id = 'play-shop';
   section.className = 'play-shop';
   const heading = doc.createElement('h3');
-  heading.textContent = 'GOOGLE PLAY EXTRAS';
+  heading.textContent = 'FEATURED EXTRAS';
   section.append(heading);
   const status = doc.createElement('p');
   status.setAttribute('role', 'status');
@@ -109,7 +123,9 @@ export function mountPlayShop(doc = document, host = window) {
   const purchaseButtons = new Map();
   for (const offer of PLAY_OFFERS) {
     const card = doc.createElement('div');
-    card.className = 'play-shop-offer';
+    card.className = `play-shop-offer${offer.featured ? ' featured-offer' : ''}`;
+    const art = doc.createElement('div'); art.className = 'offer-art'; art.setAttribute('aria-hidden', 'true'); art.innerHTML = offerArtwork(offer);
+    const tag = doc.createElement('small'); tag.className = 'offer-tag'; tag.textContent = offer.tag || (offer.id === 'skyline_neon_suit' ? 'COSMETIC' : 'READY TO EQUIP');
     const name = doc.createElement('b'); name.textContent = offer.name;
     const description = doc.createElement('span'); description.textContent = offer.desc;
     const button = doc.createElement('button'); button.type = 'button'; button.className = 'buy';
@@ -117,7 +133,7 @@ export function mountPlayShop(doc = document, host = window) {
       if (canPurchase({ ...state, paymentHold: state.paymentHold === true || paidInventory.snapshot?.paymentHold === true }, offer.id)) request('purchase', offer.id);
     });
     purchaseButtons.set(offer.id, button);
-    card.append(name, description, button); cards.append(card);
+    card.append(tag, art, name, description, button); cards.append(card);
   }
   section.append(cards);
   const actions = doc.createElement('div'); actions.className = 'play-shop-actions';
@@ -152,7 +168,7 @@ export function mountPlayShop(doc = document, host = window) {
   }
   walletSection.append(walletHeading,walletStatus,walletItems,suitItems,walletActions); section.append(walletSection);
   paidInventory.subscribe(render);
-  panel.insertBefore(section, panel.querySelector('.studio-actions'));
+  panel.insertBefore(section, panel.querySelector('.shop-sec') || panel.querySelector('.studio-actions'));
   const css = doc.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('./play-shop.css', import.meta.url).href;
   doc.head.append(css);
 
@@ -162,10 +178,12 @@ export function mountPlayShop(doc = document, host = window) {
     for (const [id, button] of purchaseButtons) {
       const available = canPurchase({ ...state, paymentHold }, id);
       button.disabled = !available;
-      button.textContent = state.prices[id] ? `${state.prices[id]}${state.paymentsEnabled ? '' : ' · NOT OPEN'}` : 'UNAVAILABLE';
+      button.textContent = offerLabel(state, id, !!native());
+      button.classList.toggle('ok', available);
       button.setAttribute('aria-label', `${PLAY_OFFERS.find((offer) => offer.id === id).name}: ${button.textContent}`);
     }
     refresh.disabled = restore.disabled = !native() || state.busy;
+    actions.hidden = !native();
     account.disabled = typeof native()?.showPurchaseAccount !== 'function';
     walletSection.hidden = !native();
     const wallet = state.accountStatus === 'not_connected' ? null : paidInventory.snapshot?.wallet;

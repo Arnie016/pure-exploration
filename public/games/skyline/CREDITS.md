@@ -48,3 +48,6 @@ The hero, the Ink Hound (`tools/blender/build_ink_hound.py`), imps, bats, tentac
 
 ## Not for shipping
 `assets/src/` holds the raw downloads (~40 MB) used to build `assets/models/`; exclude it from any release build.
+
+## Bundled fonts
+Bangers and Rubik: Google Fonts, SIL Open Font License 1.1. Unmodified font files and full licenses are in `assets/fonts`. Sources: https://github.com/google/fonts/tree/main/ofl/bangers and https://github.com/google/fonts/tree/main/ofl/rubik. Bundled for offline Android and web consistency.

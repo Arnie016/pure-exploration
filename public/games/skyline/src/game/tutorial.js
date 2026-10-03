@@ -10,13 +10,18 @@ export class Tutorial {
     this.root.addEventListener('pointerdown', e => e.stopPropagation());
     this.root.addEventListener('click', e => {
       const action = e.target.closest('[data-training]')?.dataset.training;
-      if (action === 'restart') game.showHowto();
+      if (action === 'restart') game.showHowto(this.free);
+      if (action === 'mode') game.showHowto(!this.free);
       if (action === 'back' || action === 'skip') game.toTitle();
       if (action === 'play') { this.hide(); game.save.seenTutorial = true; game.persistTutorial(); game.startRun(); }
     });
     bindPracticeControls(this.root, game.input);
+    const mode = document.createElement('button');
+    mode.dataset.training = 'mode';
+    this.root.querySelector('.training-nav').append(mode);
   }
-  start() {
+  start(free = false) {
+    this.free = free;
     this.step = 0; this.timer = 0; this.hang = 0; this.left = false; this.right = false;
     this.lastMove = null;
     this.travel = { left: 0, right: 0 };
@@ -25,6 +30,10 @@ export class Tutorial {
   }
   hide() { this.root.classList.add('hidden'); this.g.input.holding = false; this.g.input.drain(); }
   render() {
+    this.root.querySelector('[data-training="mode"]').textContent = this.free ? 'GUIDED LESSON' : 'FREE ROAM';
+    this.root.querySelector('[data-training="skip"]').hidden = this.free;
+    this.root.querySelector('.training-progress').hidden = this.free;
+    this.root.classList.toggle('free-roam', this.free);
     const lessons = [
       ['Move both ways', 'Tap ◀ then ▶. Keyboard: A / D.'],
       ['Jump', 'Tap JUMP. Keyboard: Space.'],
@@ -32,12 +41,12 @@ export class Tutorial {
       ['Release and fly', 'Let go. Your momentum carries you forward.'],
       ['You’re ready', 'Chase coins. Dodge obstacles. Stay ahead of the Ink Hound.'],
     ];
-    const lesson = lessons[this.step];
-    this.root.querySelector('#training-count').textContent = this.step < 4 ? `PRACTICE ${this.step + 1} / 4` : 'PRACTICE COMPLETE';
+    const lesson = this.free ? ['Rooftop playground', 'Jump, swing and explore. No timer. No lost lives.'] : lessons[this.step];
+    this.root.querySelector('#training-count').textContent = this.free ? 'LIVE PRACTICE' : this.step < 4 ? `PRACTICE ${this.step + 1} / 4` : 'PRACTICE COMPLETE';
     this.root.querySelector('#training-title').textContent = lesson[0];
     this.root.querySelector('#training-instruction').textContent = lesson[1];
-    this.root.querySelector('#training-status').textContent = this.step === 0 ? `${this.left ? '✓' : '○'} Left   ${this.right ? '✓' : '○'} Right` : '';
-    this.root.querySelector('#training-play').classList.toggle('hidden', this.step !== 4);
+    this.root.querySelector('#training-status').textContent = this.free ? 'A / D move · Space jump · Hold Shift to swing' : this.step === 0 ? `${this.left ? '✓' : '○'} Left   ${this.right ? '✓' : '○'} Right` : '';
+    this.root.querySelector('#training-play').classList.toggle('hidden', !this.free && this.step !== 4);
     this.root.querySelectorAll('.training-progress i').forEach((dot, index) => {
       dot.classList.toggle('complete', index < this.step);
       dot.classList.toggle('current', index === this.step);
@@ -46,7 +55,7 @@ export class Tutorial {
       const relevant = this.step === 0 ? ['left', 'right'].includes(button.dataset.input)
         : this.step === 1 ? button.dataset.input === 'up'
         : this.step === 2 || this.step === 3 ? button.id === 'training-swing' : false;
-      button.classList.toggle('suggested', relevant);
+      button.classList.toggle('suggested', !this.free && relevant);
     });
   }
   before(actions) {
@@ -63,6 +72,7 @@ export class Tutorial {
     return actions.filter(a => ['up', 'holdStart', 'holdEnd', 'web'].includes(a));
   }
   after(dt, actions) {
+    if (this.free) return;
     this.timer += dt;
     const lobby = this.g.lobby;
     if (this.step === 0) {

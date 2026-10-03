@@ -1,0 +1,27 @@
+.play-shop{margin:18px 0 24px;color:var(--ink)}
+.play-shop h3{margin:0 0 6px;font:400 28px var(--comic);letter-spacing:1px}
+.play-shop p{margin:0 0 14px;line-height:1.5;font:400 12px/1.5 var(--body);max-width:62ch}
+.play-shop-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.play-shop-offer{display:flex;flex-direction:column;gap:6px;border:3px solid var(--ink);border-radius:12px;padding:14px;min-width:0;background:#fffaf0;position:relative;overflow:hidden;box-shadow:4px 4px 0 var(--ink)}
+.play-shop-offer.featured-offer{background:#eaddff}
+.offer-tag{align-self:flex-start;background:var(--ink);color:var(--cream);font:700 9px var(--body);letter-spacing:1px;padding:5px 8px;border-radius:4px;z-index:1}
+.offer-art{height:112px;display:grid;place-items:center;background:radial-gradient(ellipse,#ffd84a80,transparent 70%);margin:0 -8px;pointer-events:none}
+.featured-offer .offer-art{background:radial-gradient(ellipse,#b994ff,transparent 70%)}
+.offer-art svg{height:100%;width:auto;max-width:100%;filter:drop-shadow(0 3px 0 #1b103022)}
+.play-shop-offer>b{font:400 25px/1.05 var(--comic);letter-spacing:.5px}
+.play-shop-offer>span{font:400 12px/1.5 var(--body);flex:1;color:#443551;min-height:36px}
+.play-shop-offer .buy{white-space:normal;overflow-wrap:anywhere;width:100%;min-height:44px;font:600 14px var(--body);justify-content:center;border-radius:6px;margin-top:7px;opacity:1;background:#e8dfeb;color:#443551}
+.play-shop-offer .buy.ok{background:var(--lime);color:var(--ink)}
+.play-shop-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.play-shop-actions[hidden]{display:none}
+.play-shop-actions .btn{font:500 11px var(--body);min-width:0;letter-spacing:0;padding:10px;border-width:1px;box-shadow:none;transform:none;background:transparent}
+.play-shop button:disabled{cursor:default}
+.paid-wallet{margin-top:18px;padding-top:14px;border-top:2px dashed currentColor}
+.paid-wallet[hidden],.paid-wallet button[hidden]{display:none}
+.paid-wallet .paid-suits{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.paid-wallet .suit-card{width:110px}
+.paid-wallet .play-shop-offers .btn{font-size:16px;padding:12px 8px;white-space:normal}
+@media(max-width:480px){.play-shop-offer{padding:10px;gap:6px}.play-shop-offers{gap:9px}.play-shop-offer>b{font-size:22px}.play-shop-offer>span{font-size:11px}.offer-art{height:95px}.offer-tag{font-size:8px;letter-spacing:.5px}.play-shop-offer .buy{font-size:12px}}
+@media(max-width:340px){.play-shop-offers{grid-template-columns:1fr}}
+
+#play-shop .offer-art .suit-preview{width:80px;height:112px;max-height:100%;overflow:hidden;justify-self:center}

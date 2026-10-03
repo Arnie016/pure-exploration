@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script src="/world-audio.js"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Skyline Swing: NYC Rush</title>
@@ -9,11 +8,10 @@
 <meta property="og:title" content="Skyline Swing" />
 <meta property="og:description" content="Own the rooftops. Outrun the Ink Hound." />
 <meta property="og:image" content="https://pure-exploration.arnz.chatgpt.site/games/skyline/assets/branding/skyline-feature.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet" />
+
+
+
 <link rel="stylesheet" href="./style.css" />
-<script src="/games/capture-context.js"></script>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
 </script>
@@ -87,7 +85,7 @@
   <p class="rooftop-promise">Own the rooftops. Outrun the Ink Hound.</p>
   <div class="menu">
     <button class="btn primary" data-act="play" id="t-play">START A RUN <span aria-hidden="true">↗</span></button>
-    <button class="btn practice-entry" data-act="howto">PRACTICE <span>Learn to swing</span></button>
+    <button class="btn practice-entry" data-act="practice-free">PRACTICE <span>Live rooftop playground</span></button>
     <button class="btn" data-act="skins">HERO</button>
     <button class="btn shop-btn" data-act="shop">SHOP</button>
     <button class="btn" data-act="story">STORY</button>
@@ -140,7 +138,7 @@
 <!-- Shop -->
 <div id="shop" class="screen hidden">
   <div class="shop-panel paper">
-    <div class="studio-head"><h2>WEB SHOP</h2><span class="bank-line"><i class="coin-icon"></i> <b id="sh-bank">0</b></span></div>
+    <div class="studio-head shop-heading"><div><small>THE ROOFTOP SUPPLY CO.</small><h2>GEAR UP.</h2></div><span class="bank-line" aria-label="Earned coins"><small>EARNED COINS</small><i class="coin-icon"></i> <b id="sh-bank">0</b></span><button class="shop-close" data-act="shop-back" aria-label="Close shop">×</button></div>
     <div class="shop-sec">UPGRADES <small>permanent</small></div>
     <div id="shop-up" class="shop-grid"></div>
     <div class="shop-sec">SUITS <small>tap to buy &amp; wear</small></div>
@@ -184,13 +182,15 @@
 
 <!-- Settings -->
 <div id="settings" class="screen hidden">
-  <h2 class="panel-title">SETTINGS</h2>
-  <div class="setting"><span>GRAPHICS</span><button class="toggle" id="set-quality">HIGH</button></div>
-  <div class="setting"><span>MUSIC</span><button class="toggle" id="set-music">ON</button></div>
-  <div class="setting"><span>SOUND FX</span><button class="toggle" id="set-sfx">ON</button></div>
-  <button class="btn" data-act="report-bug">REPORT A BUG</button>
-  <button class="pill" data-act="universe-tools" hidden>UNIVERSE TOOLS</button>
-  <button class="btn" data-act="back">BACK</button>
+  <div class="settings-panel">
+    <div class="settings-heading"><div><small>MAKE THE CITY YOURS</small><h2>YOUR SETUP</h2></div><button class="shop-close" data-act="back" aria-label="Close settings">×</button></div>
+    <div class="setting"><span><b>Graphics</b><small>High detail or a lighter ride.</small></span><button class="toggle" id="set-quality" aria-label="Graphics quality">HIGH</button></div>
+    <div class="setting"><span><b>Music</b><small>The soundtrack to your run.</small></span><button class="toggle" id="set-music" aria-label="Music enabled" aria-pressed="true">ON</button></div>
+    <div class="setting"><span><b>Sound effects</b><small>Swings, coins and close calls.</small></span><button class="toggle" id="set-sfx" aria-label="Sound effects enabled" aria-pressed="true">ON</button></div>
+    <div class="settings-help"><button class="btn" data-act="howto">LEARN THE CONTROLS</button><button class="btn" data-act="report-bug">REPORT A BUG</button></div>
+    <button class="pill" data-act="universe-tools" hidden>UNIVERSE TOOLS</button>
+    <button class="btn primary settings-done" data-act="back">BACK TO THE ROOFTOPS</button>
+  </div>
 </div>
 
 <!-- Pause -->
@@ -270,5 +270,7 @@
 </div>
 <div id="chapter" class="hidden"><div class="chap-card paper"><small id="chap-num">CHAPTER 1</small><b id="chap-title">ROOFTOPS</b><span id="chap-line"></span></div></div>
 <script type="module" src="./src/main.js"></script>
+<script src="/world-audio.js"></script>
+<script src="/games/capture-context.js"></script>
 </body>
 </html>

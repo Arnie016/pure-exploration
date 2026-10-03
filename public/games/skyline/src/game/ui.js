@@ -465,6 +465,8 @@ export class UI {
       const el = $(id);
       el.textContent = on ? a : b;
       el.classList.toggle('off', !on);
+      if (id !== 'set-quality') el.setAttribute('aria-pressed', String(on));
+      else el.setAttribute('aria-label', `Graphics quality: ${on ? 'high' : 'low'}`);
     };
     set('set-quality', save.quality === 'high', 'HIGH', 'LOW');
     set('set-music', save.music, 'ON', 'OFF');

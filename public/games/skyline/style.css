@@ -1,3 +1,5 @@
+@font-face { font-family:'Bangers'; src:url('./assets/fonts/bangers.ttf') format('truetype'); font-style:normal; font-weight:400; font-display:swap; }
+@font-face { font-family:'Rubik'; src:url('./assets/fonts/rubik.ttf') format('truetype'); font-style:normal; font-weight:300 900; font-display:swap; }
 :root {
   --ink: #1b1030;
   --pink: #ff3fa4;
@@ -689,3 +691,33 @@ canvas { cursor: crosshair; }
 .training-progress i.current { background:var(--yellow); }
 .training-controls button.suggested { border-color:var(--yellow); box-shadow:0 0 0 2px #ffe15b30; }
 @media(max-width:480px) { #training-swing { font-size:15px; } }
+
+/* Comic supply counter. Price buttons stay in the Google Play offer component. */
+#shop .shop-panel{width:min(760px,96vw);padding:22px;max-height:92dvh;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;border-radius:18px;clip-path:none}
+.shop-heading{gap:14px;align-items:center;border-bottom:3px solid var(--ink);padding-bottom:14px}
+.shop-heading>div>small{font:700 10px var(--body);letter-spacing:1.5px}
+.shop-heading h2{font:400 48px/.95 var(--comic);color:var(--ink);-webkit-text-stroke:0;letter-spacing:1px;margin:5px 0 0}
+.shop-heading .bank-line{margin-left:auto;text-align:right;font-size:23px;white-space:nowrap}
+.shop-heading .bank-line small{display:block;font:600 9px var(--body);letter-spacing:1px;margin-bottom:4px}
+.shop-close{flex:none;border:2px solid currentColor;background:transparent;color:inherit;border-radius:50%;width:42px;height:42px;font:28px/1 var(--body)}
+#shop .shop-sec{margin:24px 0 10px;font-size:28px}
+#shop .shop-sec small{font-size:12px;opacity:1;color:#51445e}
+#shop .studio-actions{position:sticky;bottom:-22px;background:var(--cream);padding:12px 0;margin:16px 0 -22px;z-index:2}
+#shop .studio-actions .btn{font-size:24px;min-width:150px}
+#shop :focus-visible,.settings-panel :focus-visible{outline:3px solid #7b4dff;outline-offset:3px}
+.settings-panel{width:min(480px,94vw);max-height:92dvh;overflow-y:auto;touch-action:pan-y;padding:26px;background:var(--ink);border:2px solid #665077;border-top:5px solid var(--cyan);border-radius:14px;box-shadow:9px 10px 0 #10081b80}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.settings-heading small{font:700 10px var(--body);letter-spacing:2px;color:var(--cyan)}
+.settings-heading h2{font:400 44px/1 var(--comic);color:var(--cream);margin:7px 0;letter-spacing:1px}
+.settings-panel .setting{width:100%;padding:17px 0;border-top:1px solid #fff2;gap:16px;text-shadow:none;letter-spacing:0}
+.settings-panel .setting>span{display:grid;gap:5px;min-width:0}
+.settings-panel .setting b{font:600 17px var(--body)}
+.settings-panel .setting small{font:400 12px/1.45 var(--body);color:#c8bdd4}
+.settings-panel .toggle{min-width:78px;min-height:44px;font-size:22px;flex:none;box-shadow:none;border-width:2px}
+.settings-help{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.settings-help .btn{min-width:0;font-size:18px;letter-spacing:.5px;padding:12px 8px;background:transparent;color:var(--cream);border:1px solid #fff5;box-shadow:none;transform:none}
+.settings-panel .settings-done{width:100%;font-size:25px;min-width:0;padding:12px 8px;letter-spacing:1px;transform:none;box-shadow:none}
+.training-progress[hidden],.training-nav button[hidden]{display:none}
+.free-roam #training-play{font-size:21px;min-width:0;margin-top:12px;padding:8px 18px}
+@media(max-width:480px){#shop .shop-panel{padding:15px} .shop-heading{gap:8px}.shop-heading h2{font-size:38px}.shop-heading>div>small{font-size:8px}.shop-heading .bank-line{font-size:20px}.shop-close{width:38px;height:38px}.settings-panel{padding:20px}#shop .studio-actions{bottom:-15px;margin-bottom:-15px}.rooftop-menu{padding:18px}#title .menu .practice-entry span{font-size:11px;letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){.play-shop-offer,.offer-art svg{transition:none!important;animation:none!important}}

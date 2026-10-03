@@ -468,6 +468,9 @@ class Game {
         this.ui.settings(this.save);
         this.ui.screen('settings');
         break;
+      case 'practice-free':
+        this.showHowto(true);
+        break;
       case 'story':
         this.journalReturn = this.state;
         this.ui.journal(this.save);
@@ -584,12 +587,12 @@ class Game {
   }
 
   /** Safe rooftop practice, separate from the chase and its economy. */
-  showHowto() {
+  showHowto(free = false) {
     this.toTitle();
     this.state = 'training';
     this.ui.screen(null);
     this.tutorial ||= new Tutorial(this);
-    this.tutorial.start();
+    this.tutorial.start(free);
   }
 
   persistTutorial() { writeSave(this.save); }
