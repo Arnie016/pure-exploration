@@ -4,8 +4,8 @@
 <section class="layout"><div class="stage"><canvas id="field" width="128" height="128" tabindex="0" aria-label="Chemical concentration field. Use pointer to paint, arrow keys to move the brush, Space to deposit chemical V."></canvas><div class="legend"><span>Low V</span><i></i><span>High V</span></div><p class="hint">Drag across the field to seed V. Keyboard: arrows move the brush, Space deposits V.</p><p id="error" role="alert" hidden></p></div>
 <aside><p class="eyebrow">EXPERIMENT CONTROLS</p><div class="buttons"><button id="run" aria-pressed="false">Run</button><button id="step">Step 20</button><button id="reset">Reseed</button><button id="clear">Clear</button></div>
 <label for="preset">Pattern family</label><select id="preset"><option value="spots">Splitting spots</option><option value="labyrinth">Labyrinth</option><option value="waves">Waves</option></select>
-<label for="feed">Feed F <output id="feedValue"></output></label><input id="feed" type="range" min="0.005" max="0.085" step="0.0001" value=".0367">
-<label for="kill">Removal k <output id="killValue"></output></label><input id="kill" type="range" min="0.025" max="0.075" step="0.0001" value=".0649">
+<label for="feed">Feed F <output id="feedValue"></output></label><input id="feed" type="range" min="0.005" max="0.085" step="0.0001" value=".03">
+<label for="kill">Removal k <output id="killValue"></output></label><input id="kill" type="range" min="0.025" max="0.075" step="0.0001" value=".062">
 <label for="speed">Steps / frame <output id="speedValue">8</output></label><input id="speed" type="range" min="1" max="16" step="1" value="8">
 <label for="brush">Brush radius <output id="brushValue">5</output></label><input id="brush" type="range" min="2" max="12" value="5">
 <div class="stats"><div><small>SIMULATION STEPS</small><strong id="count">0</strong></div><div><small>MEAN V</small><strong id="mean">0.0000</strong></div></div>
