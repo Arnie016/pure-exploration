@@ -1,0 +1,24 @@
+import {fillMap,brightness,criticalRadius,pointImages} from './model.mjs';
+const $=id=>document.getElementById(id),canvas=$('sky'),ctx=canvas.getContext('2d');
+const n=320,extent=2.65,count=n*n,baseX=new Float32Array(count),baseY=new Float32Array(count),rayX=new Float32Array(count),rayY=new Float32Array(count);
+fillMap(baseX,baseY,n,extent,0,0);
+const buffer=()=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');return {c,g,data:g.createImageData(n,n)};};
+const source=ctx?buffer():null,image=ctx?buffer():null;
+let key='',sourceKey='',sourceSum=0,imageKey='',imageSum=0,frame=0,panels=[],drag=false,dirty=true;
+const ids=['mass','core','sx','sy','size'];
+function state(){return Object.fromEntries(ids.map(id=>[id,Number($(id).value)]));}
+function paint(buf,xs,ys,s){const data=buf.data.data;let sum=0;for(let i=0;i<count;i++){const v=brightness(xs[i],ys[i],s.sx,s.sy,s.size,s.shape);sum+=v;const t=Math.sqrt(v),k=i*4;data[k]=7+248*t;data[k+1]=13+201*t;data[k+2]=28+200*t;data[k+3]=255;}buf.g.putImageData(buf.data,0,0);return sum;}
+function point(p,x,y){return [p.x+p.w*(.5+x/(2*extent)),p.y+p.w*(.5-y/(2*extent))];}
+function cross(p,x,y,color){const [a,b]=point(p,x,y);ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(a-6,b);ctx.lineTo(a+6,b);ctx.moveTo(a,b-6);ctx.lineTo(a,b+6);ctx.stroke();}
+function circle(p,r){const [x,y]=point(p,0,0);ctx.strokeStyle='#7ce5e1';ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(x,y,r*p.w/(2*extent),0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+function drawPanel(p,buf,label){ctx.drawImage(buf.c,p.x,p.y,p.w,p.w);ctx.strokeStyle='#34435b';ctx.strokeRect(p.x,p.y,p.w,p.w);ctx.fillStyle='#dce8ff';ctx.font='600 14px system-ui';ctx.fillText(label,p.x,p.y-10);cross(p,0,0,'#ffd387');}
+function render(){frame=0;if(document.hidden){dirty=true;return;}dirty=false;const s={...state(),shape:$('shape').value};for(const id of ids)$(id+'Out').value=s[id].toFixed(2);const r=criticalRadius(s.mass,s.core),p=pointImages(s.sx,s.sy,s.mass);$('radius').textContent=r?r.toFixed(3):'None';$('prediction').textContent=s.core>0?'Diffuse lens: point-mass image markers are hidden.':s.mass===0?'No deflection: source and image coincide.':p.ring?'Aligned point source: Einstein ring. Extended source gives a finite ring.':'Point-source prediction: two images; total magnification '+p.magnification.toFixed(2)+'×.';
+if(!ctx){$('error').hidden=false;return;}const nextKey=s.mass+':'+s.core;if(nextKey!==key){fillMap(rayX,rayY,n,extent,s.mass,s.core);key=nextKey;}const sk=[s.sx,s.sy,s.size,s.shape].join(':');if(sk!==sourceKey){sourceSum=paint(source,baseX,baseY,s);sourceKey=sk;}const ik=nextKey+':'+sk;if(ik!==imageKey){imageSum=paint(image,rayX,rayY,s);imageKey=ik;}$('flux').textContent=(imageSum/sourceSum).toFixed(3)+'×';
+const narrow=canvas.getBoundingClientRect().width<520,w=narrow?440:800,h=narrow?850:440;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}ctx.fillStyle='#080e1c';ctx.fillRect(0,0,w,h);panels=narrow?[{x:20,y:30,w:400},{x:20,y:440,w:400}]:[{x:12,y:36,w:382},{x:406,y:36,w:382}];drawPanel(panels[0],source,'SOURCE / UNLENSED');drawPanel(panels[1],image,'OBSERVED / LENSED');if($('guides').checked){if(r>0)circle(panels[1],r);if(s.core===0)for(const [x,y] of p.images){const [a,b]=point(panels[1],x,y);ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.arc(a,b,5,0,Math.PI*2);ctx.stroke();}}cross(panels[0],s.sx,s.sy,'#ffffff');}
+function request(){dirty=true;if(!frame&&!document.hidden)frame=requestAnimationFrame(render);}
+function set(values){for(const [id,v] of Object.entries(values))$(id).value=v;request();}
+for(const id of [...ids,'shape','guides'])$(id).addEventListener('input',request);
+$('align').onclick=()=>set({sx:0,sy:0,shape:'round'});$('offset').onclick=()=>set({sx:.7,sy:.3});$('zero').onclick=()=>set({mass:0});$('reset').onclick=()=>{$('guides').checked=true;set({mass:1,core:0,sx:.28,sy:.12,size:.16,shape:'galaxy'});};
+function move(e,start){const p=panels[0];if(!p)return;const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*canvas.width/b.width,y=(e.clientY-b.top)*canvas.height/b.height;if(start&&(x<p.x||x>p.x+p.w||y<p.y||y>p.y+p.w))return;if(start){drag=true;canvas.setPointerCapture(e.pointerId);}if(!drag)return;const clamp=v=>Math.max(-1.35,Math.min(1.35,v));set({sx:clamp((x-p.x-p.w/2)*2*extent/p.w).toFixed(2),sy:clamp((p.y+p.w/2-y)*2*extent/p.w).toFixed(2)});}
+canvas.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)move(e,true);});canvas.addEventListener('pointermove',e=>{if(e.isPrimary&&drag)move(e,false);});for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{drag=false;});
+new ResizeObserver(request).observe(canvas);document.addEventListener('visibilitychange',()=>{if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}if(!document.hidden&&dirty)request();});request();
