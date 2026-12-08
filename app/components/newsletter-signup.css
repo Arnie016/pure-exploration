@@ -1,0 +1,9 @@
+.newsletter-signup{display:grid;gap:10px;color:#efe4cf}
+.newsletter-signup strong{font:600 20px Georgia,serif}.newsletter-signup p{margin:2px 0 0;font:13px/1.45 system-ui;color:#bfb29b}
+.newsletter-row{display:flex;align-items:center;gap:8px;padding:5px 5px 5px 12px;border:1px solid #b49b6b55;border-radius:999px;background:#1d1a15}
+.newsletter-row input{flex:1;min-width:0;border:0;background:transparent;color:#f4ecdc;font:14px system-ui;outline:none}
+.newsletter-row button{border:0;border-radius:999px;padding:8px 14px;background:#f1d2a0;color:#191713;font:600 13px system-ui;cursor:pointer}
+.newsletter-row:focus-within{border-color:#f1d2a0}
+.newsletter-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.newsletter-done{color:#9fe0b8!important}.newsletter-error{color:#f3a99a!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

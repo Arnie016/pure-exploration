@@ -2,11 +2,12 @@ import {explorers,type ExplorerEnv} from './explorers';
 import {skylineBilling,skylineDeletionMaintenance,type SkylineEnv} from './skyline-billing';
 import {owner} from './private';
 import { activity } from "./activity";
+import {newsletter,type NewsletterEnv} from "./newsletter";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
-interface Env extends SkylineEnv, ExplorerEnv {
+interface Env extends SkylineEnv, ExplorerEnv, NewsletterEnv {
   ASSETS: Fetcher;
   DB: D1Database;
   OWNER_KEY_HASH?: string;
@@ -38,6 +39,7 @@ const worker = {
   },
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/api/newsletter") return newsletter(request,env);
     if (url.pathname === "/api/explorers") return explorers(request,env);
     if (url.pathname.startsWith("/api/skyline/")) return skylineBilling(request,env);
     if (url.pathname.startsWith("/api/admin/")) return owner(request, env.DB, env.OWNER_KEY_HASH);
