@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {kitLink,offerLink,kitPrice} from '../offers';
 import {ArrowUpRight,Check,Copy,Lock} from 'lucide-react';
 import {type Project,worldHref} from '../projects';
 import {track} from '../activity';
@@ -17,6 +18,7 @@ export function StarterPrompt({project,compact=false}:{project:Project;compact?:
   </div>
   {open&&<pre className="starter-text">{starterPrompt(project)}</pre>}
   <p className="starter-note">{starterDisclaimer}</p>
+  {(()=>{const kit=kitLink(project.id),pro=offerLink('pro');return kit||pro?<div className="starter-buy">{kit&&<a href={kit} target="_blank" rel="noreferrer">Get the build kit · {kitPrice}</a>}{pro&&<a href={pro} target="_blank" rel="noreferrer">Unlock member prompts with Pro</a>}</div>:null;})()}
   {!compact&&<ul className="starter-locked" aria-label="Member prompts">
    {memberPrompts(project).map(m=><li key={m.title}><Lock size={12}/><span><strong>{m.title}</strong><small>{m.note}</small></span><em>Members</em></li>)}
   </ul>}

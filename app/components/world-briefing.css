@@ -11,3 +11,4 @@
 .starter-locked span{display:grid}.starter-locked strong{font:600 12px system-ui;filter:blur(.2px)}.starter-locked small{font:10.5px system-ui;color:#8f846f}
 .starter-locked em{font:600 9px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#191713;background:#d1b789;padding:3px 7px;border-radius:999px;font-style:normal}
 .briefing-enter{justify-self:start;display:inline-flex;gap:6px;align-items:center;padding:9px 14px;border-radius:999px;background:#f1d2a0;color:#191713;font:600 13px system-ui;text-decoration:none}
+.starter-buy{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.starter-buy a{font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;background:#ecd3a0;color:#1a150d}.starter-buy a+a{background:transparent;color:#ecd3a0;border:1px solid #ecd3a066}

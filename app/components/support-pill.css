@@ -1,0 +1,7 @@
+.support-pill{position:fixed;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);z-index:40;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;border:1px solid #f0d49a66;background:#1c1710e6;backdrop-filter:blur(10px);color:#f3dcab;font-weight:600;box-shadow:0 12px 32px #0008;transform:translateY(120%);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.support-pill.is-shown{transform:none;opacity:1}
+.support-pill:hover{background:#ecd3a0;color:#1a150d}
+.support-pill svg{color:#e9a08a;animation:pill-beat 2.8s ease-in-out infinite}
+@keyframes pill-beat{0%,70%,100%{transform:scale(1)}78%{transform:scale(1.25)}86%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.support-pill svg{animation:none}.support-pill{transition:none}}
+.worlds-page .support-pill{z-index:140}.worlds-page .modal-backdrop{z-index:150}

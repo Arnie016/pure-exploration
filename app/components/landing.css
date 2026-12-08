@@ -81,3 +81,8 @@
 .faq-list p{margin:0 0 18px;color:#b9b1a4;line-height:1.65}
 .landing-faq{padding:56px 0 10px;border-top:1px solid #ffffff10;margin-top:40px}
 @media(prefers-reduced-motion:reduce){.landing-aurora i,.landing-hero h1{animation:none!important}.landing>section,.world-cinema-rail{animation:none!important}.landing{transition:none}}
+.landing-nav-support{height:34px;padding:0 16px;border-radius:999px;border:1px solid #f0d49a66;background:#ecd3a0;color:#1a150d;font-weight:600;font-size:13px}
+.landing-nav-support:hover{background:#f6e2b8}
+.landing-support-cta{margin-top:18px}
+.tier-grid article{display:flex;flex-direction:column}.tier-grid article>a{margin-top:auto;align-self:flex-start}.tier-grid ul{margin-bottom:16px}
+.tier-grid .is-featured{border-color:#ecd3a080;background:linear-gradient(160deg,#2a2316,#16140f 60%)}

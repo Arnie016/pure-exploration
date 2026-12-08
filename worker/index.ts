@@ -1,5 +1,6 @@
 import {skylineFeedback,type FeedbackEnv} from './skyline-feedback';
 import {support,type SupportEnv} from './support';
+import {seo} from './seo';
 import {explorers,type ExplorerEnv} from './explorers';
 import {skylineBilling,skylineDeletionMaintenance,type SkylineEnv} from './skyline-billing';
 import {owner} from './private';
@@ -41,6 +42,7 @@ const worker = {
   },
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    const seoResponse=seo(url);if(seoResponse)return seoResponse;
     if (url.pathname === "/api/support") return support(request,env);
     if (url.pathname === "/api/newsletter") return newsletter(request,env);
     if (url.pathname === "/api/explorers") return explorers(request,env);

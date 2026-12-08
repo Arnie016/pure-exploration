@@ -3,11 +3,13 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowRight,ArrowUpRight,Footprints,Lock,Pause,Play,Sparkles} from 'lucide-react';
 import {projects,nextWorlds,worldHref,type Project} from '../projects';
 import {usePulse,track} from '../activity';
-import {courseUrl,membershipTiers} from '../offers';
+import {courseUrl,offers,offerLink,kitPrice} from '../offers';
 import {starterDisclaimer} from '../starter-prompts';
 import {WorldCinemaRail,worldCategories} from './world-cinema';
 import {NewsletterSignup} from './newsletter-signup';
 import {GithubIcon} from './github-icon';
+import {CountdownIntro} from './countdown-intro';
+import {SupportPill,openSupport} from './support-pill';
 import './landing.css';
 
 /** Placeholder brand: change here when the final name is chosen. */
@@ -32,6 +34,8 @@ const faqs:[string,string][]=[
 ];
 
 const live=projects.filter(p=>p.featured!==false&&p.category!=='Tools');
+const genex=live.filter(p=>p.collection==='genex');
+const jsonLd={'@context':'https://schema.org','@graph':[{'@type':'Person','name':'Arnav Salkade','alternateName':'Arnz','url':'https://arnz.dev','sameAs':[GITHUB,X_URL]},{'@type':'ItemList','name':'Playable worlds','itemListElement':live.filter(p=>!p.collection).map((p,i)=>({'@type':'ListItem','position':i+1,'item':{'@type':p.category==='Play'?'VideoGame':'CreativeWork','name':p.title,'description':p.subtitle,'url':'https://arnz.dev'+worldHref(p),...(p.image?{'image':'https://arnz.dev'+p.image}:{}),'creator':{'@type':'Person','name':'Arnav Salkade'}}}))}]};
 const billboard=live.filter(p=>p.trailer&&p.image);
 
 /** Full-bleed rotating trailer, the first thing a visitor sees. */
@@ -72,10 +76,13 @@ export function Landing(){
  const hue=mood?moodHue(mood):38;
  return <main className="landing" style={{'--mood':hue} as React.CSSProperties}>
   <div className="landing-aurora" aria-hidden="true"><i/><i/><i/>{mood?.image&&<b key={mood.id} style={{backgroundImage:`url(${mood.image})`}}/>}</div>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
+  <CountdownIntro worlds={live}/>
+  <SupportPill/>
   <header className="landing-nav">
    <a className="landing-brand" href="/"><Sparkles size={16}/><span>{SITE_NAME}</span></a>
    <nav aria-label="Main">
-    <a href="/worlds">Worlds</a><a href="/garden">Garden</a><a href="#prompts">Prompts</a><a href="#support">Support</a><a href="#faq">FAQ</a><a href="#notes">Newsletter</a>
+    <a href="/worlds">Worlds</a><a href="/garden">Garden</a><a href="#prompts">Prompts</a><a href="#support">Support</a><a href="#faq">FAQ</a><a href="#notes">Newsletter</a><button className="landing-nav-support" onClick={openSupport}>Support</button>
     <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon/></a>
    </nav>
   </header>
@@ -98,7 +105,8 @@ export function Landing(){
   </section>
 
   <section className="landing-rails" aria-label="Worlds by shelf">
-   {worldCategories.map(c=>{const group=live.filter(p=>p.category===c.id);return group.length?<WorldCinemaRail key={c.id} title={c.label} description={c.description} worlds={group} pulse={pulse}/>:null;})}
+   {worldCategories.map(c=>{const group=live.filter(p=>p.category===c.id&&!p.collection);return group.length?<WorldCinemaRail key={c.id} title={c.label} description={c.description} worlds={group} pulse={pulse}/>:null;})}
+   {genex.length>0&&<WorldCinemaRail title="The Genex arcade" description={`${genex.length} more browser games, hosted on Genex. Each opens in its own tab.`} worlds={genex} pulse={pulse}/>}
    <a className="landing-all" href="/worlds">See every world, the map, orbit and reel views<ArrowUpRight size={15}/></a>
   </section>
 
@@ -117,8 +125,8 @@ export function Landing(){
   </section>
 
   <section className="landing-support" id="support" aria-labelledby="support-h">
-   <div className="landing-section-head"><span>SUPPORT THE WORLDS</span><h2 id="support-h">Every world stays free</h2><p>Memberships are planned and not on sale yet. Join the newsletter to hear when they open.</p></div>
-   <div className="tier-grid">{membershipTiers.map(t=><article key={t.id}><header><h3>{t.title}</h3><span>US${t.price}<small>/mo</small></span></header><p className="tier-caption">{t.caption}</p><ul>{t.benefits.map(b=><li key={b}>{b}</li>)}</ul><p className="tier-note">{t.availability}</p></article>)}
+   <div className="landing-section-head"><span>SUPPORT THE WORLDS</span><h2 id="support-h">Every world stays free</h2><p>Every world stays free to play. Pro members get the workshop behind them, and every world has its own build kit for {kitPrice}.</p><button className="btn-primary landing-support-cta" onClick={openSupport}>Support Arnav</button></div>
+   <div className="tier-grid">{offers.map(o=>{const link=offerLink(o.id);return <article key={o.id} className={o.kind==='membership'?'is-featured':''}><header><h3>{o.title}</h3><span>{o.price}{o.cadence&&<small>{o.cadence}</small>}</span></header><p className="tier-caption">{o.blurb}</p><ul>{o.includes.map(b=><li key={b}>{b}</li>)}</ul>{link?<a className={o.kind==='membership'?'btn-primary':'btn-ghost'} href={link} target="_blank" rel="noreferrer">{o.kind==='donation'?'Leave a tip':o.kind==='membership'?'Join Pro':'Buy bundle'}<ArrowUpRight size={14}/></a>:<p className="tier-note">Opening soon. Join the newsletter to hear first.</p>}</article>;})}
     <article className="tier-course"><header><h3>The course</h3><span>Udemy</span></header><p className="tier-caption">AI agent workflows with Codex</p><ul><li>How these worlds are planned, prompted and shipped.</li><li>Sold and delivered by Udemy as a separate purchase.</li></ul><a href={courseUrl} target="_blank" rel="noreferrer" className="btn-ghost">View on Udemy<ArrowUpRight size={14}/></a></article>
    </div>
   </section>
