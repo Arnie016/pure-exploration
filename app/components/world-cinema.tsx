@@ -7,8 +7,8 @@ import {ProjectArt} from './collection';
 import './world-cinema.css';
 
 export const worldCategories=[
- {id:'Understand',label:'Science & systems',description:'Look closer. Change one thing and see what follows.'},
  {id:'Play',label:'Games & adventures',description:'Cities, storms, open seas. Take the controls.'},
+ {id:'Understand',label:'Science & systems',description:'Look closer. Change one thing and see what follows.'},
  {id:'Watch',label:'Films & stories',description:'Enter a story and stay for the next scene.'},
 ] as const;
 export const compactCount=(n:number|null|undefined)=>n==null?'—':new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n);

@@ -170,7 +170,7 @@ export default function OrbitalChaosLab(){
  const reset=()=>{sim.current=createPair(currentSettings.current);setPlaying(false);isPlaying.current=false;setStats(measure(sim.current,currentSettings.current.softening));notify();};
  const singleStep=()=>{setPlaying(false);isPlaying.current=false;for(let k=0;k<20;k++){step(sim.current.original,.006,currentSettings.current.softening);step(sim.current.shadow,.006,currentSettings.current.softening);}setStats(measure(sim.current,currentSettings.current.softening));notify();};
  return <main className="orbital-chaos">
-  <header className="oc-header"><Link href="/garden?walk=1">← BACK TO THE GARDEN</Link><span>PURE EXPLORATION / FIELD EXPERIMENT 016</span></header>
+  <header className="oc-header"><Link href="/?walk=1">← BACK TO THE GARDEN</Link><span>PURE EXPLORATION / FIELD EXPERIMENT 016</span></header>
   <section className="oc-lead"><div><p className="oc-panel-label">CELESTIAL MECHANICS / INTERACTIVE OBSERVATORY</p><h1>Three bodies.<br/><em>Infinite possibilities.</em></h1><p className="oc-deck">A tiny change at the beginning can redraw an entire gravitational future. Run two almost identical universes side by side.</p></div><div className="oc-legend">{['Amber','Cyan','Violet','Ghost'].map((name,i)=><span key={name}><i style={{background:i===3?'transparent':COLORS[i],border:i===3?'1px solid white':undefined}}/>{name}</span>)}</div></section>
   <div className="oc-workspace"><section className="oc-visual">
     <OrbitalScene pair={sim} settings={currentSettings} playing={isPlaying} speed={rate} onStats={setStats}/>

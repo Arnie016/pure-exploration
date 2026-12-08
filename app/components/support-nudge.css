@@ -1,0 +1,6 @@
+.support-nudge{position:fixed;left:clamp(12px,2vw,24px);bottom:clamp(76px,10vh,110px);z-index:45;display:flex;align-items:center;gap:12px;max-width:min(440px,calc(100vw - 24px));padding:12px 12px 12px 16px;border-radius:14px;background:#141a17e8;border:1px solid #e9d29e40;backdrop-filter:blur(12px);color:#ece6da;box-shadow:0 16px 40px #0007;animation:nudge-in .6s cubic-bezier(.2,.8,.2,1)}
+.support-nudge>svg{color:#e9a08a;flex-shrink:0}.support-nudge p{margin:0;font-size:13px;line-height:1.45}
+.support-nudge-go{flex-shrink:0;border-radius:999px;padding:8px 14px;background:#ecd3a0;color:#1a150d;border:0;font-weight:600;font-size:12px}
+.support-nudge-x{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:transparent;border:0;color:#9d968a}
+@keyframes nudge-in{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){.support-nudge{animation:none}}

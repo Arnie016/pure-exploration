@@ -166,7 +166,7 @@ export default function AttentionWorkspace(){
  const cacheBytes=2*tokens.length*4*4;
  return <main className="attention-lab">
   <header className="ao-header">
-   <a href="/garden" className="ao-back">← RETURN TO THE GARDEN</a>
+   <a href="/" className="ao-back">← RETURN TO THE GARDEN</a>
    <span className="ao-eyebrow">PURE EXPLORATION / COMPUTATION / WORLD 016</span>
    <h1>Attention <em>Observatory.</em></h1>
    <p>Step inside a transformer head. Every beam represents a number you can inspect, not an animation pretending to be AI.</p>
@@ -229,6 +229,6 @@ export default function AttentionWorkspace(){
     <p>Double the token count: the attention-score grid grows roughly fourfold. K/V storage for one head grows linearly. Real transformer implementations add many layers, heads, matrix sizes and optimized kernels.</p>
    </div>
   </section>
-  <footer className="ao-footer"><strong>THE MODEL BOUNDARY</strong><p>This is genuine scaled dot-product attention with a causal mask, temperature and value mixing. The 4D embeddings and two projection heads are deterministic teaching data, not pretrained weights. The scene visualizes CPU-side arithmetic; it does not measure a GPU, train a model or infer semantic relationships. Nothing is sent to a server.</p><a href="/garden">Continue exploring worlds ↗</a></footer>
+  <footer className="ao-footer"><strong>THE MODEL BOUNDARY</strong><p>This is genuine scaled dot-product attention with a causal mask, temperature and value mixing. The 4D embeddings and two projection heads are deterministic teaching data, not pretrained weights. The scene visualizes CPU-side arithmetic; it does not measure a GPU, train a model or infer semantic relationships. Nothing is sent to a server.</p><a href="/">Continue exploring worlds ↗</a></footer>
  </main>;
 }

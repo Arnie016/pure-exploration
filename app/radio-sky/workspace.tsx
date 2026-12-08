@@ -31,7 +31,7 @@ export default function RadioSkyLab() {
 
   return <main className="radio-sky-world">
     <header className="radio-sky-topbar">
-      <Link href="/garden?walk=1" prefetch={false} className="radio-sky-back"><ArrowLeft size={15} /> Back to the garden</Link>
+      <Link href="/?walk=1" prefetch={false} className="radio-sky-back"><ArrowLeft size={15} /> Back to the garden</Link>
       <span className="radio-sky-kicker"><RadioTower size={14} /> PURE EXPLORATION / FIELD EXPERIMENT 016</span>
       <span className="radio-sky-status">LOCAL PHYSICS • NO LIVE RECEIVER</span>
     </header>

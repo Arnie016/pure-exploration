@@ -1,7 +1,7 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {Fragment,useEffect,useRef,useState} from 'react';
 import {ArrowRight,ArrowUpRight,Footprints,Lock,Pause,Play,Sparkles} from 'lucide-react';
-import {projects,nextWorlds,worldHref,type Project} from '../projects';
+import {projects,nextWorlds,worldHref,physicsChapters,isChapter,type Project} from '../projects';
 import {usePulse,track} from '../activity';
 import {courseUrl,offers,offerLink,kitPrice} from '../offers';
 import {starterDisclaimer} from '../starter-prompts';
@@ -34,6 +34,7 @@ const faqs:[string,string][]=[
 ];
 
 const live=projects.filter(p=>p.featured!==false&&p.category!=='Tools');
+const textbook=[...live.filter(p=>p.id==='field-garden'),...physicsChapters.map(id=>live.find(p=>p.id===id)).filter((p):p is Project=>!!p)];
 const genex=live.filter(p=>p.collection==='genex');
 const jsonLd={'@context':'https://schema.org','@graph':[{'@type':'Person','name':'Arnav Salkade','alternateName':'Arnz','url':'https://arnz.dev','sameAs':[GITHUB,X_URL]},{'@type':'ItemList','name':'Playable worlds','itemListElement':live.filter(p=>!p.collection).map((p,i)=>({'@type':'ListItem','position':i+1,'item':{'@type':p.category==='Play'?'VideoGame':'CreativeWork','name':p.title,'description':p.subtitle,'url':'https://arnz.dev'+worldHref(p),...(p.image?{'image':'https://arnz.dev'+p.image}:{}),'creator':{'@type':'Person','name':'Arnav Salkade'}}}))}]};
 const billboard=live.filter(p=>p.trailer&&p.image);
@@ -77,12 +78,11 @@ export function Landing(){
  return <main className="landing" style={{'--mood':hue} as React.CSSProperties}>
   <div className="landing-aurora" aria-hidden="true"><i/><i/><i/>{mood?.image&&<b key={mood.id} style={{backgroundImage:`url(${mood.image})`}}/>}</div>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
-  <CountdownIntro worlds={live}/>
   <SupportPill/>
   <header className="landing-nav">
    <a className="landing-brand" href="/"><Sparkles size={16}/><span>{SITE_NAME}</span></a>
    <nav aria-label="Main">
-    <a href="/worlds">Worlds</a><a href="/garden">Garden</a><a href="#prompts">Prompts</a><a href="#support">Shop</a><a href="#faq">FAQ</a><a href="#notes">Newsletter</a><button className="landing-nav-support" onClick={openSupport}>Support</button>
+    <a href="/worlds">Worlds</a><a href="/">Garden</a><a href="#prompts">Prompts</a><a href="#support">Shop</a><a href="#faq">FAQ</a><a href="#notes">Newsletter</a><button className="landing-nav-support" onClick={openSupport}>Support</button>
     <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon/></a>
    </nav>
   </header>
@@ -94,7 +94,7 @@ export function Landing(){
     <p>{live.length} original worlds built with AI coding agents: physics labs, survival games, films and simulations. Free in the browser, no account needed.</p>
     <div className="landing-hero-actions">
      <a className="btn-primary" href="/worlds">Browse all worlds<ArrowRight size={16}/></a>
-     <a className="btn-ghost" href="/garden"><Footprints size={15}/>Walk the 3D garden</a>
+     <a className="btn-ghost" href="/"><Footprints size={15}/>Walk the 3D garden</a>
     </div>
     <dl className="landing-stats">
      {worldCategories.map(c=><div key={c.id}><dt>{c.label}</dt><dd>{count(c.id)}</dd></div>)}
@@ -105,7 +105,7 @@ export function Landing(){
   </section>
 
   <section className="landing-rails" aria-label="Worlds by shelf">
-   {worldCategories.map(c=>{const group=live.filter(p=>p.category===c.id&&!p.collection);return group.length?<WorldCinemaRail key={c.id} title={c.label} description={c.description} worlds={group} pulse={pulse}/>:null;})}
+   {worldCategories.map(c=>{const group=live.filter(p=>p.category===c.id&&!p.collection&&!isChapter(p.id)&&p.id!=='field-garden');return group.length?<Fragment key={c.id}><WorldCinemaRail title={c.label} description={c.description} worlds={group} pulse={pulse}/>{c.id==='Play'&&textbook.length>0&&<WorldCinemaRail title="The physics textbook" description="Field Garden's fifty exhibits, plus the deep-dive labs as chapters." worlds={textbook} pulse={pulse}/>}</Fragment>:null;})}
    {genex.length>0&&<WorldCinemaRail title="The Genex arcade" description={`${genex.length} more browser games, hosted on Genex. Each opens in its own tab.`} worlds={genex} pulse={pulse}/>}
    <a className="landing-all" href="/worlds">See every world, the map, orbit and reel views<ArrowUpRight size={15}/></a>
   </section>
