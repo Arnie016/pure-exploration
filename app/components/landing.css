@@ -46,3 +46,7 @@
 .worlds-page{min-height:100vh;background:#0b0a09}
 @media(max-width:900px){.landing-hero{grid-template-columns:1fr}.landing-nav nav a:not(:first-child):not(:last-child){display:none}}
 @media(prefers-reduced-motion:reduce){.billboard-media{animation:none}.billboard-dots span::after{animation:none!important}}
+@media(max-width:600px){.billboard{aspect-ratio:4/5}.billboard.is-compact{height:auto}.billboard-shade{background:linear-gradient(0deg,#0b0a09 0,#0b0a09d0 45%,#0b0a0940 80%)}.landing-stats{gap:18px 26px}}
+.portal-cinema-scroll>.billboard{margin:8px 0 30px}
+.billboard-shade{background:linear-gradient(0deg,#0b0a09f5 0,#0b0a0990 40%,transparent 72%),linear-gradient(90deg,#0b0a09e6 0,#0b0a0999 38%,transparent 66%)}
+.billboard.is-compact{height:min(44vh,380px)}
