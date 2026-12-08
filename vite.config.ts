@@ -8,6 +8,14 @@ const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
 
 const { d1, r2 } = hostingConfig;
 
+// Cloudflare Workers deployment (workers.dev / rnz.dev). Opt in with
+// DEPLOY_TARGET=workers so the chatgpt.site hosting build keeps its placeholder.
+const WORKERS_D1 = {
+  database_name: "pure-exploration-db",
+  database_id: "94047951-5230-4196-bfaa-21296922734a",
+};
+const deployToWorkers = process.env.DEPLOY_TARGET === "workers";
+
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 
@@ -18,8 +26,13 @@ const localBindingConfig = {
     ? [
         {
           binding: d1,
-          database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          ...(deployToWorkers
+            ? WORKERS_D1
+            : {
+                database_name: "site-creator-d1",
+                database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+              }),
+          migrations_dir: "../../drizzle",
         },
       ]
     : [],
