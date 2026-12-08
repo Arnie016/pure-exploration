@@ -82,7 +82,7 @@ export function Landing(){
   <header className="landing-nav">
    <a className="landing-brand" href="/"><Sparkles size={16}/><span>{SITE_NAME}</span></a>
    <nav aria-label="Main">
-    <a href="/worlds">Worlds</a><a href="/garden">Garden</a><a href="#prompts">Prompts</a><a href="#support">Support</a><a href="#faq">FAQ</a><a href="#notes">Newsletter</a><button className="landing-nav-support" onClick={openSupport}>Support</button>
+    <a href="/worlds">Worlds</a><a href="/garden">Garden</a><a href="#prompts">Prompts</a><a href="#support">Shop</a><a href="#faq">FAQ</a><a href="#notes">Newsletter</a><button className="landing-nav-support" onClick={openSupport}>Support</button>
     <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon/></a>
    </nav>
   </header>
@@ -119,14 +119,14 @@ export function Landing(){
    <div className="landing-section-head"><span>STARTER PROMPTS</span><h2 id="prompts-h">Build your own version</h2><p>Every world comes with a free starter prompt you can paste into Claude Code, Codex or another coding agent. Open any world's briefing on the map to copy it.</p></div>
    <div className="prompt-cards">
     <article><h3>Free starter</h3><p>The world's idea, look and core loop, written as a first prompt for your agent.</p><a href="/worlds">Pick a world<ArrowRight size={14}/></a></article>
-    <article className="is-locked"><h3><Lock size={14}/>Member prompt packs</h3><p>The longer prompts and step-by-step build notes behind each world. Coming with the Workshop membership.</p><a href="#support">See memberships<ArrowRight size={14}/></a></article>
+    <article className="is-locked"><h3><Lock size={14}/>Member prompt packs</h3><p>The longer prompts and step-by-step build notes behind each world. Included with Arnz Pro.</p><a href="#support">See memberships<ArrowRight size={14}/></a></article>
    </div>
    <p className="landing-fine">{starterDisclaimer}</p>
   </section>
 
   <section className="landing-support" id="support" aria-labelledby="support-h">
-   <div className="landing-section-head"><span>SUPPORT THE WORLDS</span><h2 id="support-h">Every world stays free</h2><p>Every world stays free to play. Pro members get the workshop behind them, and every world has its own build kit for {kitPrice}.</p><button className="btn-primary landing-support-cta" onClick={openSupport}>Support Arnav</button></div>
-   <div className="tier-grid">{offers.map(o=>{const link=offerLink(o.id);return <article key={o.id} className={o.kind==='membership'?'is-featured':''}><header><h3>{o.title}</h3><span>{o.price}{o.cadence&&<small>{o.cadence}</small>}</span></header><p className="tier-caption">{o.blurb}</p><ul>{o.includes.map(b=><li key={b}>{b}</li>)}</ul>{link?<a className={o.kind==='membership'?'btn-primary':'btn-ghost'} href={link} target="_blank" rel="noreferrer">{o.kind==='donation'?'Leave a tip':o.kind==='membership'?'Join Pro':'Buy bundle'}<ArrowUpRight size={14}/></a>:<p className="tier-note">Opening soon. Join the newsletter to hear first.</p>}</article>;})}
+   <div className="landing-section-head"><span>SUPPORT THE WORLDS</span><h2 id="support-h">Support the work, take the workshop home</h2><p>Every world stays free to play. Pro members get the workshop behind them, and every world has its own build kit for {kitPrice}.</p><button className="btn-primary landing-support-cta" onClick={openSupport}>Support Arnav</button></div>
+   <div className="tier-grid">{offers.filter(o=>o.id!=='pro-yearly').map(o=>{const link=offerLink(o.id);return <article key={o.id} className={o.kind==='membership'?'is-featured':''}><header><h3>{o.title}</h3><span>{o.price}{o.cadence&&<small>{o.cadence}</small>}</span></header><p className="tier-caption">{o.blurb}</p><ul>{o.includes.map(b=><li key={b}>{b}</li>)}</ul>{link?<div className="tier-actions"><a className={o.kind==='membership'?'btn-primary':'btn-ghost'} href={link} target="_blank" rel="noreferrer">{o.kind==='donation'?'Leave a tip':o.kind==='membership'?'Join monthly':'Buy bundle'}<ArrowUpRight size={14}/></a>{o.id==='pro'&&offerLink('pro-yearly')&&<a className="btn-ghost" href={offerLink('pro-yearly')!} target="_blank" rel="noreferrer">Yearly US$48</a>}</div>:<p className="tier-note">Opening soon. Join the newsletter to hear first.</p>}</article>;})}
     <article className="tier-course"><header><h3>The course</h3><span>Udemy</span></header><p className="tier-caption">AI agent workflows with Codex</p><ul><li>How these worlds are planned, prompted and shipped.</li><li>Sold and delivered by Udemy as a separate purchase.</li></ul><a href={courseUrl} target="_blank" rel="noreferrer" className="btn-ghost">View on Udemy<ArrowUpRight size={14}/></a></article>
    </div>
   </section>

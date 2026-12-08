@@ -13,10 +13,12 @@ export const offerLinks:Record<string,string>={};
 const science=['orbital-chaos','neutrino','gpu-training','plate-engine','particle-chamber','attention-observatory','radio-sky','gravity-waves','invisible-mass','reaction-garden','telescope','field-garden'];
 export const offers:Offer[]=[
  {id:'pro',kind:'membership',title:'Arnz Pro',price:'US$6',cadence:'/month · US$48/year',blurb:'The workshop behind every world.',includes:['Member starter prompts for every world','Longer cold-start build plans for Claude Code and Codex','Monthly build-notes newsletter','A reply to your build questions by email']},
+ {id:'pro-yearly',kind:'membership',title:'Arnz Pro, yearly',price:'US$48',cadence:'/year',blurb:'Two months free.',includes:['Everything in Pro, billed once a year']},
  {id:'donate',kind:'donation',title:'Tip jar',price:'Any amount',blurb:'Liked a world? Help fund the next one.',includes:['One-off, pay what you want','Goes straight into compute and assets']},
  {id:'bundle-science',kind:'bundle',title:'Science lab bundle',price:'US$39',blurb:'Every physics, AI and Earth lab, as build kits.',includes:['Build kits for all science labs','Prompt history and build notes','New labs added to the bundle'],worlds:science},
  {id:'bundle-games',kind:'bundle',title:'Games bundle',price:'US$29',blurb:'Build kits for the original games.',includes:['Build kits for original games','Controls, AI and level notes','Delivered by email within 48 hours']},
 ];
 export const kitPrice='US$12';
 export const offerLink=(id:string)=>offerLinks[id]&&/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+$/.test(offerLinks[id])?offerLinks[id]:null;
-export const kitLink=(worldId:string)=>offerLink('kit-'+worldId);
+/** One kit link for every world; the world travels as client_reference_id. Genex-hosted games are excluded until their terms are checked. */
+export const kitLink=(worldId:string)=>{const l=offerLink('kit');return l&&!worldId.startsWith('genex-')?`${l}?client_reference_id=${encodeURIComponent(worldId)}`:null;};

@@ -86,3 +86,5 @@
 .landing-support-cta{margin-top:18px}
 .tier-grid article{display:flex;flex-direction:column}.tier-grid article>a{margin-top:auto;align-self:flex-start}.tier-grid ul{margin-bottom:16px}
 .tier-grid .is-featured{border-color:#ecd3a080;background:linear-gradient(160deg,#2a2316,#16140f 60%)}
+.tier-actions{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tier-grid header{flex-wrap:wrap}.tier-grid header span small{display:block;margin-top:2px}
