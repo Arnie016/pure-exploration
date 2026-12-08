@@ -14,6 +14,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party libraries and prebuilt bundles shipped inside the bundled games.
+    // They are not authored here, and linting them buried real findings under
+    // ~16,000 errors.
+    "public/games/**/vendor/**",
+    "public/games/**/assets/**",
   ]),
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
