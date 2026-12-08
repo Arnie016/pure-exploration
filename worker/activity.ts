@@ -118,7 +118,6 @@ async function self(db:DB,visitor:string){const me=await db.prepare('SELECT publ
 async function stats(db:DB,now:number,cutoff:string){
  const active=await db.prepare('SELECT count(*) AS n FROM sessions WHERE seen>?').bind(now-90000).first<number>('n');
  const rows=await db.prepare('SELECT name,count(DISTINCT session) AS n FROM events WHERE day>=? GROUP BY name').bind(cutoff).all<{name:string;n:number}>();const counts=Object.fromEntries(rows.results.map(r=>[r.name,r.n]));
- const history=await db.prepare("SELECT day,count(DISTINCT session) AS visits FROM events WHERE name='visit' AND day>=? GROUP BY day ORDER BY day").bind(cutoff).all();
  const ranking=await db.prepare("SELECT project,sum(CASE WHEN name='visit' THEN 1 ELSE 0 END) AS visits,sum(CASE WHEN name='project_open' THEN 1 ELSE 0 END) AS opens,sum(CASE WHEN name='share' THEN 1 ELSE 0 END) AS shares FROM events WHERE day>=? GROUP BY project").bind(cutoff).all();
  const favorites=await db.prepare('SELECT project,count(*) AS favorites FROM favorites_v2 GROUP BY project').all();
  const likes=await db.prepare('SELECT project,count(*) AS likes FROM reactions WHERE value=1 GROUP BY project').all();
