@@ -161,7 +161,7 @@ export default function OrbitalChaosLab(){
  const [stats,setStats]=useState<Stats>(()=>measure(sim.current,settings.softening));
  currentSettings.current=settings;isPlaying.current=playing;rate.current=speed;
  const notify=()=>window.dispatchEvent(new Event('orbital-chaos-update'));
- useEffect(notify,[playing,speed,settings]);
+ useEffect(()=>{notify();},[playing,speed,settings]);
  const configure=(patch:Partial<Settings>)=>{
    const next={...currentSettings.current,...patch};currentSettings.current=next;
    sim.current=createPair(next);setSettings(next);setPlaying(false);isPlaying.current=false;

@@ -20,7 +20,7 @@ const cis = (phase:number):Complex => ({re:Math.cos(phase),im:Math.sin(phase)});
 const scale = (a:Complex,s:number):Complex => ({re:a.re*s,im:a.im*s});
 
 /** Standard PDG PMNS parameterization, U[flavour][mass eigenstate]. */
-export function pmns(deltaDeg = MIXING.defaultDelta):Complex[][] {
+export function pmns(deltaDeg: number = MIXING.defaultDelta):Complex[][] {
   const s12=Math.sqrt(MIXING.sin2theta12),c12=Math.sqrt(1-MIXING.sin2theta12);
   const s13=Math.sqrt(MIXING.sin2theta13),c13=Math.sqrt(1-MIXING.sin2theta13);
   const s23=Math.sqrt(MIXING.sin2theta23),c23=Math.sqrt(1-MIXING.sin2theta23);
