@@ -6,6 +6,75 @@ const pem='-----BEGIN PRIVATE KEY-----\n'+Buffer.from(await crypto.subtle.export
 function setup(){let failBatchAt=-1;const sql=new DatabaseSync(':memory:');sql.exec(readFileSync('drizzle/0003_skyline_billing.sql','utf8'));sql.exec(readFileSync('drizzle/0004_skyline_coin_shop.sql','utf8'));sql.exec(readFileSync('drizzle/0005_skyline_refunds.sql','utf8'));sql.exec(readFileSync('drizzle/0006_skyline_partial_refunds.sql','utf8'));sql.exec(readFileSync('drizzle/0008_skyline_deletion_requests.sql','utf8'));sql.exec(readFileSync('drizzle/0009_skyline_deletion_completion.sql','utf8'));sql.exec(readFileSync('drizzle/0010_skyline_deletion_health.sql','utf8'));sql.exec(readFileSync('drizzle/0011_skyline_production_billing.sql','utf8'));const db={prepare(q){let values=[];return {bind(...args){values=args;return this},async first(){return sql.prepare(q).get(...values)??null},async all(){return {results:sql.prepare(q).all(...values)}},execute(){return /^SELECT\b/i.test(q)?{results:sql.prepare(q).all(...values),meta:{changes:0}}:{results:[],meta:{changes:sql.prepare(q).run(...values).changes}}},async run(){return this.execute()}}},async batch(statements){sql.exec('BEGIN');try{const out=[];for(let i=0;i<statements.length;i++){if(i===failBatchAt){failBatchAt=-1;throw new Error("injected_batch_failure");}out.push(statements[i].execute())};sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}};return {sql,failBatchAt(index){failBatchAt=index},env:{DB:db,SKYLINE_PAYMENTS_ENABLED:'sandbox',GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL:'test@example.invalid',GOOGLE_PLAY_SERVICE_ACCOUNT_PRIVATE_KEY:pem}}}
 function request(path,body,session){return new Request('https://example.invalid/api/skyline/'+path,{method:body===undefined?'GET':'POST',headers:{...(session?{Authorization:'Bearer '+session}:{}),'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)})}
 async function account(env){return (await skylineBilling(request('account',{}),env)).json()}
+test('exchange availability stays explicit through pending verification purchase and restore replay',async()=>{
+ for(const enabled of [false,true]) {
+  const {env}=setup();env.SKYLINE_RESCUE_EXCHANGE_ENABLED=String(enabled);
+  const a=await account(env),p=purchase(a.memberId);
+  p.purchaseStateContext.purchaseState='PENDING';
+  const pending=await verify(env,a,p);assert.equal(pending.data.rescueExchangeEnabled,enabled);assert.equal(pending.data.wallet.coins,0);
+  p.purchaseStateContext.purchaseState='PURCHASED';
+  const bought=await verify(env,a,p);assert.equal(bought.data.rescueExchangeEnabled,enabled);assert.equal(bought.data.wallet.coins,1500);
+  const replay=await verify(env,a,p);assert.equal(replay.data.rescueExchangeEnabled,enabled);assert.equal(replay.data.wallet.coins,1500);
+ }
+});
+test('actual local D1 rescue migration preserves old exchanges and concurrent kit grants',{skip:process.env.SKYLINE_TEST_D1!=='1'},async()=>{
+ const {Miniflare}=await import('miniflare');
+ const mf=new Miniflare({modules:true,script:'export default {fetch(){return new Response("local")}}',d1Databases:{DB:'skyline-rescue-migration-test'},compatibilityDate:'2026-05-22'});
+ try {
+  const db=await mf.getD1Database('DB');
+  for(const file of ['0003_skyline_billing.sql','0004_skyline_coin_shop.sql','0005_skyline_refunds.sql','0006_skyline_partial_refunds.sql','0008_skyline_deletion_requests.sql','0009_skyline_deletion_completion.sql','0010_skyline_deletion_health.sql','0011_skyline_production_billing.sql'])
+   for(const statement of readFileSync('drizzle/'+file,'utf8').split(';').map(x=>x.replace(/^--.*$/gm,'').trim()).filter(Boolean)) await db.prepare(statement).run();
+  const env={DB:db,SKYLINE_PAYMENTS_ENABLED:'sandbox',GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL:'test@example.invalid',GOOGLE_PLAY_SERVICE_ACCOUNT_PRIVATE_KEY:pem};
+  const a=await account(env);await verify(env,a,purchase(a.memberId));
+  const old={item:'net',requestId:'legacy-d1-rescue-001'};
+  assert.equal((await skylineBilling(request('buy',old,a.sessionToken),env)).status,200);
+  const statements=readFileSync('docs/pending-migrations/0013_skyline_rescue_exchange.sql','utf8').split(';').map(x=>x.replace(/^--.*$/gm,'').trim()).filter(Boolean);
+  await db.batch(statements.map(x=>db.prepare(x)));
+  assert.equal((await skylineBilling(request('buy',old,a.sessionToken),env)).status,200);
+  env.SKYLINE_RESCUE_EXCHANGE_ENABLED='true';
+  const kit={item:'rescue_kit',requestId:'same-d1-kit-request01'};
+  const results=await Promise.all(Array.from({length:5},()=>skylineBilling(request('buy',kit,a.sessionToken),env)));
+  assert(results.every(x=>x.status===200));
+  const snap=await(await skylineBilling(request('entitlements',undefined,a.sessionToken),env)).json();
+  assert.deepEqual(snap.wallet,{coins:600,net:3,smoke:2});
+ } finally {await mf.dispose();}
+});
+test('rescue exchange migration retains history; mixed grant is atomic and replay-safe',async()=>{
+ for(const production of [false,true]) {
+  const state=setup(),{env,sql}=state;
+  if(production){env.SKYLINE_BILLING_ENVIRONMENT='production';env.SKYLINE_PAYMENTS_ENABLED='production';}
+  const a=await account(env),p=purchase(a.memberId);if(production)delete p.testPurchaseContext;
+  await verify(env,a,p);
+  const old={item:'net',requestId:'legacy-exchange-001'};
+  assert.equal((await skylineBilling(request('buy',old,a.sessionToken),env)).status,200);
+  sql.exec('BEGIN');sql.exec(readFileSync('docs/pending-migrations/0013_skyline_rescue_exchange.sql','utf8'));sql.exec('COMMIT');
+  assert.equal((await skylineBilling(request('buy',old,a.sessionToken),env)).status,200);
+  const kit={item:'rescue_kit',requestId:'rescue-exchange-001'};
+  assert.equal((await skylineBilling(request('buy',kit,a.sessionToken),env)).status,503);
+  env.SKYLINE_RESCUE_EXCHANGE_ENABLED='true';
+  state.failBatchAt(1);
+  assert.equal((await skylineBilling(request('buy',kit,a.sessionToken),env)).status,503);
+  for(let i=0;i<2;i++)assert.equal((await skylineBilling(request('buy',kit,a.sessionToken),env)).status,200);
+  const snapshot=await(await skylineBilling(request('entitlements',undefined,a.sessionToken),env)).json();
+  assert.deepEqual(snapshot.wallet,{coins:600,net:3,smoke:2});
+  assert.equal((await skylineBilling(request('buy',{...kit,requestId:'insufficient-kit-001'},a.sessionToken),env)).status,409);
+  assert.equal((await skylineBilling(request('buy',{item:'smoke',requestId:kit.requestId},a.sessionToken),env)).status,409);
+  assert.equal((await skylineBilling(request('spend',kit,a.sessionToken),env)).status,400);
+ }
+});
+test('small and reserve packs grant exact coins once and exchange idempotently',async()=>{
+ for(const [product,coins] of [['skyline_coins_500',500],['skyline_coins_4000',4000]]) {
+  const {env,sql}=setup(),a=await account(env),proof=purchase(a.memberId,product);
+  const first=await verify(env,a,proof);assert.equal(first.response.status,200);
+  assert.equal(first.data.wallet.coins,coins);
+  const replay=await verify(env,a,proof);assert.equal(replay.data.wallet.coins,coins);
+  const body={item:'net',requestId:'new-pack-exchange-001'};
+  for(let i=0;i<2;i++) assert.equal((await skylineBilling(request('buy',body,a.sessionToken),env)).status,200);
+  const snap=await(await skylineBilling(request('entitlements',undefined,a.sessionToken),env)).json();
+  assert.deepEqual(snap.wallet,{coins:coins-200,net:1,smoke:0});
+  assert.equal(sql.prepare('SELECT count(*) n FROM skyline_purchases_v2').get().n,1);
+ }
+});
 function purchase(member,product='skyline_coins_1500'){return {obfuscatedExternalAccountId:member,testPurchaseContext:{fopType:'TEST'},purchaseStateContext:{purchaseState:'PURCHASED'},acknowledgementState:'ACKNOWLEDGEMENT_STATE_PENDING',productLineItem:[{productId:product,productOfferDetails:{quantity:1,refundableQuantity:1,consumptionState:'CONSUMPTION_STATE_YET_TO_BE_CONSUMED'}}]}}
 function google(p,failAck=false){return async(url)=>String(url).includes('oauth2')?Response.json({access_token:'fixture'}):String(url).includes('productsv2')?Response.json(p):new Response(null,{status:failAck?503:204})}
 async function verify(env,a,p,token='fixture-token',fail=false){const response=await skylineBilling(request('verify',{productId:p.productLineItem[0].productId,purchaseToken:token},a.sessionToken),env,google(p,fail));return {response,data:await response.json()}}
@@ -274,4 +343,14 @@ test('native environment mismatch or invalid header rejects before account or le
   assert.equal(sql.prepare('SELECT count(*) n FROM skyline_members').get().n,0);assert.equal(sql.prepare('SELECT count(*) n FROM skyline_production_members').get().n,0);
  }
  const {env}=setup(),r=request('account',{});r.headers.set('X-Skyline-Billing-Environment','sandbox');assert.equal((await skylineBilling(r,env)).status,200);
+});
+
+test('four premium suits grant permanent ownership once and restore without currency',async()=>{
+ for(const name of ['monsoon','solar','phantom','comet']){
+  const {env,sql}=setup(),a=await account(env),p=purchase(a.memberId,`skyline_${name}_suit`);
+  const first=await verify(env,a,p);assert.equal(first.response.status,200);assert.deepEqual(first.data.entitlements,[name]);assert.deepEqual(first.data.wallet,{coins:0,net:0,smoke:0});
+  const again=await verify(env,a,p);assert.equal(again.data.settlement,'complete');assert.deepEqual(again.data.entitlements,[name]);
+  assert.equal(sql.prepare('SELECT count(*) n FROM skyline_entitlements').get().n,1);
+  const restored=await(await skylineBilling(request('entitlements',undefined,a.sessionToken),env)).json();assert.deepEqual(restored.entitlements,[name]);
+ }
 });

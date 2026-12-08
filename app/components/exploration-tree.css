@@ -8,3 +8,16 @@
 @keyframes portal-breathe{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-3px) rotateX(3deg)}}@keyframes grass-breathe{0%,100%{transform:skewX(-3deg)}50%{transform:skewX(4deg)}}@keyframes clockwork-turn{to{transform:rotate(360deg)}}@keyframes wing-breathe{0%,100%{transform:scaleX(1) rotate(-3deg)}50%{transform:scaleX(.8) rotate(5deg)}}@keyframes web-swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(7deg)}}@keyframes spore-rise{0%,100%{opacity:.15;transform:translateY(3px)}50%{opacity:.85;transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){.map-diorama,.map-diorama *,.map-world-orb{animation:none!important;transition:none!important;transform:none!important}}
 
 .exploration-map[data-motion-paused=true] .map-world-orb,.exploration-map[data-motion-paused=true] .map-diorama *{animation-play-state:paused}.exploration-map[data-motion-paused=true] .map-diorama{transform:none;transition:none}
+
+/* Opening sequence: centre → main branches → branch labels → twigs → leaves. */
+.exploration-map-paths path.map-draw{stroke-dasharray:.008 .02;animation:map-path-unroll .6s cubic-bezier(.3,0,.2,1) var(--unfold-delay,0ms) backwards}
+.exploration-map-paths path.map-main-branch,.exploration-map-paths path.is-lit{stroke-dasharray:none}
+.exploration-map-paths path.map-twig{animation-duration:.55s}
+.map-origin,.map-branch-label,.map-world,.map-memento{animation:map-node-unfold .45s cubic-bezier(.2,.65,.3,1) var(--unfold-delay,0ms) backwards;transform-origin:50% 100%}
+.map-branch-label{animation-duration:.35s}
+.map-world{animation-duration:.5s}
+@keyframes map-path-unroll{from{visibility:hidden;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}1%{visibility:visible;opacity:1}to{visibility:visible;stroke-dasharray:1;stroke-dashoffset:0;opacity:1}}
+@keyframes map-node-unfold{from{visibility:hidden;opacity:0;scale:.88 .15;clip-path:inset(100% -25px -20px)}1%{visibility:visible}to{visibility:visible;opacity:1;scale:1;clip-path:inset(-45px -25px -20px)}}
+/* Explicit pause reveals the map immediately instead of freezing hidden controls. */
+.exploration-map[data-opening-finished=true] .map-draw,.exploration-map[data-opening-finished=true] .map-origin,.exploration-map[data-opening-finished=true] .map-branch-label,.exploration-map[data-opening-finished=true] .map-world,.exploration-map[data-opening-finished=true] .map-memento{animation:none}
+@media(prefers-reduced-motion:reduce){.map-draw,.map-origin,.map-branch-label,.map-world,.map-memento{animation:none!important}}

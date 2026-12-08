@@ -1,0 +1,12 @@
+{
+  "file": "tactics-possession-source.zip",
+  "bytes": 512400,
+  "sha256": "1d0fc1da84bfed269244c72ebfdb9b9743b3ef51da254bf8cf051749a20e8808",
+  "source": "https://github.com/Arnie016/universal-modder-mac/tree/2c7d9cd9646cc9ace65660ec7cde6bad7efce964/examples/tactics-possession",
+  "edition": "0.1.3 browser host",
+  "license": "GPL-2.0-or-later; Three.js MIT",
+  "verifiedBrowserFiles": 24,
+  "hostAdaptations": [
+    "Hosted index.html adds the site favicon and arcade back link; archive contains the standalone upstream page."
+  ]
+}

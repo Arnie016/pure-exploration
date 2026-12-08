@@ -1,0 +1,32 @@
+{
+  "source": "https://github.com/Arnie016/universal-modder-mac/tree/2c7d9cd9646cc9ace65660ec7cde6bad7efce964/examples/tactics-possession",
+  "edition": "0.1.3 browser host",
+  "scope": "Original simulation using pinned 0 A.D. command code. Full 0 A.D. engine and Minecraft guest do not run in this browser edition.",
+  "license": "GPL-2.0-or-later; Three.js MIT",
+  "files": {
+    "formation.js": "4690079ce22c1a2c6871e7ce30d7b327ce62a808a2c95e88fc3897529a0a7236",
+    "adapter.js": "c516f4e64943b5c4bafbb570b5f17e09591b94d85f6f6cf456ed29ee4d3e3ebc",
+    "host.json": "8e8d83d701494c7182965ea6c2539d517eff5b90d45ae8e51d1dcf082fce9d9b",
+    "index.html": "1a974e5940d1855b1bd1047c1cce8a6f0a248fde53ebe9ba140fbd8004d3d59e",
+    "LICENSE": "ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6",
+    "command-ui.js": "b7de1db19edb14375e0424c9aa7a9ea839bc2da92188d5f20b04e0fa3668bc93",
+    "bridge.js": "65ea101206ce8307390ee20897310f7acec46b0b1c616e5962bd963b65c4e18c",
+    "live-tools.js": "2c6c8a8cb5b196f511024bb4052c137971e0a2911a88d3cd618dc3950057ec4d",
+    "recipe.json": "749ecacc6b4855a1a18933c3f766ed1c074f7595f3e8256a59391b6f0f8389c3",
+    "simulation.js": "99dd388f1898f6f9c01df7cb08aff936649a89a3bbd1f3820df28a5a3c96f74f",
+    "README.md": "d6ad91ced78bdde6b4ebf96b24d03db8f03342389c55a481801728a21fd4d9a4",
+    "main.js": "97c56fb2fec09bebd75066ccf4c656513c6b895d5034b831a9ec1141b8bad850",
+    "style.css": "df743e2205595904d7bb45b72401dd99ce4afb00ede87fabe22308715c9c92cf",
+    "formations/shield-line.json": "0f39bc19f964e5e5f555d7d34c7db05fdd277a882a34b57a7fab2b2bdf5f9898",
+    "formations/README.md": "547a091ae3c32f436ee826966de8e3db92da1d3e0a48de8c7d494a58083b1e23",
+    "formations/gate-column.json": "89097b1ce26ca0e06013f0321df461355ef931d13a2d8fcb705cfa7aed177775",
+    "formations/spear-wedge.json": "d00282ff34214d1e8ac2a85f91268ff2670bcc86667b772513da344114e0a96f",
+    "vendor/three/three.module.js": "9052042d676cb0fdc1ddfefe193053f34b7ac0513a616fdac4535d49987812ea",
+    "vendor/three/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "vendor/three/three.core.js": "9edde002b066a9a05676a6127f67735b62baf399bdea529f2f7e31657da769e6",
+    "vendor/0ad/license_gpl-2.0.txt": "ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6",
+    "vendor/0ad/LICENSE.md": "d3150187644372bfdc41ad287e1670cb7f7f0e34d162a5d493bfb3eb92ee5f31",
+    "vendor/0ad/entitycollection.js": "615cdb8774b22df3265d3ec504e03f836a7d5091b73d8d137ca3127eb0cc81cc",
+    "vendor/0ad/utils.js": "8171966fd7b79fc9daec6371772c21f06f47708dac24d7f22bc371a267acffbc"
+  }
+}

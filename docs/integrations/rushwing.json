@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-10-09T04:23:49.053986+00:00",
+  "project_id": "rushwing",
+  "title": "Rushwing",
+  "user_reference": "Cool Racer",
+  "source_project": "/Users/arnav/Desktop/emberwake",
+  "live_url": "https://lemon-beach-03146d800.5.azurestaticapps.net/",
+  "route": "/world/rushwing",
+  "launch": "external tab",
+  "public_http_status": 200,
+  "public_index_bytes": 19199878,
+  "cover": {
+    "file": "public/covers/rushwing.jpg",
+    "source": "https://lemon-beach-03146d800.5.azurestaticapps.net/cinematics/landing.jpg",
+    "bytes": 55449,
+    "sha256": "6fb3fa5db3cf0f90e994559a1961b3949c7dbfa2547356566096827cdb613b0e",
+    "description": "Existing Rushwing cinematic landing artwork reused unchanged; no generation or paid download."
+  },
+  "tests": {
+    "command": "node --test tests/rushwing-catalog.test.mjs tests/google-analytics.test.mjs",
+    "passed": 9,
+    "failed": 0
+  },
+  "build": "Not run by catalog agent; parent coordinates shared build.",
+  "rendered_flow": "NOT_TESTED",
+  "human_review": "NOT_TESTED",
+  "deployment": "NOT_DEPLOYED"
+}

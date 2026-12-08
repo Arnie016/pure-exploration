@@ -1,9 +1,16 @@
 /** Google-verified paid inventory; earned game coins never enter this ledger. */
-export interface SkylineEnv { DB: D1Database; SKYLINE_BILLING_ENVIRONMENT?: string; GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL?: string; GOOGLE_PLAY_SERVICE_ACCOUNT_PRIVATE_KEY?: string; SKYLINE_PAYMENTS_ENABLED?: string; OWNER_KEY_HASH?: string; SKYLINE_DELETION_PROCESSING_ENABLED?: string }
+export interface SkylineEnv { DB: D1Database; SKYLINE_BILLING_ENVIRONMENT?: string; GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL?: string; GOOGLE_PLAY_SERVICE_ACCOUNT_PRIVATE_KEY?: string; SKYLINE_PAYMENTS_ENABLED?: string; OWNER_KEY_HASH?: string; SKYLINE_DELETION_PROCESSING_ENABLED?: string; SKYLINE_RESCUE_EXCHANGE_ENABLED?: string }
 export const PACKAGE = 'dev.arnav.skylineswing';
 export const PRODUCTS: Record<string,{coins:number;net:number;smoke:number;entitlement?:string}> = {
  skyline_neon_suit:{coins:0,net:0,smoke:0,entitlement:'neon'},
+ skyline_monsoon_suit:{coins:0,net:0,smoke:0,entitlement:'monsoon'},
+ skyline_solar_suit:{coins:0,net:0,smoke:0,entitlement:'solar'},
+ skyline_phantom_suit:{coins:0,net:0,smoke:0,entitlement:'phantom'},
+ skyline_comet_suit:{coins:0,net:0,smoke:0,entitlement:'comet'},
+
  skyline_founder_bundle:{coins:1500,net:3,smoke:3,entitlement:'founder'},
+ skyline_coins_500:{coins:500,net:0,smoke:0},
+ skyline_coins_4000:{coins:4000,net:0,smoke:0},
  skyline_coins_1500:{coins:1500,net:0,smoke:0}, skyline_gadget_pack:{coins:0,net:3,smoke:3},
 };
 const DELETION_DEADLINE_MS=7*86400000;
@@ -138,14 +145,14 @@ async function reconcile(request:Request,body:Record<string,unknown>,env:Skyline
  }
  return {reviewed,revoked,unknown,partialHeld,complete:!page};
 }
-async function snapshot(db:D1Database,memberId:string){
+async function snapshot(db:D1Database,memberId:string,rescueOpen=false){
  const [wallet,entitlements,hold]=await db.batch([
   db.prepare('SELECT coins,net,smoke FROM skyline_wallets WHERE member=?').bind(memberId),
   db.prepare('SELECT entitlement FROM skyline_entitlements WHERE member=? ORDER BY entitlement').bind(memberId),
   db.prepare('SELECT reason FROM skyline_payment_holds WHERE member=?').bind(memberId),
  ]);
  if(!wallet.results.length)throw new Failure(401,'account_unavailable');
- return {memberId,paymentHold:hold.results.length>0,entitlements:(entitlements.results as {entitlement:string}[]).map(r=>r.entitlement),wallet:wallet.results[0]??{coins:0,net:0,smoke:0}};
+ return {memberId,rescueExchangeEnabled:rescueOpen,paymentHold:hold.results.length>0,entitlements:(entitlements.results as {entitlement:string}[]).map(r=>r.entitlement),wallet:wallet.results[0]??{coins:0,net:0,smoke:0}};
 }
 export async function skylineBilling(request:Request,env:SkylineEnv,send:typeof fetch=fetch):Promise<Response>{
  const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -261,23 +268,24 @@ export async function skylineBilling(request:Request,env:SkylineEnv,send:typeof 
   const row=await env.DB.prepare('SELECT request_id,requested,status FROM skyline_deletion_requests WHERE member=?').bind(member.id).first<{request_id:string;requested:number;status:string}>();
   return json(row?{status:row.status,requestId:row.request_id,requestedAt:row.requested}:{status:'not_requested'},request.method==='POST'?202:200);
  }
- if(path==='/api/skyline/entitlements'&&request.method==='GET')return json(await snapshot(env.DB,member.id));
+ if(path==='/api/skyline/entitlements'&&request.method==='GET')return json(await snapshot(env.DB,member.id,env.SKYLINE_RESCUE_EXCHANGE_ENABLED==='true'));
  if(['/api/skyline/buy','/api/skyline/spend','/api/skyline/verify'].includes(path)&&await env.DB.prepare('SELECT member FROM skyline_payment_holds WHERE member=?').bind(member.id).first())throw new Failure(409,'payment_review_required');
  if(path==='/api/skyline/buy'&&request.method==='POST'){
   requirePayments(env);
-  const catalogue:Record<string,number>={net:200,smoke:150},item=String(body.item);
+  const catalogue:Record<string,number>={net:200,smoke:150,rescue_kit:700},item=String(body.item);
+  if(item==='rescue_kit'&&env.SKYLINE_RESCUE_EXCHANGE_ENABLED!=='true')throw new Failure(503,'exchange_not_open');
   if(!Object.hasOwn(catalogue,item)||typeof body.requestId!=='string'||! /^[a-zA-Z0-9_-]{16,64}$/.test(body.requestId)||Object.keys(body).some(key=>!['item','requestId'].includes(key)))throw new Failure(400,'invalid_buy');
   const price=catalogue[item];
   const old=await env.DB.prepare('SELECT item,price FROM skyline_coin_buys_v2 WHERE member=? AND request_id=?').bind(member.id,body.requestId).first<{item:string;price:number}>();
   if(old&&(old.item!==item||old.price!==price))throw new Failure(409,'request_id_conflict');
   await env.DB.batch([
    env.DB.prepare('INSERT OR IGNORE INTO skyline_coin_buys_v2(member,request_id,item,price,created) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM skyline_wallets WHERE member=? AND coins>=? AND NOT EXISTS(SELECT 1 FROM skyline_payment_holds WHERE member=skyline_wallets.member))').bind(member.id,body.requestId,item,price,Date.now(),member.id,price),
-   env.DB.prepare("UPDATE skyline_wallets SET coins=coins-?,net=net+?,smoke=smoke+? WHERE member=? AND EXISTS(SELECT 1 FROM skyline_coin_buys_v2 WHERE member=? AND request_id=? AND item=? AND price=? AND applied=0)").bind(price,item==='net'?1:0,item==='smoke'?1:0,member.id,member.id,body.requestId,item,price),
+   env.DB.prepare("UPDATE skyline_wallets SET coins=coins-?,net=net+?,smoke=smoke+? WHERE member=? AND EXISTS(SELECT 1 FROM skyline_coin_buys_v2 WHERE member=? AND request_id=? AND item=? AND price=? AND applied=0)").bind(price,item==='rescue_kit'?2:item==='net'?1:0,item==='rescue_kit'?2:item==='smoke'?1:0,member.id,member.id,body.requestId,item,price),
    env.DB.prepare('UPDATE skyline_coin_buys_v2 SET applied=1 WHERE member=? AND request_id=? AND item=? AND price=? AND applied=0').bind(member.id,body.requestId,item,price),
   ]);
   const saved=await env.DB.prepare('SELECT item,price FROM skyline_coin_buys_v2 WHERE member=? AND request_id=?').bind(member.id,body.requestId).first<{item:string;price:number}>();
   if(!saved)throw new Failure(409,'insufficient_balance');if(saved.item!==item||saved.price!==price)throw new Failure(409,'request_id_conflict');
-  return json(await snapshot(env.DB,member.id));
+  return json(await snapshot(env.DB,member.id,env.SKYLINE_RESCUE_EXCHANGE_ENABLED==='true'));
  }
  if(path==='/api/skyline/spend'&&request.method==='POST'){
   requirePayments(env);
@@ -290,7 +298,7 @@ export async function skylineBilling(request:Request,env:SkylineEnv,send:typeof 
    env.DB.prepare('UPDATE skyline_spends_v2 SET applied=1 WHERE member=? AND request_id=? AND currency=? AND amount=? AND applied=0').bind(member.id,body.requestId,cost.currency,cost.amount),
   ]);
   const spent=await env.DB.prepare('SELECT currency,amount FROM skyline_spends_v2 WHERE member=? AND request_id=?').bind(member.id,body.requestId).first<{currency:string;amount:number}>();if(!spent)throw new Failure(409,'insufficient_balance');if(spent.currency!==cost.currency||spent.amount!==cost.amount)throw new Failure(409,'request_id_conflict');
-  return json(await snapshot(env.DB,member.id));
+  return json(await snapshot(env.DB,member.id,env.SKYLINE_RESCUE_EXCHANGE_ENABLED==='true'));
  }
  if(path!=='/api/skyline/verify'||request.method!=='POST')throw new Failure(404,'not_found');
  requirePayments(env);
@@ -300,7 +308,7 @@ export async function skylineBilling(request:Request,env:SkylineEnv,send:typeof 
  if(existing&&(existing.member!==member.id||existing.product!==product))throw new Failure(409,'purchase_already_bound');
  const oauth=await accessToken(env,send),headers={Authorization:'Bearer '+oauth,'Content-Type':'application/json'},base='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'+PACKAGE+'/purchases/';
  const response=await send(base+'productsv2/tokens/'+encodeURIComponent(token),{headers,signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Failure(response.status===404?404:503,'purchase_verification_unavailable');
- const purchase=await response.json() as Purchase,valid=validatePurchase(purchase,member.id,product,billingMode(env));if(!valid)return json({status:'pending',...await snapshot(env.DB,member.id)});
+ const purchase=await response.json() as Purchase,valid=validatePurchase(purchase,member.id,product,billingMode(env));if(!valid)return json({status:'pending',...await snapshot(env.DB,member.id,env.SKYLINE_RESCUE_EXCHANGE_ENABLED==='true')});
  if(valid.consumed&&!existing)throw new Failure(409,'purchase_already_consumed');
  const grant=PRODUCTS[product];
  // D1 batch is one transaction: ledger admission, inventory and applied marker commit together.
@@ -320,6 +328,6 @@ export async function skylineBilling(request:Request,env:SkylineEnv,send:typeof 
   }catch{settlement='retry';}
  }
  if(await env.DB.prepare('SELECT token_hash FROM skyline_refunds WHERE token_hash=?').bind(tokenHash).first())throw new Failure(409,'purchase_refunded');
- return json({status:'verified',settlement,...await snapshot(env.DB,member.id)});
+ return json({status:'verified',settlement,...await snapshot(env.DB,member.id,env.SKYLINE_RESCUE_EXCHANGE_ENABLED==='true')});
  }catch(error){return json({error:error instanceof Failure?error.code:'billing_unavailable'},error instanceof Failure?error.status:503);}
 }

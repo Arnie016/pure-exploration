@@ -1,0 +1,10 @@
+{
+  "source": "/Users/arnav/Desktop/emberwake",
+  "revision": "2e5439a9bf2a504c8d918bec2732834d2d97c36d",
+  "changes": [
+    "Release procedural score forced; personal audio/music excluded",
+    "Library return link"
+  ],
+  "multiplayer": "Not tested in this host",
+  "publication": "Local preview only; asset licenses differ from code"
+}
