@@ -94,7 +94,7 @@ export default function GpuTrainingWorld() {
   return <main className="gpu-page">
     <a className="gpu-skip" href="#gpu-controls">Skip the 3D view to training controls</a>
     <header className="gpu-masthead">
-      <a className="gpu-back-link" href="/?walk=1"><ArrowLeft size={15} /> Back to the garden</a>
+      <a className="gpu-back-link" href="/garden?walk=1"><ArrowLeft size={15} /> Back to the garden</a>
       <span>PURE EXPLORATION / EXPERIMENT 016</span>
       <a className="gpu-source" href="https://github.com/Arnie016/pure-exploration" target="_blank" rel="noopener noreferrer">Open source <ArrowUpRight size={13} /></a>
     </header>

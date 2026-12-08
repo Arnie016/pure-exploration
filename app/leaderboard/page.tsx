@@ -21,7 +21,7 @@ export default function Leaderboard(){
  const saveWorld=async(id:string)=>{try{await favorite(id);}catch(e){setMessage(e instanceof Error?e.message:'Your favorite could not be saved. Try again.');}};
  const retry=()=>window.dispatchEvent(new Event('pe-explorers-refresh'));
  return <main className="explorer-board">
-  <nav className="explorer-board-nav" aria-label="Exploration navigation"><Link href="/?walk=1" prefetch={false}><Footprints size={16}/>To lobby</Link><button onClick={()=>setShelves(true)}><Compass size={16}/>Browse worlds</button></nav>
+  <nav className="explorer-board-nav" aria-label="Exploration navigation"><Link href="/garden?walk=1" prefetch={false}><Footprints size={16}/>To lobby</Link><button onClick={()=>setShelves(true)}><Compass size={16}/>Browse worlds</button></nav>
   <div className="explorer-board-body">
    <header className="explorer-board-heading"><span><Trophy size={16} aria-hidden="true"/> DISCOVERY RANKINGS</span><h1>Explorer leaderboard</h1><p>Discover worlds. Share your trail if you want to compete. No account is needed to play.</p></header>
    <dl className="explorer-board-stats" aria-label="Leaderboard overview"><div><dt>Explorers shown</dt><dd>{board.state==='ready'||ranked.length?ranked.length:'—'}</dd></div><div><dt>Shared discoveries</dt><dd>{board.state==='ready'||ranked.length?sharedDiscoveries:'—'}</dd></div><div><dt>Worlds to explore</dt><dd>{eligible.length}</dd></div></dl>
