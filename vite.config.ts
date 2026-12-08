@@ -15,12 +15,21 @@ const WORKERS_D1 = {
   database_id: "94047951-5230-4196-bfaa-21296922734a",
 };
 const deployToWorkers = process.env.DEPLOY_TARGET === "workers";
+// Public (non-secret) settings for the workers deployment. Stripe Payment Links are public URLs.
+const WORKERS_VARS: Record<string, string> = {};
+const WORKERS_ROUTES = [
+  { pattern: "arnz.dev", custom_domain: true },
+  { pattern: "www.arnz.dev", custom_domain: true },
+];
 
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 
 const localBindingConfig = {
   main: "./worker/index.ts",
+  ...(deployToWorkers
+    ? { routes: WORKERS_ROUTES, vars: WORKERS_VARS, workers_dev: true }
+    : {}),
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
     ? [
