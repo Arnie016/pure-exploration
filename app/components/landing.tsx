@@ -16,16 +16,32 @@ const GITHUB='https://github.com/Arnie016';
 const X_URL='https://x.com/itsArnz';
 const DWELL=8000;
 
+
+/** Each world tints the page: science cool, games warm, films crimson; varies per world so the mood keeps shifting. */
+const moodHue=(p:Project)=>{const base=p.category==='Understand'?200:p.category==='Play'?28:350;let h=0;for(const c of p.id)h=(h*31+c.charCodeAt(0))%60;return base+h-30;};
+
+const faqs:[string,string][]=[
+ ['Is it free?','Yes. Every world here is free to play in your browser, with no account. Memberships are planned for people who want the build notes and longer prompts, and none of the worlds will move behind them.'],
+ ['Do I need a powerful computer?','Most worlds run on a recent laptop in Chrome, Edge, Safari or Firefox. The 3D games are happiest with a keyboard and mouse and a dedicated GPU; phones get the lighter labs and films.'],
+ ['Are the science labs accurate?','Each lab says what it models and what it simplifies, right on its card. They use real equations where noted, with teaching visuals and compressed scales, so treat them as a way to build intuition rather than as measured data.'],
+ ['How were these made?','By Arnav, working with AI coding agents such as Claude Code and Codex, plus a lot of testing and rework. Some cards show how many tokens a build used where that was recorded.'],
+ ['Can I build my own version?','Open a world on the map and copy its free starter prompt into your own coding agent. You will end up with your own take, not a copy: expect many rounds of back-and-forth, and check licences for any models, sounds or fonts you add.'],
+ ['What do memberships include?','The plan is a monthly build note (Supporter), prompt packs and walkthroughs (Workshop), and a member email channel with office hours (Collaborator). They are not on sale yet; join the newsletter to hear when they open.'],
+ ['Do you collect my data?','No name or email is needed to explore. Visits, likes and favourites are counted per browser session to rank worlds, and Google Analytics runs only if you accept it. Your email goes to Buttondown only if you subscribe and confirm. The privacy page has the details.'],
+ ['Can I suggest a world or collaborate?','Yes. Message @itsArnz on X, or join the newsletter and reply to any issue.'],
+];
+
 const live=projects.filter(p=>p.featured!==false&&p.category!=='Tools');
 const billboard=live.filter(p=>p.trailer&&p.image);
 
 /** Full-bleed rotating trailer, the first thing a visitor sees. */
-export function Billboard({worlds=billboard,compact=false}:{worlds?:Project[];compact?:boolean}){
+export function Billboard({worlds=billboard,compact=false,onWorld}:{worlds?:Project[];compact?:boolean;onWorld?:(p:Project)=>void}){
  const [index,setIndex]=useState(0),[paused,setPaused]=useState(()=>typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
  const video=useRef<HTMLVideoElement>(null);
  const world=worlds[index%worlds.length];
  useEffect(()=>{if(paused||worlds.length<2)return;const t=setTimeout(()=>setIndex(i=>(i+1)%worlds.length),DWELL);return()=>clearTimeout(t);},[index,paused,worlds.length]);
  useEffect(()=>{const v=video.current;if(!v)return;if(paused)v.pause();else void v.play().catch(()=>{});},[paused,index]);
+ useEffect(()=>{if(world)onWorld?.(world);},[world,onWorld]);
  if(!world)return null;
  const category=worldCategories.find(c=>c.id===world.category)?.label;
  return <section className={`billboard ${compact?'is-compact':''}`} aria-roledescription="carousel" aria-label="Featured worlds">
@@ -50,14 +66,16 @@ export function Billboard({worlds=billboard,compact=false}:{worlds?:Project[];co
 }
 
 export function Landing(){
- const {pulse}=usePulse('garden');
+ const {pulse}=usePulse('garden'),[mood,setMood]=useState<Project|null>(null);
  const count=(id:string)=>live.filter(p=>p.category===id).length;
  const trailers=live.filter(p=>p.trailer).length;
- return <main className="landing">
+ const hue=mood?moodHue(mood):38;
+ return <main className="landing" style={{'--mood':hue} as React.CSSProperties}>
+  <div className="landing-aurora" aria-hidden="true"><i/><i/><i/>{mood?.image&&<b key={mood.id} style={{backgroundImage:`url(${mood.image})`}}/>}</div>
   <header className="landing-nav">
    <a className="landing-brand" href="/"><Sparkles size={16}/><span>{SITE_NAME}</span></a>
    <nav aria-label="Main">
-    <a href="/worlds">Worlds</a><a href="/garden">Garden</a><a href="#prompts">Prompts</a><a href="#support">Support</a><a href="#notes">Newsletter</a>
+    <a href="/worlds">Worlds</a><a href="/garden">Garden</a><a href="#prompts">Prompts</a><a href="#support">Support</a><a href="#faq">FAQ</a><a href="#notes">Newsletter</a>
     <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon/></a>
    </nav>
   </header>
@@ -76,7 +94,7 @@ export function Landing(){
      <div><dt>With trailers</dt><dd>{trailers}</dd></div>
     </dl>
    </div>
-   <Billboard/>
+   <Billboard onWorld={setMood}/>
   </section>
 
   <section className="landing-rails" aria-label="Worlds by shelf">
@@ -103,6 +121,11 @@ export function Landing(){
    <div className="tier-grid">{membershipTiers.map(t=><article key={t.id}><header><h3>{t.title}</h3><span>US${t.price}<small>/mo</small></span></header><p className="tier-caption">{t.caption}</p><ul>{t.benefits.map(b=><li key={b}>{b}</li>)}</ul><p className="tier-note">{t.availability}</p></article>)}
     <article className="tier-course"><header><h3>The course</h3><span>Udemy</span></header><p className="tier-caption">AI agent workflows with Codex</p><ul><li>How these worlds are planned, prompted and shipped.</li><li>Sold and delivered by Udemy as a separate purchase.</li></ul><a href={courseUrl} target="_blank" rel="noreferrer" className="btn-ghost">View on Udemy<ArrowUpRight size={14}/></a></article>
    </div>
+  </section>
+
+  <section className="landing-faq" id="faq" aria-labelledby="faq-h">
+   <div className="landing-section-head"><span>QUESTIONS</span><h2 id="faq-h">Before you step in</h2></div>
+   <div className="faq-list">{faqs.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </section>
 
   <section className="landing-notes" id="notes" aria-label="Newsletter"><NewsletterSignup/></section>
