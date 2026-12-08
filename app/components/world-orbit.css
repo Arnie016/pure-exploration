@@ -1,0 +1,22 @@
+.world-orbit{position:relative;height:min(1000px,calc(100vh - 140px));min-height:560px;overflow:hidden;border-radius:18px;background:radial-gradient(circle at 50% 50%,#2a2419 0,#15130f 60%,#0d0c0a 100%)}
+.orbit-sky{position:absolute;left:50%;top:50%;width:0;height:0}
+.orbit-sun{position:absolute;left:-58px;top:-58px;width:116px;height:116px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,#ffe7b8,#d1b789 55%,#8a6d3f);box-shadow:0 0 80px #f1d2a066;color:#1b1711;font:700 13px/1.1 system-ui;letter-spacing:.14em}
+.orbit-sun small{font:500 10px system-ui;letter-spacing:0;opacity:.75;margin-top:4px}
+.orbit-ring{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;border:1px dashed #d1b78933;animation:orbit-spin var(--dur) linear infinite;animation-direction:var(--dir)}
+.orbit-ring-label{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font:600 9px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#bba987;background:#15130f;padding:2px 8px;border-radius:999px}
+.orbit-moon{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a)) translateY(calc(var(--r)*-1));text-decoration:none;color:#efe4cf}
+.orbit-moon-body,.orbit-moon-name{position:absolute;animation:orbit-spin var(--dur) linear infinite;animation-direction:var(--dir2)}
+.orbit-moon-body{left:-31px;top:-31px;width:62px;height:62px;border-radius:50%;overflow:hidden;border:2px solid #d1b789aa;box-shadow:0 8px 24px #000a;transition:transform .2s,border-color .2s;transform:rotate(calc(var(--a)*-1))}
+.orbit-moon-body .project-art{position:absolute;inset:0}.orbit-moon-body .project-art img{width:100%;height:100%;object-fit:cover}
+.orbit-moon-name{left:-70px;top:36px;width:140px;text-align:center;font:11px/1.2 Georgia,serif;text-shadow:0 1px 6px #000;transform:rotate(calc(var(--a)*-1))}
+.orbit-moon:hover .orbit-moon-body,.orbit-moon:focus-visible .orbit-moon-body{border-color:#fff0ce;transform:rotate(calc(var(--a)*-1)) scale(1.25)}
+.orbit-moon.is-here .orbit-moon-body{border-color:#9fe0b8}
+.world-orbit.is-paused .orbit-ring,.world-orbit.is-paused .orbit-moon-body,.world-orbit.is-paused .orbit-moon-name{animation-play-state:paused}
+.orbit-card{position:absolute;left:24px;bottom:24px;width:min(320px,calc(100% - 48px));padding:16px;border-radius:14px;background:#211d17ef;border:1px solid #b49b6b42;display:grid;gap:6px;color:#efe4cf}
+.orbit-card span{font:600 9px system-ui;letter-spacing:.14em;color:#d1b789}.orbit-card strong{font:600 22px/1.1 Georgia,serif}.orbit-card p{margin:0;font:13px/1.45 system-ui;color:#cfc3ad}
+.orbit-card a{justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:6px 11px;border-radius:999px;background:#d1b789;color:#191713;font:600 12px system-ui;text-decoration:none}
+@keyframes orbit-spin{to{rotate:360deg}}
+@media(max-width:700px){.world-orbit{height:auto;min-height:0;overflow:visible;background:none}.orbit-sky{position:static;width:auto;height:auto;display:grid;gap:18px}.orbit-sun,.orbit-ring-label{display:none}.orbit-ring{position:static;width:auto;height:auto;border:0;animation:none;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.orbit-moon{position:relative;left:auto;top:auto;width:auto;height:96px;transform:none}.orbit-moon-body,.orbit-moon-name{animation:none;transform:none}.orbit-moon-body{left:calc(50% - 31px);top:0}.orbit-moon-name{left:0;top:68px;width:100%}.orbit-card{position:static;margin-top:16px;width:auto}}
+@media(prefers-reduced-motion:reduce){.orbit-ring,.orbit-moon-body,.orbit-moon-name{animation:none}}
+.orbit-moon-name{opacity:0;transition:opacity .2s}.orbit-moon:hover .orbit-moon-name,.orbit-moon:focus-visible .orbit-moon-name,.orbit-moon.is-here .orbit-moon-name{opacity:1;z-index:2}
+@media(max-width:700px){.orbit-sky{transform:none!important}.orbit-moon-name{opacity:1}}
