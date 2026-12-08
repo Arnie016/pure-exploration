@@ -1,13 +1,15 @@
 'use client';
 import {GithubIcon} from './github-icon';
+import {courseUrl,membershipTiers} from '../offers';
 import './membership.css';
 import {SupportContribution} from './support-contribution';
 import{useState}from'react';import{X,ArrowUpRight,Copy,Check}from'lucide-react';
 export const sourceUrl='https://github.com/Arnie016/pure-exploration';
 export function About({onClose,onRemix}:{onClose:()=>void;onRemix?:()=>void}){return <div className="modal-backdrop"><section className="studio-modal" role="dialog" aria-modal="true" aria-label="About Arnav"><button className="close-modal" aria-label="Close about" onClick={onClose}><X size={18}/></button><span className="eyebrow">HELLO. I’M ARNAV.</span><h2>I build things<br/>you can <em>get lost in.</em></h2><p>Little worlds. Useful experiments. Games that started with “what if?” Pure Exploration brings them together in one place.</p><p>Walk in, try something, follow a question somewhere unexpected. Everything here is free to explore.</p><div className="about-links"><a className="primary" href="https://x.com/itsArnz" target="_blank" rel="noreferrer">Follow @itsArnz on X <ArrowUpRight size={16}/></a><a className="outline-button" href={sourceUrl} target="_blank" rel="noreferrer"><GithubIcon size={16}/>Pure Exploration on GitHub <ArrowUpRight size={16}/></a>{onRemix&&<button className="text-button" onClick={onRemix}>Make this world your own <ArrowUpRight size={16}/></button>}</div><p className="small-copy">Made by Arnav with Codex. The garden, telescope, and airport are original procedural worlds. Interaction inspiration includes Ryan Sael’s wonderful <a href="https://sael.net/plane-of-focus/" target="_blank" rel="noreferrer">Plane of Focus</a>. Third-party projects keep their own credits and terms.</p></section></div>;}
 export function Membership({onClose,world='Through the Glass'}:{onClose:()=>void;world?:string}){
- const[agent,setAgent]=useState('ChatGPT'),[copied,setCopied]=useState(false),[copyError,setCopyError]=useState(false),[promptIndex,setPromptIndex]=useState(0);
- const courseUrl='https://www.udemy.com/course/openai-codex-ai-agent-workflows/?referralCode=9394549FD2DB6B765A06';
+ const[agent,setAgent]=useState('ChatGPT'),[copied,setCopied]=useState(false),[copyError,setCopyError]=useState(false),[tier,setTier]=useState('supporter'),[promptIndex,setPromptIndex]=useState(0);
+ const tiers=membershipTiers;
+ const selected=tiers.find(t=>t.id===tier)!;
  const optics=/glass|telescope|optics/i.test(world),airside=/airport|airside/i.test(world),garden=/garden|lobby|in-between/i.test(world),space=/space.time|solar|thirty steps|edge.*universe|observable/i.test(world),reef=/reef|coral/i.test(world);
  const focus=optics?'Read app/telescope/ray-bench.tsx, app/telescope/ray-optics.ts and app/optics.ts.':airside?'Read app/airport/workspace.tsx, app/airport/simulation.ts and app/airport/learning.ts.':garden?'Read app/garden.tsx, app/garden-scene.tsx and app/garden-landscape.ts.':space?'Find this world in app/projects.ts, then inspect its linked local files under public/games.':reef?'Find Reef / Memory in app/projects.ts and inspect public/games/coral-memory.':'Find this world in app/projects.ts and inspect the linked local game files before changing it.';
  const prompts=[

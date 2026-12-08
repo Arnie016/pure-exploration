@@ -26,7 +26,7 @@ export function useDeckTurn(count:number,current:string){
  return {offset,turn,advance,random,reset};
 }
 
-export function WorldCardDeck({worlds,offset,turn,collapsed,view='pair',onAdvance}:{worlds:Project[];offset:number;turn:{from:number;to:number;direction:number}|null;collapsed:boolean;view?:'pair'|'stack';onAdvance:(direction:number)=>void}){
+export function WorldCardDeck({worlds,offset,turn,collapsed,view='pair',onAdvance,onPeek}:{worlds:Project[];offset:number;turn:{from:number;to:number;direction:number}|null;collapsed:boolean;view?:'pair'|'stack';onAdvance:(direction:number)=>void;onPeek?:(project:Project|null)=>void}){
  const stack=useRef<HTMLDivElement>(null),pointer=useRef<{id:number;x:number;y:number;slot:number;capture:HTMLElement;moved:boolean}|null>(null),swiped=useRef(false),[drag,setDrag]=useState<{slot:number;x:number;y:number}|null>(null),[visited,setVisited]=useState<string[]>([]);
  useEffect(()=>{const read=()=>{try{setVisited(readProgress(JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null'),worlds.map(w=>w.id)).visit);}catch{}};read();window.addEventListener('pe-progress',read);window.addEventListener('pe-journey-sync',read);window.addEventListener('pe-forget-progress',read);window.addEventListener('storage',read);return()=>{window.removeEventListener('pe-progress',read);window.removeEventListener('pe-journey-sync',read);window.removeEventListener('pe-forget-progress',read);window.removeEventListener('storage',read);};},[worlds.map(w=>w.id).join('|')]);
  useEffect(()=>{stack.current?.querySelectorAll('video').forEach(video=>video.pause());},[offset,collapsed,view]);
@@ -45,7 +45,7 @@ export function WorldCardDeck({worlds,offset,turn,collapsed,view='pair',onAdvanc
   {slots.map(({project,slot})=>{
    const visible=view==='pair'||slot===0,explored=visited.includes(project.id);
    return <article key={slot} data-world={project.id} data-slot={slot} style={drag?.slot===slot?{translate:`${drag.x}px ${drag.y}px`,rotate:`${Math.max(-12,Math.min(12,drag.x/16))}deg`}:undefined} className={`world-ticket deck-card ${drag?.slot===slot?'is-dragging':''} ${slot===0?'is-selected':''}`} aria-hidden={!visible} inert={!visible}
-    onMouseEnter={e=>preview(e.currentTarget)} onMouseLeave={e=>e.currentTarget.querySelector('video')?.pause()} onFocus={e=>preview(e.currentTarget)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.querySelector('video')?.pause();}}>
+    onMouseEnter={e=>{preview(e.currentTarget);onPeek?.(project);}} onMouseLeave={e=>{e.currentTarget.querySelector('video')?.pause();onPeek?.(null);}} onFocus={e=>{preview(e.currentTarget);onPeek?.(project);}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){e.currentTarget.querySelector('video')?.pause();onPeek?.(null);}}}>
     <ProjectArt project={project}/>{project.trailer&&visible&&<video className="ticket-trailer" src={project.trailer} muted loop playsInline preload="none"/>}<span className="ticket-shade"/>
     <a draggable={false} className="deck-preview" href={worldHref(project)} tabIndex={visible?0:-1} aria-label={`${project.kind==='showcase'?'Watch':'Enter'} ${project.title}${explored?', visited':''}`} onClick={()=>track('project_open',project.id)}>
      {explored&&<span className="deck-visited" title="Visited"><Check size={11}/><span>Visited</span></span>}

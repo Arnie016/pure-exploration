@@ -1,0 +1,17 @@
+/* Screening room: rises from the Next world tray while a card is hovered. */
+.world-peek{position:fixed;z-index:66;right:18px;bottom:calc(var(--peek-bottom,248px));width:min(360px,calc(100vw - 36px));border-radius:16px;overflow:hidden;background:#171614f2;border:1px solid #f1d2a066;box-shadow:0 24px 60px #000a;color:#f4ecdc;animation:peek-rise .22s ease-out both;backdrop-filter:blur(10px)}
+.world-peek-screen{position:relative;aspect-ratio:16/9;background:#252420}
+.world-peek-screen .cinema-preview{position:absolute;inset:0}
+.world-peek-screen .cinema-preview>.project-art img{animation:peek-drift 9s ease-in-out infinite alternate}
+.world-peek-screen .cinema-preview.is-playing>.project-art img{animation:none}
+.world-peek-tag{position:absolute;right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;left:10px;top:10px;font:600 9px/1 system-ui;letter-spacing:.12em;color:#f3d4a1;background:#0009;padding:6px 8px;border-radius:999px}
+.world-peek-still{position:absolute;right:10px;bottom:10px;display:flex;gap:5px;align-items:center;font:10px system-ui;color:#e8dcc6;background:#000a;padding:5px 8px;border-radius:999px}
+.world-peek-copy{padding:12px 14px 14px;display:grid;gap:6px}
+.world-peek-copy strong{font:600 19px/1.1 Georgia,'Times New Roman',serif}
+.world-peek-copy p{margin:0;font:13px/1.45 system-ui;color:#d9cfbd}
+.world-peek-copy small{font:11px/1.4 system-ui;color:#a89c86}
+.world-peek-copy a{justify-self:start;display:inline-flex;gap:5px;align-items:center;margin-top:4px;padding:7px 12px;border-radius:999px;background:#f1d2a0;color:#191713;font:600 12px system-ui;text-decoration:none}
+@keyframes peek-rise{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes peek-drift{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.14) translate(-3%,-2%)}}
+@media(max-width:600px),(hover:none) and (pointer:coarse){.world-peek{display:none}}
+@media(prefers-reduced-motion:reduce){.world-peek{animation:none}.world-peek-screen .cinema-preview>.project-art img{animation:none}}

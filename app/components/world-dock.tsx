@@ -10,6 +10,8 @@ import{SoundToggle}from'./soundscape';
 import{WorldCardDeck,useDeckTurn}from'./world-card-deck';
 import{WorldHelp}from'./world-help';
 import{PortalDirectory}from'./portal-directory';
+import{WorldPeek}from'./world-peek';
+import{useRef}from'react';
 const garden:Project={id:'garden',title:'The in-between',subtitle:'Find a fox. Follow a door.',category:'Play',url:'/',art:'reef',tag:'THE SHARED GARDEN',image:'/covers/garden.jpg'};
 export function WorldDock({current,pulse,onFavorite}:{current:string;pulse:Pulse|null;onFavorite:(id:string)=>void}){
  const worlds=projects.filter(p=>p.id!==current&&p.featured!==false),[deckView,setDeckView]=useState<'pair'|'stack'>('pair'),[hovered,setHovered]=useState(false),[panel,setPanel]=useState(''),[collapsed,setCollapsed]=useState(true),[message,setMessage]=useState(''),[burst,setBurst]=useState(0),[newAchievement,setNewAchievement]=useState(false);
@@ -24,7 +26,10 @@ export function WorldDock({current,pulse,onFavorite}:{current:string;pulse:Pulse
  useEffect(()=>{const loved=(e:Event)=>{if((e as CustomEvent).detail?.worldId===current){setBurst(n=>n+1);}};window.addEventListener('pe-favorited',loved);return()=>window.removeEventListener('pe-favorited',loved);},[current]);
  useEffect(()=>{const earned=()=>setNewAchievement(true);window.addEventListener('pe-achievement-earned',earned);return()=>window.removeEventListener('pe-achievement-earned',earned);},[]);
  const close=()=>setPanel('');
- return <><aside className={`world-dock ${collapsed?'folded':''} ${deckView==='stack'?'stack-view':''}`} aria-label="Discover another world" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setHovered(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHovered(false);}}>
+ const [peek,setPeek]=useState<Project|null>(null),peekTimer=useRef<ReturnType<typeof setTimeout>|null>(null),dockRef=useRef<HTMLElement>(null);
+ const showPeek=(p:Project|null)=>{if(peekTimer.current)clearTimeout(peekTimer.current);peekTimer.current=setTimeout(()=>{if(p&&dockRef.current){const r=dockRef.current.getBoundingClientRect();document.documentElement.style.setProperty('--peek-bottom',`${Math.round(innerHeight-r.top+10)}px`);}setPeek(p);},p?180:260);};
+ useEffect(()=>()=>{if(peekTimer.current)clearTimeout(peekTimer.current);},[]);
+ return <><aside ref={dockRef} className={`world-dock ${collapsed?'folded':''} ${deckView==='stack'?'stack-view':''}`} aria-label="Discover another world" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setHovered(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHovered(false);}}>
   <span className="dock-live" title="Browsers active within the last 90 seconds"><i/>Live · {pulse?pulse.active:'—'}<span className="dock-views" title="Deduplicated visits to this world over the last 30 days">{pulse?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(pulse.ranking.find(r=>r.project===current)?.visits||0):'—'} views · 30d</span></span>
   <div className="dock-heading"><span>NEXT WORLD <small>{offset+1}/{worlds.length}</small></span><div>
    <button aria-label={deckView==='pair'?'Switch to stacked cards':'Switch to two cards'} title={deckView==='pair'?'Stack of cards':'Two cards'} aria-pressed={deckView==='stack'} onClick={toggleView}>{deckView==='pair'?<Layers size={15}/>:<Columns2 size={15}/>}</button>
@@ -33,10 +38,10 @@ export function WorldDock({current,pulse,onFavorite}:{current:string;pulse:Pulse
    <button aria-label="Shuffle world cards randomly" title="Surprise me" onClick={random}><Shuffle size={14}/></button>
    <button data-dock-toggle aria-label={collapsed?'Show card details':'Hide card details'} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}><ChevronDown size={14}/></button>
   </div></div>
-  <WorldCardDeck worlds={worlds} offset={offset} turn={turn} collapsed={collapsed} view={deckView} onAdvance={advance}/>
+  <WorldCardDeck worlds={worlds} offset={offset} turn={turn} collapsed={collapsed} view={deckView} onAdvance={advance} onPeek={showPeek}/>
   <div className="dock-social"><a className="leaderboard-link" aria-label="Explorer leaderboard" title="Explorer leaderboard" href="/leaderboard"><Trophy size={16}/></a><button aria-label="Share this world" onClick={async()=>{try{await navigator.clipboard.writeText(location.href);track('share',current);setMessage('World link copied.');}catch{setMessage('Copy this page’s address to share.');}}}><Share2 size={16}/></button><a href="https://x.com/itsArnz" target="_blank" rel="noreferrer" onClick={()=>track('follow',current)}>𝕏 <span>Follow Arnav</span></a></div>
  </aside>
- <a className="world-back" href="/?walk=1" aria-label="To lobby"><Footprints size={16}/><span>To lobby</span></a>
+ <a className="world-back" href="/garden?walk=1" aria-label="To lobby"><Footprints size={16}/><span>To lobby</span></a>
  <a className="arcade-library-shortcut" href="/arcade" style={{position:"fixed",left:18,top:18,zIndex:30,padding:"9px 13px",border:"1px solid #ffffff40",borderRadius:7,background:"#101814d9",color:"#f2f3e9",fontSize:12,textDecoration:"none"}} aria-label="Open game library">Game library ↗</a>
  <button className="portal-shortcut" aria-label="Open all world portals" onClick={()=>setPanel('worlds')}><Orbit size={17}/><span>Portals</span></button>
  <div className="world-utilities">{current!=='garden'&&<button className="world-favorite-utility" title="Like this world · feedback" aria-label={saved?'Open favorites and feedback':'Favorite this world'} aria-pressed={saved} onClick={()=>saved?setPanel('favorite'):onFavorite(current)}><span className="heart-wrap">{burst>0&&<span className="heart-burst" key={burst} aria-hidden="true">{Array.from({length:7},(_,i)=><i key={i} style={{'--a':`${i*360/7}deg`} as React.CSSProperties}/>)}</span>}<Heart size={16} fill={saved?'currentColor':'none'}/></span><span>{pulse?pulse.favorites.find(p=>p.project===current)?.favorites||0:'—'}</span></button>}<button className="membership-utility support-entry" aria-label="Make a one-time contribution to Pure Exploration" title="One-time support · choose your amount · current worlds stay free" onClick={()=>setPanel('remix')}><Heart size={15}/><span>Support</span></button><SoundToggle/><button className={`tree-utility ${newAchievement?'has-new-achievement':''}`} aria-label="Open exploration and achievement tree" title="Your exploration tree" onClick={()=>{setNewAchievement(false);setPanel('tree');}}><svg className="exploration-tree-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20V12M12 12 5 7M12 12l7-5M12 12V4"/><circle cx="12" cy="3" r="2"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="12" cy="21" r="2"/><circle cx="12" cy="12" r="2.5"/></svg><span className="utility-label">Tree</span>{newAchievement&&<i aria-hidden="true"/>}</button><button className="library-utility" aria-label="Open your discovery library" title="Your library & achievements" onClick={()=>window.dispatchEvent(new CustomEvent('pe-open-library',{detail:{worldId:current}}))}><Library size={17}/></button><button className="help-utility" aria-label="Help and resources" title="How to play & resources" onClick={()=>setPanel('help')}><HelpCircle size={19}/><span className="utility-label">Help</span></button></div>
@@ -46,6 +51,7 @@ export function WorldDock({current,pulse,onFavorite}:{current:string;pulse:Pulse
  {panel==='about'&&<About onClose={close} onRemix={()=>setPanel('remix')}/>}
  {panel==='remix'&&<Membership onClose={close} world={title}/>}
  {(panel==='worlds'||panel==='tree')&&<PortalDirectory current={current} onClose={close} pulse={pulse} onFavorite={onFavorite} initialView='constellation'/>}
+ <WorldPeek project={peek} onKeep={()=>{if(peekTimer.current)clearTimeout(peekTimer.current);}} onLeave={()=>showPeek(null)}/>
  {message&&<div className="toast" role="status">{message}</div>}
  </>;
 }
