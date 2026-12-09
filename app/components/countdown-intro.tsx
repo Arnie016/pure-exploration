@@ -17,7 +17,10 @@ export function CountdownIntro({worlds}:{worlds:Project[]}){
   const forced=new URLSearchParams(location.search).has('intro');
   if(!forced&&(sessionStorage.getItem(KEY)||matchMedia('(prefers-reduced-motion: reduce)').matches))return;
   sessionStorage.setItem(KEY,'1');
+  // Warm the ten frames before the first beat so no beat flashes black.
+  for(const w of worlds.filter(w=>w.image).slice(0,10)){const img=new Image();img.decoding='async';img.src=w.image!;}
   const start=setTimeout(()=>setN(10),0);return()=>clearTimeout(start);
+ // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per page load
  },[]);
  useEffect(()=>{
   if(n===null||phase!=='count')return;
@@ -33,6 +36,10 @@ export function CountdownIntro({worlds}:{worlds:Project[]}){
   const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime,zero=n===0;
   osc.type='sine';osc.frequency.value=zero?220:n<=3?1320:990;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(zero?.22:.1,now+.01);gain.gain.exponentialRampToValueAtTime(.0001,now+(zero?1.4:.12));
   osc.connect(gain).connect(ctx.destination);osc.start(now);osc.stop(now+(zero?1.5:.14));
+  // A filtered-noise riser over the last beats and a sub drop on zero.
+  if(n<=3||zero){const len=Math.floor(ctx.sampleRate*(zero?1.6:.5)),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(zero?Math.exp(-i/len*5):i/len);
+   const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buf;bp.type=zero?'lowpass':'bandpass';bp.frequency.setValueAtTime(zero?900:400+(3-n)*500,now);bp.frequency.exponentialRampToValueAtTime(zero?80:2400+(3-n)*900,now+(zero?1.4:.5));g.gain.value=zero?.5:.08;src.connect(bp).connect(g).connect(ctx.destination);src.start(now);}
+  if(zero){const sub=ctx.createOscillator(),sg=ctx.createGain();sub.type='sine';sub.frequency.setValueAtTime(90,now);sub.frequency.exponentialRampToValueAtTime(32,now+1.2);sg.gain.setValueAtTime(.5,now);sg.gain.exponentialRampToValueAtTime(.0001,now+1.6);sub.connect(sg).connect(ctx.destination);sub.start(now);sub.stop(now+1.7);}
  },[n,sound,phase]);
  useEffect(()=>()=>{audio.current?.close();},[]);
  // The garden waits behind the leader instead of rendering frames nobody can see; it resumes as the iris opens.
@@ -49,10 +56,10 @@ export function CountdownIntro({worlds}:{worlds:Project[]}){
     <i className="cd-ticks"/><i className="cd-ring"/><i className="cd-ring is-dash"/><i className="cd-ring is-inner"/>
     <i className="cd-cross"/>
     <span className="cd-sweep" key={`s${n}`} style={{animationDuration:`${TICK}ms`}}/>
-    <strong key={`n${n}`} data-n={n}>{n}</strong>
+    <strong key={`n${n}`} data-n={n} className={world?'has-art':''} style={world?{backgroundImage:`linear-gradient(180deg,#fff6 0%,#0000 45%,#0006 100%),url(${world.image})`}:undefined}>{n}</strong>
    </div>
   </div>}
-  {phase==='count'&&n>0&&world&&<p className="cd-caption" key={`c${n}`}><small>World {String(11-n).padStart(2,'0')} of {worlds.length}</small>{world.title}</p>}
+  {phase==='count'&&n>0&&world&&<p className="cd-caption" key={`c${n}`}><small>World {String(11-n).padStart(2,'0')} of {worlds.length} · {world.tag?.split('·')[0]?.trim()||world.category}</small>{world.title}</p>}
   {phase!=='count'&&<div className="cd-title" aria-live="polite">
    <small>Arnz presents</small>
    <h2>Pure Exploration</h2>

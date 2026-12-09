@@ -1,5 +1,5 @@
 import*as T from'three';
-import{projects}from'./projects';
+import{projects,isChapter}from'./projects';
 import{material}from'./three-kit';
 import{portalBatch,PORTAL_SLOT_COUNT}from'./portal-recycling';
 
@@ -8,7 +8,7 @@ export const SHRINE_RADIUS=34;
 /** Doorways are built at 1x and scaled up so they read from across the garden. */
 export const GATE_SCALE=2;
 const colors:Record<string,number>={'field-garden':0x9ac8d4,'last-call':0xf1a6cb,'hollow-bloom':0xd1b68b,'plate-engine':0xf0b478,telescope:0xe8c58c,airport:0x89d9e7,lightning:0xbbadf0,aeolith:0xe6a6be,'fable-flight':0xb5d5a1,galevein:0x8edbc5,'universe-clash':0xefb287,spacetime:0xf2c78d,poe:0xc2b2dd,tides:0x8edacb,skyline:0xf0a9a2};
-export const shrinePortals=projects.filter(p=>!!p.url).map((p,i,list)=>{const angle=Math.PI+i/list.length*Math.PI*2;return{id:p.id,title:p.title,description:p.subtitle,tag:p.tag,category:p.category,image:p.image,color:colors[p.id]||0xa9d8cf,x:Math.sin(angle)*SHRINE_RADIUS,z:Math.cos(angle)*SHRINE_RADIUS};});
+export const shrinePortals=projects.filter(p=>!!p.url&&!isChapter(p.id)).map((p,i,list)=>{const angle=Math.PI+i/list.length*Math.PI*2;return{id:p.id,title:p.title,description:p.subtitle,tag:p.tag,category:p.category,image:p.image,color:colors[p.id]||0xa9d8cf,x:Math.sin(angle)*SHRINE_RADIUS,z:Math.cos(angle)*SHRINE_RADIUS};});
 export type ShrinePortal=typeof shrinePortals[number];
 // Architecture stays put; destinations cycle through these eight shared doorways.
 export function shrineBatch(offset:number){return portalBatch(shrinePortals,offset,PORTAL_SLOT_COUNT).map((p,i,list)=>{const angle=Math.PI+i/list.length*Math.PI*2;return{...p,x:Math.sin(angle)*SHRINE_RADIUS,z:Math.cos(angle)*SHRINE_RADIUS};});}
