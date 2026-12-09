@@ -1,7 +1,8 @@
 import * as THREE from '../spacetime-lab/vendor/three.module.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rad = v => v * Math.PI / 180;
-const palette = { brass:0xb18c4c, dark:0x294b45, pale:0xdcd8c6, glass:0xa7dace, green:0x2c806d, red:0xc87759, wood:0x807761 };
+// Antique instrument palette: aged brass, walnut, ivory, verdigris and oxblood.
+const palette = { brass:0xb08a45, dark:0x4a3324, pale:0xe3d6b8, glass:0xbcd2c2, green:0x3f7d6a, red:0x9c4a35, wood:0x6e5039 };
 export class Stage {
   constructor(container) {
     this.container = container;
@@ -10,21 +11,21 @@ export class Stage {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.setClearColor(0xefece3,0);
+    this.renderer.setClearColor(0xe9dcc0,0);
     container.append(this.renderer.domElement);
     this.scene = new THREE.Scene();
     this.camera = new THREE.OrthographicCamera(-5,5,3,-3,.1,60);
     this.camera.position.set(5.6,5.3,10);
     this.camera.lookAt(0,1.0,0);
-    this.scene.add(new THREE.HemisphereLight(0xfffff3,0x768f83,2));
+    this.scene.add(new THREE.HemisphereLight(0xfff4dc,0x7a6a52,2));
     const key = new THREE.DirectionalLight(0xfff3da,4);
     key.position.set(-4,9,6);key.castShadow=true;
     key.shadow.mapSize.set(1024,1024);
     Object.assign(key.shadow.camera,{ left:-7,right:7,top:7,bottom:-7,near:.1,far:30 });
     key.shadow.bias=-.001; key.shadow.normalBias=.04;
     this.scene.add(key);
-    const fill = new THREE.DirectionalLight(0xd3fff0,1.7);fill.position.set(5,3,-5);this.scene.add(fill);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({ color:0x456557,opacity:.15 }));
+    const fill = new THREE.DirectionalLight(0xf0dcc0,1.5);fill.position.set(5,3,-5);this.scene.add(fill);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({ color:0x4a3324,opacity:.18 }));
     floor.rotation.x=-Math.PI/2;floor.position.y=-.025;floor.receiveShadow=true;this.scene.add(floor);
     this.group=new THREE.Group();this.scene.add(this.group);
     this.motion=true;this.time=0;this.last=performance.now();this.updates=[];

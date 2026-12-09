@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="Fifty hands-on physics exhibits. Predict, move the apparatus, and find out why.">
-  <title>Field Garden · Pure Exploration</title>
+  <title>Field Garden · The Physics Textbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./antique.css">
 </head>
-<body>
+<body class="antique">
+  <div class="folio" aria-hidden="true"><i class="dust"></i><i class="dust d2"></i><i class="dust d3"></i></div>
   <header class="masthead">
-    <a href="/" target="_top" class="brand" aria-label="Return to Pure Exploration"><span class="brand-mark" aria-hidden="true">✺</span><span>FIELD<br><b>GARDEN</b></span></a>
-    <div class="header-actions"><button id="browse"><span aria-hidden="true">▦</span> 50 exhibits</button><button id="notebook">My discoveries <span id="discovery-count">0</span></button></div>
+    <a href="/" target="_top" class="brand" aria-label="Return to Pure Exploration"><span class="brand-mark" aria-hidden="true">✺</span><span>FIELD<br><b>GARDEN</b><small class="brand-sub">The physics textbook</small></span></a>
+    <div class="header-actions"><button id="browse"><span aria-hidden="true">▦</span> 50 exhibits</button><button id="labs-open"><span aria-hidden="true">◎</span> 10 deep labs</button><button id="notebook">My discoveries <span id="discovery-count">0</span></button></div>
   </header>
   <main>
     <section class="scene-heading" aria-labelledby="title"><p id="category" class="eyebrow"></p><h1 id="title"></h1><p id="promise"></p></section>
@@ -26,6 +29,7 @@
     <footer class="footnote"><button id="previous" aria-label="Previous exhibit">←</button><span id="position"></span><button id="next" aria-label="Next exhibit">→</button><button id="why">Why it works <span aria-hidden="true">↗</span></button><span class="scale-note">Sizes illustrative · motion slowed</span></footer>
   </main>
   <dialog id="exhibits"><div class="dialog-header"><div><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h2>Fifty little revelations.</h2></div><button class="close" aria-label="Close exhibits">×</button></div><nav id="filters" aria-label="Topic categories"></nav><div id="topic-list"></div></dialog>
+  <dialog id="labs"><div class="dialog-header"><div><p class="eyebrow">PART TWO · DEEP LABS</p><h2>Ten chapters, each a whole world.</h2></div><button class="close" aria-label="Close deep labs">×</button></div><p class="dialog-intro">When an exhibit leaves you wanting more, these labs go all the way: chaos, quantum flavours, spacetime, the sky in radio.</p><div id="lab-list" class="lab-list"></div></dialog>
   <dialog id="notes"><div class="dialog-header"><div><p class="eyebrow">SAVED ON THIS DEVICE</p><h2>My discoveries.</h2></div><button class="close" aria-label="Close discoveries">×</button></div><p class="dialog-intro">An exhibit is kept here after you test a prediction. This is your exploration trail, not a grade.</p><div id="note-list"></div><button id="clear-notes">Clear my trail</button></dialog>
   <dialog id="explanation"><div class="dialog-header"><div><p class="eyebrow">LOOK A LITTLE CLOSER</p><h2 id="why-title"></h2></div><button class="close" aria-label="Close explanation">×</button></div><p id="why-copy"></p><div class="equation" id="equation"></div><h3>What this model leaves out</h3><p id="assumption"></p><a href="https://openstax.org/books/physics/pages/1-introduction" target="_blank" rel="noopener">Read the physics reference ↗</a><p class="privacy">Your exploration trail stays in this browser. No account needed.</p></dialog>
   <noscript>This interactive exhibit needs JavaScript. The <a href="https://openstax.org/books/physics/pages/1-introduction">free OpenStax physics book</a> works without this simulation.</noscript>

@@ -49,7 +49,7 @@ function buildRegions(all:Project[]):Region[]{
  return [
   {id:'games',label:'Games & adventures',symbol:'◈',hue:'#e0a63b',blurb:'Take the controls.',worlds:shown.filter(p=>p.category==='Play'&&!p.collection),chapters:[],workshop:[]},
   {id:'arcade',label:'Genex arcade',symbol:'✦',hue:'#e46d4a',blurb:'Quick browser games from Genex.',worlds:shown.filter(p=>p.collection==='genex'),chapters:[],workshop:[]},
-  {id:'science',label:'Science & experiments',symbol:'✧',hue:'#5fc7b8',blurb:'The physics textbook and hands-on labs.',worlds:science.filter(p=>!isChapter(p.id)),chapters:science.filter(p=>isChapter(p.id)),workshop:[]},
+  {id:'science',label:'Science & experiments',symbol:'✧',hue:'#5fc7b8',blurb:'The physics textbook and hands-on labs.',worlds:science.filter(p=>!isChapter(p.id)),chapters:[],workshop:[]},
   {id:'ai',label:'AI experiments & training',symbol:'∿',hue:'#7d8cff',blurb:'Training runs, attention, and research notebooks.',worlds:shown.filter(p=>AI_IDS.has(p.id)),chapters:[],workshop:w('research')},
   {id:'agents',label:'Agent tools & skills',symbol:'⌘',hue:'#56b97a',blurb:'Skills, prompts and menu-bar tools for coding agents.',worlds:[],chapters:[],workshop:w('agents')},
   {id:'hackathons',label:'Hackathon builds',symbol:'⚑',hue:'#3fb2c9',blurb:'Time-boxed builds.',worlds:[],chapters:[],workshop:w('hackathons')},

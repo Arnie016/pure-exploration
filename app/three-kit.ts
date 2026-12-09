@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const material=(color:number,roughness=.65,metalness=.1)=>new T.MeshStandardMaterial({color,roughness,metalness});
 export function kit(group:T.Group|T.Scene){
  const add=(o:T.Mesh,x=0,y=0,z=0)=>{o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o;};
@@ -53,5 +54,29 @@ export function fox(color='amber',accessory:FoxAccessory='none'){
  const pendant=ball(0,.97,.33,.045,visor);pendant.scale.set(.8,1.2,.4);
  if(accessory==='hat'){cyl(0,1.68,.04,.42,.05,dark);cyl(0,1.86,.04,.24,.34,dark);cyl(0,1.73,.04,.247,.06,visor);}
  if(accessory==='mustache')for(const sign of[-1,1]){const curl=ball(sign*.09,1.17,.64,.09,dark);curl.scale.set(1.3,.35,.35);curl.rotation.z=sign*.22;}
+ // Fewer draw calls per fox: body parts merge; arms, feet and the tail stay separate so they can move.
+ mergeStatic(tailRoot);mergeStatic(root,new Set<T.Object3D>([tailRoot,...root.children.filter(c=>c.name==='fox-arm'||c.name==='fox-foot')]));
  root.userData.tail=tailRoot;return root;
+}
+
+/**
+ * Collapse a static subtree into one mesh per material, so a gate built from sixty primitives costs a handful of draw calls.
+ * Anything inside a `keep` object (animated parts) is left alone. Geometry is baked into root-local space.
+ */
+export function mergeStatic(root:T.Object3D,keep:Set<T.Object3D>=new Set()){
+ root.updateMatrixWorld(true);const toLocal=new T.Matrix4().copy(root.matrixWorld).invert(),m=new T.Matrix4();
+ const kept=(o:T.Object3D)=>{for(let a:T.Object3D|null=o;a&&a!==root;a=a.parent)if(keep.has(a))return true;return false;};
+ const buckets=new Map<string,{material:T.Material;geos:T.BufferGeometry[];cast:boolean;receive:boolean;order:number;meshes:T.Mesh[]}>();
+ root.traverse(o=>{
+  if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||Array.isArray(o.material)||kept(o)||o.raycast!==T.Mesh.prototype.raycast)return;
+  const g=o.geometry,key=`${o.material.uuid}|${Object.keys(g.attributes).sort().join(',')}|${g.index?1:0}|${o.castShadow}|${o.renderOrder}`;
+  let b=buckets.get(key);if(!b){b={material:o.material,geos:[],cast:o.castShadow,receive:o.receiveShadow,order:o.renderOrder,meshes:[]};buckets.set(key,b);}
+  b.geos.push(g.clone().applyMatrix4(m.multiplyMatrices(toLocal,o.matrixWorld)));b.meshes.push(o);
+ });
+ for(const b of buckets.values()){
+  if(b.meshes.length<2){b.geos.forEach(g=>g.dispose());continue;}
+  const merged=mergeGeometries(b.geos,false);b.geos.forEach(g=>g.dispose());if(!merged)continue;
+  for(const o of b.meshes){o.parent?.remove(o);o.geometry.dispose();}
+  const mesh=new T.Mesh(merged,b.material);mesh.castShadow=b.cast;mesh.receiveShadow=b.receive;mesh.renderOrder=b.order;root.add(mesh);
+ }
 }

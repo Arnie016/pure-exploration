@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {kit,material,textSprite,disposeScene} from './three-kit';
+import {kit,material,textSprite,disposeScene,mergeStatic} from './three-kit';
 import {shrinePortals} from './garden-shrines';
 
 type Placement={p:[number,number,number];s:[number,number,number];r?:[number,number,number]};
@@ -160,5 +160,5 @@ export function gardenArchitecture(parent:T.Group){
  const updateCounts=(counts:{views:number|null;favorites:number|null})=>{const format=(value:number|null)=>value===null?'—':new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(value),views=`VIEWS · 30D  ${format(counts.views)}`,favorites=`FAVORITES  ${format(counts.favorites)}`,key=views+'|'+favorites;if(key===countKey)return;countKey=key;
   for(const [sprite,label]of[[viewSign,views],[favoriteSign,favorites]] as const){const canvas=sprite.material.map!.image as HTMLCanvasElement,ctx=canvas.getContext('2d')!;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='rgba(22,30,29,.84)';ctx.beginPath();ctx.roundRect(12,18,canvas.width-24,canvas.height-36,20);ctx.fill();ctx.fillStyle='#e2cfaa';ctx.font='500 35px system-ui';ctx.textAlign='center';ctx.fillText(label,canvas.width/2,canvas.height*.62);sprite.material.map!.needsUpdate=true;}
  };
- return{leaderboardPickables,updateCounts,animate(dt:number,motion:boolean){if(motion){mixers.forEach(m=>m.update(dt));spark.rotation.y+=dt*.3;}},dispose(){disposed=true;mixers.forEach(m=>{m.stopAllAction();m.uncacheRoot(m.getRoot());});}};
+ mergeStatic(root,new Set<T.Object3D>([spark,...leaderboardPickables]));return{leaderboardPickables,updateCounts,animate(dt:number,motion:boolean){if(motion){mixers.forEach(m=>m.update(dt));spark.rotation.y+=dt*.3;}},dispose(){disposed=true;mixers.forEach(m=>{m.stopAllAction();m.uncacheRoot(m.getRoot());});}};
 }

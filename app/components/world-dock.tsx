@@ -1,7 +1,7 @@
 'use client';
 import{useEffect,useState}from'react';
 import{ArrowUpRight,Shuffle,Layers,Columns2,Heart,Share2,X,Trophy,HelpCircle,ChevronDown,ChevronLeft,ChevronRight,Footprints,Orbit,Library}from'lucide-react';
-import{projects,type Project}from'../projects';
+import{projects,isChapter,type Project}from'../projects';
 import{type Pulse,track}from'../activity';
 import{About,Membership}from'./about';
 import{Feedback}from'./feedback';
@@ -14,7 +14,7 @@ import{WorldPeek}from'./world-peek';
 import{useRef}from'react';
 const garden:Project={id:'garden',title:'The in-between',subtitle:'Find a fox. Follow a door.',category:'Play',url:'/',art:'reef',tag:'THE SHARED GARDEN',image:'/covers/garden.jpg'};
 export function WorldDock({current,pulse,onFavorite}:{current:string;pulse:Pulse|null;onFavorite:(id:string)=>void}){
- const worlds=projects.filter(p=>p.id!==current&&p.featured!==false),[deckView,setDeckView]=useState<'pair'|'stack'>('pair'),[hovered,setHovered]=useState(false),[panel,setPanel]=useState(''),[collapsed,setCollapsed]=useState(true),[message,setMessage]=useState(''),[burst,setBurst]=useState(0),[newAchievement,setNewAchievement]=useState(false);
+ const worlds=projects.filter(p=>p.id!==current&&p.featured!==false&&!isChapter(p.id)),[deckView,setDeckView]=useState<'pair'|'stack'>('pair'),[hovered,setHovered]=useState(false),[panel,setPanel]=useState(''),[collapsed,setCollapsed]=useState(true),[message,setMessage]=useState(''),[burst,setBurst]=useState(0),[newAchievement,setNewAchievement]=useState(false);
  const{offset,turn,advance,random,reset}=useDeckTurn(worlds.length,current),saved=!!pulse?.saved.includes(current),title=[garden,...projects].find(p=>p.id===current)?.title||'This world';
  useEffect(()=>{if(hovered||panel||collapsed)return;const t=setTimeout(()=>setCollapsed(true),10000);return()=>clearTimeout(t);},[current,hovered,panel,collapsed]);
  useEffect(()=>{try{if(localStorage.getItem('pe-deck-view')==='stack')setDeckView('stack');}catch{}},[]);

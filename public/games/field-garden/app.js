@@ -1,6 +1,7 @@
 import { topics, defaults, categories } from './topics.js';
 import { evaluate, predict, capacitor } from './models.js';
 const $ = s => document.querySelector(s);
+const roman=n=>{const m=[[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let r='';for(const [v,c] of m)while(n>=v){r+=c;n-=v;}return r;};
 const embedded = window.parent !== window;
 document.body.classList.toggle('embedded', embedded);
 let index = Math.max(0, topics.findIndex(t => t.id === new URLSearchParams(location.search).get('topic')));
@@ -47,7 +48,7 @@ function controls(){
     input.addEventListener('input',()=>{values[c.key]=Number(input.value);out.textContent=unitValue(values[c.key],c);readout();makeChallenge();});label.append(row,input);$('#controls').append(label);
   }
 }
-function load(i){index=(i+topics.length)%topics.length;topic=topics[index];values=defaults(topic);$('#category').textContent=`${topic.subject} · ${topic.category} · ${String(index+1).padStart(2,'0')}`;$('#title').textContent=topic.title;$('#promise').textContent=topic.promise;$('#position').textContent=`${index+1} / 50`;$('#drag-hint').textContent=`Drag the apparatus to change ${topic.controls[0].label.toLowerCase()}.`;
+function load(i){index=(i+topics.length)%topics.length;topic=topics[index];values=defaults(topic);$('#category').textContent=`Plate ${roman(index+1)} · ${topic.subject} · ${topic.category}`;$('#title').textContent=topic.title;$('#promise').textContent=topic.promise;$('#position').textContent=`${index+1} / 50`;$('#drag-hint').textContent=`Drag the apparatus to change ${topic.controls[0].label.toLowerCase()}.`;
   $('#isolate').hidden=topic.id!=='capacitor';$('#isolate').textContent='Disconnect battery';$('#isolate').setAttribute('aria-pressed','false');controls();readout();makeChallenge();
   const url=new URL(location.href);url.searchParams.set('topic',topic.id);history.replaceState(null,'',url);
 }
@@ -67,6 +68,9 @@ function renderTopics(filter='All'){
   $('#filters').replaceChildren();for(const cat of ['All',...categories]){const b=document.createElement('button');b.textContent=cat;b.setAttribute('aria-pressed',String(cat===filter));b.addEventListener('click',()=>renderTopics(cat));$('#filters').append(b);}
 }
 $('#browse').addEventListener('click',()=>{renderTopics();$('#exhibits').showModal();});
+// Part two of the textbook: the deep labs open as full worlds.
+import('./chapters.js').then(({labs})=>{const list=$('#lab-list');labs.forEach((lab,i)=>{const a=document.createElement('a');a.className='lab-card';a.href=`/world/${lab.id}`;a.target='_top';const img=document.createElement('img');img.src=lab.image;img.alt='';img.loading='lazy';const n=document.createElement('span');n.className='topic-number';n.textContent=`Chapter ${51+i} · ${lab.topic}`;const t=document.createElement('strong');t.textContent=lab.title;const sm=document.createElement('small');sm.textContent=lab.summary;a.append(img,n,t,sm);list.append(a);});});
+$('#labs-open').addEventListener('click',()=>$('#labs').showModal());
 function renderNotes(){
   $('#note-list').replaceChildren();if(!discoveries.size){const p=document.createElement('p');p.className='empty';p.textContent='Test your first prediction. Keep the moment it clicks.';$('#note-list').append(p);}
   for(const t of topics.filter(t=>discoveries.has(t.id))){const b=document.createElement('button');b.className='note';const title=document.createElement('strong');title.textContent=t.title;const context=document.createElement('small');context.textContent=`${t.category} · revisit ↗`;b.append(title,context);b.addEventListener('click',()=>{load(topics.indexOf(t));$('#notes').close();});$('#note-list').append(b);}$('#clear-notes').disabled=!discoveries.size;

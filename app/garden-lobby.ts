@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {material} from './three-kit';
+import {material,mergeStatic} from './three-kit';
 
 type LobbyPortal={color:number};
 
@@ -30,6 +30,7 @@ export function buildGardenLobby(parent:T.Group,portals:LobbyPortal[]){
  colors.forEach((c,i)=>{const host=rings[i%3].ring,radius=[5.2,7.6,10.2][i%3],a=i/colors.length*Math.PI*2+i;
   const moon=new T.Mesh(new T.SphereGeometry(.34+rand()*.2,20,12),new T.MeshBasicMaterial({color:c.clone().lerp(new T.Color(0xffffff),.25)}));moon.position.set(Math.cos(a)*radius,Math.sin(a)*radius,0);host.add(moon);
   const glow=new T.Sprite(new T.SpriteMaterial({color:c,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,map:dot()}));glow.scale.setScalar(2.2);moon.add(glow);});
+ rings.forEach(r=>mergeStatic(r.ring));
  // A light column from the fountain to the core.
  const column=new T.Mesh(new T.CylinderGeometry(.35,1.4,17,24,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{time},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float time;varying vec2 vUv;void main(){float flow=.55+.45*sin(vUv.y*24.-time*3.);float edge=smoothstep(0.,.25,vUv.y)*smoothstep(1.,.7,vUv.y);gl_FragColor=vec4(vec3(1.,.85,.6)*flow*edge*.22,1.);}`}));
  column.position.set(0,10.5,0);column.raycast=()=>{};root.add(column);
@@ -58,7 +59,7 @@ export function buildGardenLobby(parent:T.Group,portals:LobbyPortal[]){
   const top=new T.Mesh(new T.CylinderGeometry(2.5,2.4,.4,7),turf);g.add(top);
   for(let k=0;k<3;k++){const t=new T.Mesh(new T.SphereGeometry(.7,10,7),crown);t.position.set(Math.cos(k*2.1)*1.1,.9+k*.15,Math.sin(k*2.1)*1.1);t.scale.y=1.3;g.add(t);}
   if(i%2===0){const fall=new T.Mesh(new T.PlaneGeometry(.5,7),new T.MeshBasicMaterial({color:0x9fe3dc,transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide}));fall.position.set(2.3,-3.5,0);fall.rotation.y=Math.PI/2;g.add(fall);}
-  g.traverse(m=>{(m as T.Mesh).raycast=()=>{};});islands.push({g,y:g.position.y,phase:rand()*6});}
+  mergeStatic(g);g.traverse(m=>{(m as T.Mesh).raycast=()=>{};});islands.push({g,y:g.position.y,phase:rand()*6});}
 
  // Aurora curtains behind the falls.
  const auroraMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{time},vertexShader:`uniform float time;varying vec2 vUv;void main(){vUv=uv;vec3 p=position;p.z+=sin(p.x*.03+time*.15)*10.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,fragmentShader:`uniform float time;varying vec2 vUv;void main(){float bands=.5+.5*sin(vUv.x*38.+sin(vUv.x*7.+time*.4)*3.+time*.25);bands=pow(bands,3.);float fade=smoothstep(0.,.35,vUv.y)*smoothstep(1.,.55,vUv.y)*smoothstep(0.,.15,vUv.x)*smoothstep(1.,.85,vUv.x);vec3 col=mix(vec3(.2,.95,.7),vec3(.55,.4,1.),vUv.y);gl_FragColor=vec4(col*bands*fade*.28,1.);}`});

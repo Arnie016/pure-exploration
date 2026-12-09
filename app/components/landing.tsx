@@ -1,7 +1,7 @@
 'use client';
 import {Fragment,useEffect,useRef,useState} from 'react';
 import {ArrowRight,ArrowUpRight,Footprints,Lock,Pause,Play,Sparkles} from 'lucide-react';
-import {projects,nextWorlds,worldHref,physicsChapters,isChapter,type Project} from '../projects';
+import {projects,nextWorlds,worldHref,isChapter,type Project} from '../projects';
 import {usePulse,track} from '../activity';
 import {courseUrl,offers,offerLink,kitPrice} from '../offers';
 import {starterDisclaimer} from '../starter-prompts';
@@ -34,7 +34,7 @@ const faqs:[string,string][]=[
 ];
 
 const live=projects.filter(p=>p.featured!==false&&p.category!=='Tools');
-const textbook=[...live.filter(p=>p.id==='field-garden'),...physicsChapters.map(id=>live.find(p=>p.id===id)).filter((p):p is Project=>!!p)];
+const textbook=[...live.filter(p=>p.id==='field-garden')];
 const genex=live.filter(p=>p.collection==='genex');
 const jsonLd={'@context':'https://schema.org','@graph':[{'@type':'Person','name':'Arnav Salkade','alternateName':'Arnz','url':'https://arnz.dev','sameAs':[GITHUB,X_URL]},{'@type':'ItemList','name':'Playable worlds','itemListElement':live.filter(p=>!p.collection).map((p,i)=>({'@type':'ListItem','position':i+1,'item':{'@type':p.category==='Play'?'VideoGame':'CreativeWork','name':p.title,'description':p.subtitle,'url':'https://arnz.dev'+worldHref(p),...(p.image?{'image':'https://arnz.dev'+p.image}:{}),'creator':{'@type':'Person','name':'Arnav Salkade'}}}))}]};
 const billboard=live.filter(p=>p.trailer&&p.image);
@@ -105,7 +105,7 @@ export function Landing(){
   </section>
 
   <section className="landing-rails" aria-label="Worlds by shelf">
-   {worldCategories.map(c=>{const group=live.filter(p=>p.category===c.id&&!p.collection&&!isChapter(p.id)&&p.id!=='field-garden');return group.length?<Fragment key={c.id}><WorldCinemaRail title={c.label} description={c.description} worlds={group} pulse={pulse}/>{c.id==='Play'&&textbook.length>0&&<WorldCinemaRail title="The physics textbook" description="Field Garden's fifty exhibits, plus the deep-dive labs as chapters." worlds={textbook} pulse={pulse}/>}</Fragment>:null;})}
+   {worldCategories.map(c=>{const group=live.filter(p=>p.category===c.id&&!p.collection&&!isChapter(p.id)&&p.id!=='field-garden');return group.length?<Fragment key={c.id}><WorldCinemaRail title={c.label} description={c.description} worlds={group} pulse={pulse}/>{c.id==='Play'&&textbook.length>0&&<WorldCinemaRail title="The physics textbook" description="One book for all of it: fifty hands-on exhibits and ten deep labs, from falling apples to neutrinos." worlds={textbook} pulse={pulse}/>}</Fragment>:null;})}
    {genex.length>0&&<WorldCinemaRail title="The Genex arcade" description={`${genex.length} more browser games, hosted on Genex. Each opens in its own tab.`} worlds={genex} pulse={pulse}/>}
    <a className="landing-all" href="/worlds">See every world, the map, orbit and reel views<ArrowUpRight size={15}/></a>
   </section>

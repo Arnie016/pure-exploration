@@ -1,6 +1,6 @@
 import*as T from'three';
 import{projects,isChapter}from'./projects';
-import{material}from'./three-kit';
+import{material,mergeStatic}from'./three-kit';
 import{portalBatch,PORTAL_SLOT_COUNT}from'./portal-recycling';
 
 // Keep the whole playable catalog available; only a bounded batch occupies the garden.
@@ -121,6 +121,7 @@ export function buildShrines(scene:T.Scene,portals:ShrinePortal[]){const root=ne
  // Names and descriptions are projected by garden-labels at a readable pixel size.
  // A flat emissive pool catches each doorway's color on the floor.
  const pool=new T.Mesh(new T.CircleGeometry(3.35,48),new T.MeshBasicMaterial({color:p.color,transparent:true,opacity:.065,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.535,0);gate.add(pool);
+ mergeStatic(gate,new Set<T.Object3D>([orbit,glyph,shards]));
  gate.traverse(o=>{o.userData.portal=p.id;if(o instanceof T.Mesh)pickables.push(o);});
  });
  return{root,pickables,setReveal:(value:number)=>{reveal.value=value;},animate:(t:number,motion:boolean)=>{if(!motion)return;clock.value=t*.001;for(const f of fx){f.orbit.rotation.z=t*.00005+f.phase;f.glyph.position.y=5.77+Math.sin(t*.0006+f.phase)*.045;}for(const f of fxCards)f.shards.children.forEach(o=>{const u=o.userData;if(u.spin){o.rotation.z+=u.spin*16;return;}const a=u.a+t*.00009+f.phase;o.position.set(Math.cos(a)*u.r,u.h+Math.sin(t*.0007+u.a)*.25,Math.sin(a)*u.r*.4-1.4);o.rotation.y=-a+Math.PI/2;});},dispose:()=>{disposed=true;textures.forEach(t=>t.dispose());}};

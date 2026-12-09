@@ -67,3 +67,14 @@
 @keyframes cd-fly{from{translate:0 0 0;opacity:.2}20%{opacity:1}to{translate:0 0 6800px;opacity:1}}
 .cd-tunnel b{position:absolute;inset:0;background:radial-gradient(circle,#fff7e6 0,#ffe2a0 25%,transparent 60%);opacity:0;animation:cd-whiteout var(--fly,1.5s) ease-in both;animation-duration:inherit}
 @keyframes cd-whiteout{0%,75%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(2.5)}}
+
+/* Beat five: the leader goes transparent and the count rides over the live garden while the camera descends. */
+.countdown.is-dive,.countdown.is-title{background:none}
+.countdown.is-dive::after,.countdown.is-title::after{background:radial-gradient(ellipse at 50% 50%,transparent 35%,#02040c99 90%)}
+.countdown.is-dive .cd-grain{opacity:.07}
+.countdown.is-dive .cd-leader{width:min(62vmin,560px)}
+.countdown.is-dive .cd-ring,.countdown.is-dive .cd-ticks{opacity:.75}
+.countdown.is-dive .cd-leader strong.has-art{filter:drop-shadow(0 10px 40px #000c)}
+.cd-burst{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle,#fff8e8 0,#ffe2a0 35%,#e7c27e 70%);animation:cd-burst .8s ease-out both}
+@keyframes cd-burst{0%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+.countdown.is-title .cd-title::before{opacity:.5}
