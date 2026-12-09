@@ -1,0 +1,85 @@
+.homage{--wall:#100e0c;--ink:#ece6da;--dim:#a49b8c;--gold:#d8bc87;--card:#ece4d3;--card-ink:#1d1913;min-height:100vh;color:var(--ink);background:radial-gradient(900px 500px at 15% -5%,#2a2116 0,transparent 65%),radial-gradient(700px 420px at 100% 30%,#1a1c22 0,transparent 70%),var(--wall);padding:0 clamp(16px,4vw,56px) 48px;font-family:inherit}
+.homage a{color:inherit}
+.homage-nav{display:flex;justify-content:space-between;align-items:center;height:64px;border-bottom:1px solid #ffffff12}
+.homage-brand{display:flex;gap:8px;align-items:center;font-weight:600;text-decoration:none}.homage-brand svg{color:var(--gold)}
+.homage-nav nav{display:flex;gap:clamp(12px,2.5vw,28px)}.homage-nav nav a{font-size:13px;color:var(--dim);text-decoration:none}.homage-nav nav a:hover{color:var(--ink)}
+.homage-hero{padding:clamp(40px,7vw,92px) 0 32px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center}
+.homage-salon{position:relative;aspect-ratio:1/0.82}
+.homage-salon-frame{position:absolute;padding:6px;border:0;background:#1d1913;box-shadow:0 0 0 1px #d8bc8740,0 20px 40px -16px #000;cursor:pointer;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.homage-salon-frame svg{display:block;width:100%;height:100%}
+.homage-salon-frame span{position:absolute;left:6px;bottom:-18px;font-size:10px;color:var(--dim);white-space:nowrap}
+.homage-salon-frame:hover{transform:translateY(-4px)}.homage-salon-frame:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.f0{left:0;top:4%;width:46%;height:34%}.f1{left:52%;top:0;width:30%;height:40%}.f2{left:86%;top:10%;width:14%;height:22%}
+.f3{left:6%;top:50%;width:28%;height:38%}.f4{left:40%;top:52%;width:42%;height:28%}.f5{left:86%;top:46%;width:14%;height:34%}
+.homage-kicker{font-size:10px;letter-spacing:2.4px;color:var(--gold)}
+.homage-hero h1{font:400 clamp(40px,6.4vw,84px)/.98 'Instrument Serif',Georgia,serif;letter-spacing:-1px;margin:16px 0 20px}.homage-hero h1 em{color:#e9c98d}
+.homage-hero p{font-size:16px;line-height:1.62;color:#bdb5a8;max-width:56ch;margin:0}
+.homage-stats{display:flex;flex-wrap:wrap;gap:8px 26px;list-style:none;padding:0;margin:26px 0 0;font-size:13px;color:var(--dim)}.homage-stats b{font:400 26px/1 'Instrument Serif',Georgia,serif;color:var(--ink);margin-right:6px}
+.homage-tools{position:sticky;top:0;z-index:4;display:flex;flex-direction:column;gap:12px;padding:16px 0 14px;margin:0 calc(-1*clamp(16px,4vw,56px));padding-inline:clamp(16px,4vw,56px);background:linear-gradient(#100e0cf5,#100e0cd9);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10}
+.homage-search{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff1a;color:var(--dim)}.homage-search:focus-within{border-color:var(--gold)}
+.homage-search input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;outline:none}
+.homage-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.homage-chips::-webkit-scrollbar{display:none}
+.homage-chips button{flex:none;display:inline-flex;gap:7px;align-items:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid #ffffff1f;background:none;color:#cfc7b9;font:inherit;font-size:13px;cursor:pointer}
+.homage-chips button span{font-size:11px;color:var(--dim)}
+.homage-chips button[aria-pressed=true]{background:var(--card);color:var(--card-ink);border-color:var(--card)}.homage-chips button[aria-pressed=true] span{color:#6f6556}
+.homage-chips button:focus-visible,.homage-card:focus-visible,.homage-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.homage-grid{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:clamp(16px,2vw,26px)}
+.homage-card{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.homage-card-art{position:relative;aspect-ratio:16/10;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #ffffff14,0 18px 40px -18px #000;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.homage-card-art::after{content:'';position:absolute;inset:8px;border:1px solid #ffffff1f;pointer-events:none}
+.homage-card:hover .homage-card-art{transform:translateY(-4px);box-shadow:0 0 0 1px #d8bc8766,0 26px 50px -20px #000}
+.homage-plate{display:block;width:100%;height:100%}
+.homage-card-cat{position:absolute;top:14px;left:14px;font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:#ffffffb0}
+.homage-card-access{position:absolute;right:12px;bottom:12px;display:inline-flex;gap:5px;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;background:#0009;backdrop-filter:blur(6px);color:#e8e0d0}
+.homage-card-access.is-here{background:var(--gold);color:#1d1609;font-weight:600}
+.homage-card-label{margin:10px 6px 0;padding:10px 12px 12px;background:var(--card);color:var(--card-ink);border-radius:2px;box-shadow:0 6px 16px -10px #000}
+.homage-card-num{font-size:10px;letter-spacing:1.4px;color:#7d7262}
+.homage-card-label h3{font:400 19px/1.15 'Instrument Serif',Georgia,serif;margin:4px 0 6px}
+.homage-card-maker{font-size:12.5px;color:#5a5044}
+.homage-empty{margin:48px 0;color:var(--dim)}.homage-empty button{background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font:inherit}
+.homage-house{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:clamp(56px,8vw,100px);padding-top:40px;border-top:1px solid #ffffff14}
+.homage-house h2{font:400 clamp(30px,3.6vw,46px)/1.05 'Instrument Serif',Georgia,serif;margin:12px 0 14px}.homage-house p{color:#bdb5a8;line-height:1.6;margin:0 0 20px;font-size:15px}
+.homage-house ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.homage-house li a{display:block;text-decoration:none;position:relative;border-radius:6px;overflow:hidden;aspect-ratio:16/10;box-shadow:0 0 0 1px #ffffff14}
+.homage-house img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.homage-house li a:hover img{transform:scale(1.04)}
+.homage-house li span,.homage-house li small{position:absolute;left:12px;right:12px;text-shadow:0 1px 8px #000}.homage-house li span{bottom:26px;font:400 20px 'Instrument Serif',Georgia,serif}.homage-house li small{bottom:10px;font-size:9.5px;letter-spacing:1.4px;color:#e9dcc3}
+.homage-house li a::before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 40%,#000c);z-index:1}.homage-house li span,.homage-house li small{z-index:2}
+.homage-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff08;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+.homage-btn:hover{border-color:var(--gold)}
+.homage-btn.is-primary{background:var(--gold);border-color:var(--gold);color:#1d1609;font-weight:600}
+.homage-foot{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff10;font-size:13px;color:var(--dim);line-height:1.6}.homage-foot a{color:var(--ink)}
+/* Viewing room */
+.homage-room{position:fixed;inset:0;z-index:50;background:#070605e8;backdrop-filter:blur(8px);display:grid;place-items:center;padding:clamp(0px,2vw,28px);animation:homage-in .25s ease-out}
+.homage-room-scrim{position:absolute;inset:0;border:0;background:none;cursor:zoom-out}
+.homage-room-inner{position:relative;width:min(1320px,100%);height:min(820px,100%);display:grid;grid-template-columns:minmax(0,1fr) 340px;background:#14110e;border:1px solid #ffffff17;border-radius:10px;overflow:hidden}
+.homage-stage{position:relative;display:grid;place-items:center;background:#0b0a08;min-height:0;overflow:hidden}
+.homage-stage>.homage-plate{position:absolute;inset:0;opacity:.85}
+.homage-stage-cta{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:20px}
+.homage-stage-fine{position:absolute;left:0;right:0;bottom:16px;margin:0;text-align:center;font-size:12px;color:#ffffffa0;padding:0 20px}
+.homage-stage.is-live{display:flex;flex-direction:column;place-items:stretch}
+.homage-stage iframe{flex:1;width:100%;border:0;background:#000}
+.homage-stage-hint{margin:0;padding:9px 14px;font-size:12px;color:var(--dim);background:#14110e;border-top:1px solid #ffffff12}.homage-stage-hint a{color:var(--gold);display:inline-flex;align-items:center;gap:3px;margin-left:4px}
+.homage-stage.is-post{overflow:auto;place-items:start center;padding:20px}.homage-xpost{width:min(550px,100%)}
+.homage-xpost blockquote a{color:var(--dim)}
+.homage-label{display:flex;flex-direction:column;gap:14px;padding:22px 24px;overflow:auto;background:var(--card);color:var(--card-ink)}
+.homage-label-top{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#7d7262}
+.homage-label-top button{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid #1d191326;background:none;color:var(--card-ink);cursor:pointer}
+.homage-label h2{font:400 32px/1.05 'Instrument Serif',Georgia,serif;margin:0}
+.homage-maker{font-size:14px;color:#5a5044;text-decoration:none}.homage-maker b{color:var(--card-ink)}
+.homage-note{margin:0;color:#2e2820;font-size:14.5px;line-height:1.55}
+.homage-btn.is-follow{background:var(--card-ink);color:var(--card);border-color:var(--card-ink);align-self:flex-start}
+.homage-links{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:4px 0 0;font-size:13px;border-top:1px solid #1d19131f;padding-top:14px}
+.homage-links dt{color:#7d7262}.homage-links dd{margin:0;min-width:0}.homage-links a{display:inline-flex;gap:5px;align-items:center;overflow-wrap:anywhere}.homage-links svg{width:13px;height:13px;flex:none}
+.homage-provenance{margin:auto 0 0;font-size:12px;line-height:1.55;color:#6a6052}.homage-provenance a{color:var(--card-ink)}
+.homage-step{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid #1d19131f;font-size:11px;letter-spacing:1.4px;color:#7d7262}
+.homage-step button{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid #1d191333;background:none;color:var(--card-ink);cursor:pointer}
+@keyframes homage-in{from{opacity:0}}
+@media (max-width:860px){
+ .homage-room{padding:0}.homage-room-inner{grid-template-columns:1fr;grid-template-rows:minmax(260px,52vh) auto;height:100%;border-radius:0;overflow:auto}
+ .homage-label{overflow:visible}
+ .homage-house,.homage-hero{grid-template-columns:1fr}
+ .homage-salon{display:none}
+ .homage-nav nav a:nth-child(3){display:none}
+}
+@media (max-width:480px){.homage-grid{grid-template-columns:1fr}.homage-house ul{grid-template-columns:1fr 1fr;gap:10px}.homage-house li span{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.homage-room{animation:none}.homage-card-art,.homage-house img{transition:none}.homage-card:hover .homage-card-art{transform:none}}
