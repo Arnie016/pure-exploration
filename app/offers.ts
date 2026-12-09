@@ -9,7 +9,14 @@ export const membershipTiers:Tier[]=[
 
 /** Paid offerings. A `link` is a public Stripe Payment Link (buy.stripe.com); without one the offer shows as coming soon. */
 export type Offer={id:string;kind:'donation'|'membership'|'kit'|'bundle';title:string;price:string;cadence?:string;blurb:string;includes:string[];worlds?:string[];link?:string};
-export const offerLinks:Record<string,string>={};
+export const offerLinks:Record<string,string>={
+ 'pro':'https://buy.stripe.com/8x2dR9erk5qu6jzcsu8EM0a',
+ 'pro-yearly':'https://buy.stripe.com/fZu9AT82W8CG0Zf3VY8EM0b',
+ 'donate':'https://buy.stripe.com/4gM8wP6YS1ae4brfEG8EM0c',
+ 'kit':'https://buy.stripe.com/4gM9ATab48CGgYdcsu8EM0d',
+ 'bundle-science':'https://buy.stripe.com/bJe3cvbf8bOSazPdwy8EM0e',
+ 'bundle-games':'https://buy.stripe.com/8x2eVdab47yC4br5028EM0f',
+};
 const science=['orbital-chaos','neutrino','gpu-training','plate-engine','particle-chamber','attention-observatory','radio-sky','gravity-waves','invisible-mass','reaction-garden','telescope','field-garden'];
 export const offers:Offer[]=[
  {id:'pro',kind:'membership',title:'Arnz Pro',price:'US$6',cadence:'/month · US$48/year',blurb:'The workshop behind every world.',includes:['Member starter prompts for every world','Longer cold-start build plans for Claude Code and Codex','Monthly build-notes newsletter','A reply to your build questions by email']},

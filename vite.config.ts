@@ -16,7 +16,10 @@ const WORKERS_D1 = {
 };
 const deployToWorkers = process.env.DEPLOY_TARGET === "workers";
 // Public (non-secret) settings for the workers deployment. Stripe Payment Links are public URLs.
-const WORKERS_VARS: Record<string, string> = {};
+const WORKERS_VARS: Record<string, string> = {
+  PURE_EXPLORATION_SUPPORT_LINK: "https://buy.stripe.com/4gM8wP6YS1ae4brfEG8EM0c",
+  PURE_EXPLORATION_SUPPORT_CURRENCY: "usd",
+};
 const WORKERS_ROUTES = [
   { pattern: "arnz.dev", custom_domain: true },
   { pattern: "www.arnz.dev", custom_domain: true },
