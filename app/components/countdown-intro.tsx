@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {type Project} from '../projects';
 import './countdown-intro.css';
 
-const TICK=560,TITLE=1900,KEY='pe-intro-seen';
+const TICK=560,TITLE=1900,FLY=1500,KEY='pe-intro-seen';
 
 /**
  * An original cinema-style leader: letterbox, rotating gauge, a giant numeral per beat and one world flashed behind it,
@@ -11,7 +11,7 @@ const TICK=560,TITLE=1900,KEY='pe-intro-seen';
  * Sound is opt-in (browsers block audio before a gesture), so the toggle doubles as the gesture.
  */
 export function CountdownIntro({worlds}:{worlds:Project[]}){
- const [n,setN]=useState<number|null>(null),[phase,setPhase]=useState<'count'|'title'|'open'>('count'),[sound,setSound]=useState(false);
+ const [n,setN]=useState<number|null>(null),[phase,setPhase]=useState<'fly'|'count'|'title'|'open'>('fly'),[sound,setSound]=useState(false);
  const audio=useRef<AudioContext|null>(null);
  useEffect(()=>{
   const forced=new URLSearchParams(location.search).has('intro');
@@ -27,6 +27,8 @@ export function CountdownIntro({worlds}:{worlds:Project[]}){
   if(n===0){const t=setTimeout(()=>setPhase('title'),TICK*.9);return()=>clearTimeout(t);}
   const t=setTimeout(()=>setN(n-1),TICK);return()=>clearTimeout(t);
  },[n,phase]);
+ // Opener: a fly-through of world cards, then the count starts.
+ useEffect(()=>{if(n===null||phase!=='fly')return;const t=setTimeout(()=>setPhase('count'),FLY);return()=>clearTimeout(t);},[n,phase]);
  useEffect(()=>{if(phase!=='title')return;const t=setTimeout(()=>setPhase('open'),TITLE);return()=>clearTimeout(t);},[phase]);
  useEffect(()=>{if(phase!=='open')return;const t=setTimeout(()=>setN(null),1000);return()=>clearTimeout(t);},[phase]);
  useEffect(()=>{if(n===null)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();setPhase('open');}};addEventListener('keydown',key);return()=>removeEventListener('keydown',key);},[n]);
@@ -48,6 +50,7 @@ export function CountdownIntro({worlds}:{worlds:Project[]}){
  const reel=worlds.filter(w=>w.image),world=reel.length?reel[(10-n)%reel.length]:null,skip=()=>setPhase('open');
  const toggleSound=(e:React.MouseEvent)=>{e.stopPropagation();if(!audio.current)audio.current=new AudioContext();audio.current.resume();setSound(s=>!s);};
  return <div className={`countdown is-${phase} ${n<=3?'is-final':''}`} role="dialog" aria-label="Intro countdown. Press Escape to skip." onClick={skip}>
+  {phase==='fly'&&<div className="cd-tunnel" aria-hidden="true" style={{animationDuration:`${FLY}ms`}}>{reel.slice(0,18).map((w,i)=>{const a=i*2.4,r=280+(i%3)*140;return <i key={w.id} style={{backgroundImage:`url(${w.image})`,transform:`translate3d(${Math.cos(a)*r}px,${Math.sin(a)*r*.62}px,${-600-i*340}px)`}}/>;})}<b/></div>}
   {world&&phase==='count'&&<div className="cd-flash" key={n} style={{backgroundImage:`url(${world.image})`}}/>}
   <div className="cd-grain" aria-hidden="true"/>
   {phase==='count'&&<div className="cd-stage" aria-hidden="true">
@@ -60,12 +63,12 @@ export function CountdownIntro({worlds}:{worlds:Project[]}){
    </div>
   </div>}
   {phase==='count'&&n>0&&world&&<p className="cd-caption" key={`c${n}`}><small>World {String(11-n).padStart(2,'0')} of {worlds.length} · {world.tag?.split('·')[0]?.trim()||world.category}</small>{world.title}</p>}
-  {phase!=='count'&&<div className="cd-title" aria-live="polite">
+  {(phase==='title'||phase==='open')&&<div className="cd-title" aria-live="polite">
    <small>Arnz presents</small>
    <h2>Pure Exploration</h2>
    <p>{worlds.length} worlds, and the map keeps growing</p>
   </div>}
-  <ol className="cd-beats" aria-hidden="true">{Array.from({length:10},(_,i)=><li key={i} className={phase!=='count'||10-i>n?'is-done':''}/>)}</ol>
+  <ol className="cd-beats" aria-hidden="true">{Array.from({length:10},(_,i)=><li key={i} className={phase==='title'||phase==='open'||(phase==='count'&&10-i>n)?'is-done':''}/>)}</ol>
   <i className="cd-bar is-top" aria-hidden="true"/><i className="cd-bar is-bottom" aria-hidden="true"/>
   <div className="cd-controls">
    <button type="button" className="cd-sound" aria-pressed={sound} onClick={toggleSound}>{sound?'Sound on':'Sound off'}</button>
