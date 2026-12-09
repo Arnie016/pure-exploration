@@ -13,10 +13,45 @@ export function disposeScene(scene:T.Object3D){const materials=new Set<T.Materia
 export const foxColors:Record<string,number>={amber:0xcd7c49,mint:0x5caaa1,silver:0x9daeb8,rose:0xc47b89};
 export type FoxAccessory='none'|'hat'|'mustache'|'boots';
 export function fox(color='amber',accessory:FoxAccessory='none'){
- const root=new T.Group(),{ball,cyl,add,rod}=kit(root),fur=material(foxColors[color]||foxColors.amber,.88),cream=material(0xffebce,.95),dark=material(0x14232a,.45),pink=material(0xc58b81),visor=material(0x7ce0d3,.2,.5);
- const body=ball(0,.68,0,.4,fur);body.scale.set(.78,1.15,1.1);const bib=ball(0,.88,.2,.28,cream);bib.scale.set(.85,1.25,.7);
- const head=ball(0,1.32,.09,.38,fur);head.scale.set(1.08,.9,1);const muzzle=ball(0,1.19,.43,.23,cream);muzzle.scale.set(1.1,.66,1.3);const nose=ball(0,1.23,.7,.058,dark);nose.scale.set(1,.8,.8);rod(new T.Vector3(0,1.18,.68),new T.Vector3(0,1.13,.66),.008,dark);for(const sign of[-1,1]){const cheek=add(new T.Mesh(new T.ConeGeometry(.15,.32,3),cream),sign*.31,1.18,.25);cheek.rotation.z=-sign*1.3;for(let i=0;i<2;i++)rod(new T.Vector3(sign*.13,1.2-i*.04,.61),new T.Vector3(sign*.34,1.21-i*.07,.57),.004,dark);}
- for(const sign of[-1,1]){const ear=add(new T.Mesh(new T.ConeGeometry(.19,.53,4),fur),sign*.27,1.72,.06);ear.rotation.z=-sign*.19;const inner=add(new T.Mesh(new T.ConeGeometry(.115,.34,4),pink),sign*.27,1.74,.105);inner.rotation.z=-sign*.19;ball(sign*.205,1.35,.405,.05,dark);ball(sign*.215,1.37,.435,.014,cream);const foot=ball(sign*.22,.16,.06,.16,accessory==='boots'?visor:dark);foot.name='fox-foot';foot.scale.set(.8,.75,1.4);const arm=cyl(sign*.32,.65,.1,.095,.48,fur);arm.name='fox-arm';arm.rotation.z=sign*.18;const paw=ball(0,-.22,.012,.097,dark);root.remove(paw);arm.add(paw);}
- const tailRoot=new T.Group();tailRoot.position.set(0,.5,-.31);root.add(tailRoot);const tail=new T.Mesh(new T.SphereGeometry(.26,24,16),fur);tail.scale.set(1,1,2.5);tail.position.set(.18,0,-.45);tail.rotation.y=-.36;tailRoot.add(tail);const tip=new T.Mesh(new T.SphereGeometry(.225,24,16),cream);tip.scale.set(.86,.95,1.15);tip.position.set(.38,.06,-.96);tailRoot.add(tip);
- const collar=cyl(0,1.03,.05,.28,.075,visor);collar.rotation.z=0;const pendant=ball(0,.99,.345,.055,visor);pendant.scale.set(.8,1.2,.4);if(accessory==='hat'){cyl(0,1.7,.06,.4,.055,dark);cyl(0,1.88,.06,.23,.33,dark);cyl(0,1.75,.06,.237,.06,visor);}if(accessory==='mustache')for(const sign of[-1,1]){const curl=ball(sign*.09,1.15,.68,.095,dark);curl.scale.set(1.3,.35,.35);curl.rotation.z=sign*.22;}root.userData.tail=tailRoot;return root;
+ // An explorer fox: tapered snout, black-tipped ears and socks, a big curled brush tail, scarf and satchel.
+ const root=new T.Group(),{ball,cyl,add,rod,box}=kit(root),furColor=new T.Color(foxColors[color]||foxColors.amber),fur=material(furColor.getHex(),.86),furDeep=material(furColor.clone().multiplyScalar(.72).getHex(),.9),cream=material(0xfff0d8,.95),dark=material(0x16191c,.5),pink=material(0xd99a8f,.8),visor=material(0x7ce0d3,.2,.5),scarf=material(0x2f7f78,.7),leather=material(0x6b4a33,.75),shine=new T.MeshBasicMaterial({color:0xffffff});
+ // Body and chest ruff.
+ const body=ball(0,.7,0,.4,fur);body.scale.set(.82,1.12,1.02);const belly=ball(0,.66,.17,.29,cream);belly.scale.set(.9,1.2,.75);
+ for(let i=0;i<3;i++){const tuft=add(new T.Mesh(new T.ConeGeometry(.1,.26,5),cream),(i-1)*.1,.9,.33);tuft.rotation.x=Math.PI*.92;}
+ // Head: round skull, cheek fluff, a proper tapered snout.
+ const head=ball(0,1.34,.06,.37,fur);head.scale.set(1.1,.92,1);
+ const snout=add(new T.Mesh(new T.ConeGeometry(.19,.46,16),fur),0,1.25,.46);snout.rotation.x=Math.PI/2;snout.scale.set(1,1,.78);
+ const chin=add(new T.Mesh(new T.ConeGeometry(.155,.4,16),cream),0,1.19,.45);chin.rotation.x=Math.PI/2;chin.scale.set(1.05,1,.6);
+ const nose=ball(0,1.27,.69,.055,dark);nose.scale.set(1.2,.8,.9);ball(-.015,1.29,.73,.013,shine);
+ const mouth=rod(new T.Vector3(-.05,1.15,.58),new T.Vector3(.05,1.15,.58),.007,dark);mouth.rotation.z+=.1;
+ for(const sign of[-1,1]){
+  const cheek=add(new T.Mesh(new T.ConeGeometry(.16,.36,4),cream),sign*.33,1.2,.18);cheek.rotation.z=-sign*1.25;cheek.rotation.y=sign*.3;
+  const eyeWhite=ball(sign*.16,1.39,.36,.075,cream);eyeWhite.scale.set(1.15,1,.5);
+  const eye=ball(sign*.165,1.39,.385,.062,dark);eye.scale.set(1,1.18,.55);ball(sign*.145,1.415,.415,.017,shine);
+  const brow=add(new T.Mesh(new T.CapsuleGeometry(.018,.08,3,6),furDeep),sign*.17,1.48,.35);brow.rotation.z=sign*1.35;
+  for(let i=0;i<3;i++)rod(new T.Vector3(sign*.12,1.24-i*.03,.56),new T.Vector3(sign*(.36+i*.02),1.27-i*.06,.5),.0035,cream);
+  // Ears with black tips and pink lining.
+  const ear=add(new T.Mesh(new T.ConeGeometry(.2,.58,4),fur),sign*.25,1.76,0);ear.rotation.z=-sign*.24;ear.rotation.y=Math.PI/4;
+  const inner=add(new T.Mesh(new T.ConeGeometry(.12,.38,4),pink),sign*.24,1.73,.07);inner.rotation.z=-sign*.24;inner.rotation.y=Math.PI/4;
+  const tipEar=new T.Mesh(new T.ConeGeometry(.086,.175,4),dark);tipEar.position.y=.21;ear.add(tipEar);
+  // Legs: fur thigh, black sock, foot (feet are named for the walk cycle).
+  const thigh=ball(sign*.2,.42,-.02,.17,fur);thigh.scale.set(.9,1.2,1.1);cyl(sign*.21,.26,.03,.075,.24,dark,.085,10);
+  const foot=ball(sign*.21,.16,.08,.13,accessory==='boots'?visor:dark);foot.name='fox-foot';foot.scale.set(.85,.7,1.45);
+  // Arms: fur sleeve with a black paw, rotated by the walk cycle.
+  const arm=cyl(sign*.33,.72,.12,.08,.42,fur,.07,12);arm.name='fox-arm';arm.rotation.z=sign*.2;
+  const paw=new T.Mesh(new T.SphereGeometry(.088,16,12),dark);paw.position.set(0,-.23,.02);paw.castShadow=true;arm.add(paw);
+ }
+ // Scarf with one tail flowing back, and a small satchel on a strap.
+ const wrap=add(new T.Mesh(new T.TorusGeometry(.27,.075,10,28),scarf),0,1.05,.03);wrap.rotation.x=Math.PI/2;wrap.scale.set(1,1.05,1);
+ const end=box(.14,.86,-.3,.13,.36,.04,scarf);end.rotation.set(.45,.2,.25);const end2=box(.2,.66,-.36,.11,.2,.035,scarf);end2.rotation.set(.7,.3,.4);
+ rod(new T.Vector3(-.26,1.02,.12),new T.Vector3(.3,.55,.2),.02,leather);rod(new T.Vector3(-.26,1.02,-.1),new T.Vector3(.3,.55,-.05),.02,leather);
+ const bag=box(.36,.52,.08,.12,.22,.28,leather);bag.rotation.z=-.15;box(.43,.58,.08,.02,.1,.29,material(0x8a6545,.7));ball(.44,.52,.1,.02,visor);
+ // Tail: a curling chain of fur puffs ending in a cream tip. The group is swung by the scene.
+ const tailRoot=new T.Group();tailRoot.position.set(0,.5,-.3);root.add(tailRoot);
+ const tailPath=new T.CatmullRomCurve3([new T.Vector3(0,0,-.05),new T.Vector3(.06,.05,-.35),new T.Vector3(.15,.2,-.62),new T.Vector3(.21,.45,-.82),new T.Vector3(.2,.72,-.9)]);
+ for(let i=0;i<=13;i++){const u=i/13,p=tailPath.getPoint(u),r=.12+Math.sin(Math.min(1,u*1.15)*Math.PI)*.16+(u>.9?-.05:0),puff=new T.Mesh(new T.SphereGeometry(Math.max(.07,r),18,12),u>.66?cream:fur);puff.position.copy(p);puff.scale.set(.92,1,1.1);puff.castShadow=true;tailRoot.add(puff);}
+ const pendant=ball(0,.97,.33,.045,visor);pendant.scale.set(.8,1.2,.4);
+ if(accessory==='hat'){cyl(0,1.68,.04,.42,.05,dark);cyl(0,1.86,.04,.24,.34,dark);cyl(0,1.73,.04,.247,.06,visor);}
+ if(accessory==='mustache')for(const sign of[-1,1]){const curl=ball(sign*.09,1.17,.64,.09,dark);curl.scale.set(1.3,.35,.35);curl.rotation.z=sign*.22;}
+ root.userData.tail=tailRoot;return root;
 }

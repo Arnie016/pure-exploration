@@ -2,6 +2,12 @@
 .garden-portal-labels{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .garden-portal-label{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;text-align:center;padding:8px 10px 9px;border:1px solid #c8ded733;border-bottom:2px solid var(--portal-tint);border-radius:10px;background:linear-gradient(160deg,#09181eed,#10292ce6);color:#eef2e6;box-shadow:0 4px 15px #0006;cursor:pointer;line-height:1.25;transition:background .18s,border-color .18s}
 .garden-portal-label[hidden]{display:none}
+.garden-portal-chip{display:none;font:600 10px/1 'DM Sans',system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;font-style:normal;color:#f1e3c3}
+.garden-portal-label.is-compact:not(:focus-visible){opacity:0;pointer-events:none}
+.garden-portal-label.is-compact{transform:translate(-50%,0);padding:7px 12px;border-radius:999px;border-bottom-width:1px;border-color:var(--portal-tint);background:#07161bcc;width:auto!important}
+.garden-portal-label.is-compact strong,.garden-portal-label.is-compact .garden-portal-description{display:none}
+.garden-portal-label.is-compact .garden-portal-chip{display:block}
+.garden-portal-label.is-compact:after{display:none}
 .garden-portal-label:after{content:'';position:absolute;left:50%;bottom:-10px;width:1px;height:8px;background:var(--portal-tint);opacity:.75}
 .garden-portal-label strong{font:500 12px/1.35 system-ui,sans-serif;display:block;text-wrap:balance}
 .garden-portal-description{display:none;color:#bed0c9;font:400 11px/1.5 system-ui,sans-serif;margin-top:5px}

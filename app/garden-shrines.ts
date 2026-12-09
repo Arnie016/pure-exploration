@@ -4,9 +4,11 @@ import{material}from'./three-kit';
 import{portalBatch,PORTAL_SLOT_COUNT}from'./portal-recycling';
 
 // Keep the whole playable catalog available; only a bounded batch occupies the garden.
-export const SHRINE_RADIUS=32;
+export const SHRINE_RADIUS=34;
+/** Doorways are built at 1x and scaled up so they read from across the garden. */
+export const GATE_SCALE=2;
 const colors:Record<string,number>={'field-garden':0x9ac8d4,'last-call':0xf1a6cb,'hollow-bloom':0xd1b68b,'plate-engine':0xf0b478,telescope:0xe8c58c,airport:0x89d9e7,lightning:0xbbadf0,aeolith:0xe6a6be,'fable-flight':0xb5d5a1,galevein:0x8edbc5,'universe-clash':0xefb287,spacetime:0xf2c78d,poe:0xc2b2dd,tides:0x8edacb,skyline:0xf0a9a2};
-export const shrinePortals=projects.filter(p=>!!p.url).map((p,i,list)=>{const angle=Math.PI+i/list.length*Math.PI*2;return{id:p.id,title:p.title,description:p.subtitle,category:p.category,image:p.image,color:colors[p.id]||0xa9d8cf,x:Math.sin(angle)*SHRINE_RADIUS,z:Math.cos(angle)*SHRINE_RADIUS};});
+export const shrinePortals=projects.filter(p=>!!p.url).map((p,i,list)=>{const angle=Math.PI+i/list.length*Math.PI*2;return{id:p.id,title:p.title,description:p.subtitle,tag:p.tag,category:p.category,image:p.image,color:colors[p.id]||0xa9d8cf,x:Math.sin(angle)*SHRINE_RADIUS,z:Math.cos(angle)*SHRINE_RADIUS};});
 export type ShrinePortal=typeof shrinePortals[number];
 // Architecture stays put; destinations cycle through these eight shared doorways.
 export function shrineBatch(offset:number){return portalBatch(shrinePortals,offset,PORTAL_SLOT_COUNT).map((p,i,list)=>{const angle=Math.PI+i/list.length*Math.PI*2;return{...p,x:Math.sin(angle)*SHRINE_RADIUS,z:Math.cos(angle)*SHRINE_RADIUS};});}
@@ -30,12 +32,20 @@ function emblem(id:string,color:string){const canvas=document.createElement('can
  default:path([[0,-83],[55,-13],[23,64],[0,84],[-23,64],[-55,-13],[0,-83]],true);path([[0,-83],[0,84]]);}
  const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;return t;}
 
+function banner(title:string,tag:string,color:string){const c=document.createElement('canvas');c.width=1024;c.height=300;const g=c.getContext('2d')!;
+ const grad=g.createLinearGradient(0,0,0,300);grad.addColorStop(0,'#0b1418f2');grad.addColorStop(1,'#071012f2');g.fillStyle=grad;g.beginPath();g.roundRect(8,8,1008,284,36);g.fill();
+ g.strokeStyle=color;g.lineWidth=5;g.shadowColor=color;g.shadowBlur=24;g.stroke();g.shadowBlur=0;
+ g.fillStyle=color;g.font='600 30px "DM Sans",system-ui,sans-serif';g.textAlign='center';g.letterSpacing='6px';g.fillText(tag.split(' · ').slice(0,2).join(' · ').slice(0,46),512,78);
+ let size=112;g.font=`400 ${size}px "Instrument Serif",Georgia,serif`;while(g.measureText(title).width>930&&size>48){size-=6;g.font=`400 ${size}px "Instrument Serif",Georgia,serif`;}
+ g.fillStyle='#fbf1dc';g.shadowColor='#000';g.shadowBlur=12;g.fillText(title,512,190+size*.18);
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
+
 export function buildShrines(scene:T.Scene,portals:ShrinePortal[]){const root=new T.Group();root.name='constellation-shrines';scene.add(root);const clock={value:0},reveal={value:1},textures:T.Texture[]=[];let disposed=false;const pickables:T.Object3D[]=[];const stoneMap=stoneTexture();textures.push(stoneMap);const dark=new T.MeshStandardMaterial({color:0x15292e,map:stoneMap,roughness:.75,metalness:.18}),stone=new T.MeshStandardMaterial({color:0x526d68,map:stoneMap,roughness:.64,metalness:.25}),brass=material(0x9e865c,.32,.78),black=material(0x081820,.55,.5),garden=material(0x264e40,.92);
  const boxGeo=new T.BoxGeometry(1,1,1),cylGeo=new T.CylinderGeometry(1,1,1,24),capGeo=new T.ConeGeometry(1,1,5),archGeo=new T.TorusGeometry(2.5,.18,8,64,Math.PI),innerGeo=new T.CircleGeometry(2.24,64),haloGeo=new T.PlaneGeometry(7.6,8.6),ringGeo=new T.TorusGeometry(2.25,.045,6,96);
- const fx:{halo:T.Mesh;orbit:T.Group;glyph:T.Mesh;phase:number}[]=[];
+ const fx:{halo:T.Mesh;orbit:T.Group;glyph:T.Mesh;phase:number}[]=[];const fxCards:{shards:T.Group;phase:number}[]=[];
  const seeds=[];for(let i=0;i<84;i++)seeds.push(i/84,((i*37)%84)/84,0);const traceGeo=new T.BufferGeometry();traceGeo.setAttribute('position',new T.Float32BufferAttribute(seeds,3));
  const loader=new T.TextureLoader();
- portals.forEach((p,index)=>{const gate=new T.Group();gate.position.set(p.x,-.1,p.z);gate.rotation.y=Math.atan2(-p.x,-p.z);root.add(gate);const color=new T.Color(p.color),glow=new T.MeshBasicMaterial({color:p.color}),metal=new T.MeshStandardMaterial({color:p.color,emissive:p.color,emissiveIntensity:.35,roughness:.23,metalness:.75});
+ portals.forEach((p,index)=>{const gate=new T.Group();gate.position.set(p.x,-.1,p.z);gate.rotation.y=Math.atan2(-p.x,-p.z);gate.scale.setScalar(GATE_SCALE);root.add(gate);const color=new T.Color(p.color),glow=new T.MeshBasicMaterial({color:p.color}),metal=new T.MeshStandardMaterial({color:p.color,emissive:p.color,emissiveIntensity:.35,roughness:.23,metalness:.75});
  const shape=(geometry:T.BufferGeometry,mat:T.Material,x:number,y:number,z:number,sx=1,sy=1,sz=1,rz=0)=>{const m=new T.Mesh(geometry,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=rz;m.receiveShadow=true;gate.add(m);return m;};
  // Broad tiered plinths and an avenue-facing staircase give the doors architectural weight.
  shape(cylGeo,dark,0,.12,0,3.65,.3,3.65);shape(cylGeo,stone,0,.31,0,3.25,.12,3.25);shape(cylGeo,brass,0,.4,0,3.14,.055,3.14);shape(cylGeo,dark,0,.47,0,3.06,.1,3.06);
@@ -93,7 +103,18 @@ export function buildShrines(scene:T.Scene,portals:ShrinePortal[]){const root=ne
   shape(boxGeo,stone,-1.7,5.77,-.15,.65,.36,.8,.17);
   for(let n=0;n<7;n++)shape(sphere,moss,(n-3)*.72,5.25+Math.sin(n)*.18,.18,.5,.14,.27);
  }
- // Halo and trace are shader passes; no added point lights or postprocessing buffers.
+// Readable from across the garden: a lit title marquee, a sky beam and orbiting stills from the world.
+ const sign=banner(p.title,p.tag||'',`#${color.getHexString()}`);textures.push(sign);const marquee=shape(new T.PlaneGeometry(6.4,1.875),new T.MeshBasicMaterial({map:sign,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}),0,7.35,.3);marquee.renderOrder=3;const back=shape(new T.PlaneGeometry(6.4,1.875),marquee.material as T.Material,0,7.35,-.45);back.rotation.y=Math.PI;back.renderOrder=3;shape(boxGeo,dark,0,7.35,-.08,6.5,1.95,.3);
+ shape(boxGeo,brass,-2.6,6.7,.1,.06,1.1,.06);shape(boxGeo,brass,2.6,6.7,.1,.06,1.1,.06);
+ const beam=new T.Mesh(new T.CylinderGeometry(.9,2.6,60,24,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{tint:{value:color},time:clock,reveal},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec2 vUv;uniform vec3 tint;uniform float time;uniform float reveal;void main(){float fade=pow(1.-vUv.y,2.2);float band=.6+.4*sin(vUv.y*40.-time*1.6);gl_FragColor=vec4(tint,fade*band*.16*reveal);}`}));beam.position.set(0,30.5,-1.2);beam.raycast=()=>{};gate.add(beam);
+ const shards=new T.Group();shards.position.set(0,0,-.4);gate.add(shards);
+ if(p.image?.startsWith('/')){const still=loader.load(p.image,img=>{if(disposed){img.dispose();return;}img.colorSpace=T.SRGBColorSpace;},undefined,()=>{});textures.push(still);const frameMat=new T.MeshBasicMaterial({map:still,side:T.DoubleSide,transparent:true,opacity:.92,toneMapped:false}),edge=new T.MeshBasicMaterial({color:p.color,side:T.DoubleSide});
+  for(let n=0;n<3;n++){const card=new T.Group();const a=n/3*Math.PI*2;card.userData={a,r:4.6,h:2.2+n*.9};const w=1.5+(n%2)*.35;const pic=new T.Mesh(new T.PlaneGeometry(w,w*.5625),frameMat);const rim=new T.Mesh(new T.PlaneGeometry(w+.08,w*.5625+.08),edge);rim.position.z=-.01;card.add(rim,pic);shards.add(card);}}
+ // Category set dressing: labs get orbiting rings, games get banner masts, films get a reel arch.
+  if(p.category==='Play'){for(const sx of[-1,1]){shape(cylGeo,brass,sx*4.4,3.6,-.4,.08,7.2,.08);const flag=shape(new T.PlaneGeometry(1,2.4),new T.MeshStandardMaterial({color:p.color,emissive:p.color,emissiveIntensity:.25,side:T.DoubleSide,roughness:.7}),sx*4.4+sx*.52,6,-.4);flag.userData.flag=true;shape(capGeo,metal,sx*4.4,7.35,-.4,.18,.4,.18);}}
+ if(p.category==='Watch'){const reel=new T.Mesh(new T.TorusGeometry(3.7,.16,8,80,Math.PI),black);reel.position.set(0,3.1,-.5);gate.add(reel);for(let n=0;n<14;n++){const a=n/13*Math.PI;shape(boxGeo,glow,Math.cos(a)*3.7,3.1+Math.sin(a)*3.7,-.33,.14,.1,.03,a);}}
+ fxCards.push({shards,phase:index});
+  // Halo and trace are shader passes; no added point lights or postprocessing buffers.
  const halo=new T.Mesh(haloGeo,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{tint:{value:color}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec2 vUv;uniform vec3 tint;void main(){vec2 q=(vUv-.5)*vec2(1.,1.12);float r=length(q);float a=exp(-pow((r-.29)*13.,2.))*.095;gl_FragColor=vec4(tint,a);}`}));halo.position.set(0,3.05,-.08);gate.add(halo);
  const orbit=new T.Group();orbit.position.set(0,2.9,.13);const arcGeo=new T.TorusGeometry(2.41,.02,5,40,Math.PI*.5);for(let n=0;n<3;n++){const arc=new T.Mesh(arcGeo,glow);arc.rotation.z=n*Math.PI*2/3;orbit.add(arc);}gate.add(orbit);fx.push({halo,orbit,glyph,phase:index});
  const tracers=new T.Points(traceGeo,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{time:clock,tint:{value:color},phase:{value:index}},vertexShader:`uniform float time;uniform float phase;varying float alpha;void main(){float a=position.x*6.283185+time*.13+phase;float r=2.34+position.y*.24;vec3 p=vec3(cos(a)*r,2.9+sin(a)*r,.16+sin(a*2.)*.06);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(70./-mv.z,1.,5.);alpha=.2+.65*pow(.5+.5*sin(a-time*.4),4.);}`,fragmentShader:`uniform vec3 tint;varying float alpha;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(tint,pow(max(0.,1.-d),2.)*alpha);}`}));tracers.frustumCulled=false;gate.add(tracers);
@@ -102,5 +123,5 @@ export function buildShrines(scene:T.Scene,portals:ShrinePortal[]){const root=ne
  const pool=new T.Mesh(new T.CircleGeometry(3.35,48),new T.MeshBasicMaterial({color:p.color,transparent:true,opacity:.065,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.535,0);gate.add(pool);
  gate.traverse(o=>{o.userData.portal=p.id;if(o instanceof T.Mesh)pickables.push(o);});
  });
- return{root,pickables,setReveal:(value:number)=>{reveal.value=value;},animate:(t:number,motion:boolean)=>{if(!motion)return;clock.value=t*.001;for(const f of fx){f.orbit.rotation.z=t*.00005+f.phase;f.glyph.position.y=5.77+Math.sin(t*.0006+f.phase)*.045;}},dispose:()=>{disposed=true;textures.forEach(t=>t.dispose());}};
+ return{root,pickables,setReveal:(value:number)=>{reveal.value=value;},animate:(t:number,motion:boolean)=>{if(!motion)return;clock.value=t*.001;for(const f of fx){f.orbit.rotation.z=t*.00005+f.phase;f.glyph.position.y=5.77+Math.sin(t*.0006+f.phase)*.045;}for(const f of fxCards)f.shards.children.forEach(o=>{const u=o.userData;if(u.spin){o.rotation.z+=u.spin*16;return;}const a=u.a+t*.00009+f.phase;o.position.set(Math.cos(a)*u.r,u.h+Math.sin(t*.0007+u.a)*.25,Math.sin(a)*u.r*.4-1.4);o.rotation.y=-a+Math.PI/2;});},dispose:()=>{disposed=true;textures.forEach(t=>t.dispose());}};
 }

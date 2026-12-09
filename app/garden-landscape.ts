@@ -1,4 +1,4 @@
-import*as T from'three';import{kit,material,textSprite}from'./three-kit';import{shrineSlots as shrinePortals,SHRINE_RADIUS}from'./garden-shrines';import{gardenWater}from'./garden-water';import{gardenArchitecture,gardenArchitectureObstacles,gardenArchitectureClearings,gardenPavilions,gardenLotusBeds}from'./garden-architecture';
+import*as T from'three';import{kit,material,textSprite}from'./three-kit';import{shrineSlots as shrinePortals,SHRINE_RADIUS,GATE_SCALE}from'./garden-shrines';import{gardenWater}from'./garden-water';import{gardenArchitecture,gardenArchitectureObstacles,gardenArchitectureClearings,gardenPavilions,gardenLotusBeds}from'./garden-architecture';
 /** Original environment. A 10× wider walkable footprint gives 100× the area. */
 export function landscape(scene:T.Scene){const motionClock={value:0};const world=new T.Group();scene.add(world);const{box,cyl,ball,rod}=kit(world),basalt=material(0x1c3439,.92),moss=material(0x315a48,.92),bark=material(0x4d5146),silver=material(0x648d89,.3,.7),gold=material(0xb5a272,.32,.6),waterFx=gardenWater(motionClock),water=waterFx.surface,glow=new T.MeshBasicMaterial({color:0x83d4d0});
  const architecture=gardenArchitecture(world);
@@ -71,7 +71,7 @@ export type GardenPoint={x:number;z:number};
 type Obstacle={x:number;z:number;r:number}|{x:number;z:number;halfX:number;halfZ:number};
 export const gardenObstacles:Obstacle[]=[
  ...gardenArchitectureObstacles,
- ...shrinePortals.flatMap(p=>{const a=Math.atan2(-p.x,-p.z);return[-1,1].map(sign=>({x:p.x+Math.cos(a)*sign*2.85,z:p.z-Math.sin(a)*sign*2.85,r:.61}));}),
+ ...shrinePortals.flatMap(p=>{const a=Math.atan2(-p.x,-p.z);return[-1,1].map(sign=>({x:p.x+Math.cos(a)*sign*2.85*GATE_SCALE,z:p.z-Math.sin(a)*sign*2.85*GATE_SCALE,r:.61*GATE_SCALE}));}),
  {x:0,z:0,r:3.62}, {x:-4,z:-1,r:1.65},{x:4.3,z:1,r:1.5},{x:-8.2,z:1.8,r:1.2},{x:4.9,z:-8.5,r:1.35},{x:-5,z:-8.2,r:1.35},
  {x:-8,z:-6.85,halfX:1.35,halfZ:1.1},{x:8,z:-6.85,halfX:1.35,halfZ:1.1},
  {x:-5,z:4,halfX:1.25,halfZ:.85},{x:5,z:4,halfX:1.25,halfZ:.85},{x:0,z:-47,r:5.95},
