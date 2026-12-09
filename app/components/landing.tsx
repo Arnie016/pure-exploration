@@ -82,7 +82,7 @@ export function Landing(){
   <header className="landing-nav">
    <a className="landing-brand" href="/"><Sparkles size={16}/><span>{SITE_NAME}</span></a>
    <nav aria-label="Main">
-    <a href="/worlds">Worlds</a><a href="/">Garden</a><a href="/homage">Homage</a><a href="#prompts">Prompts</a><a href="#support">Shop</a><a href="#faq">FAQ</a><a href="#notes">Newsletter</a><button className="landing-nav-support" onClick={openSupport}>Support</button>
+    <a href="/worlds">Worlds</a><a href="/">Garden</a><a href="/homage">Homage</a><a href="/log">Log</a><a href="#prompts">Prompts</a><a href="#support">Shop</a><a href="#faq">FAQ</a><a href="#notes">Newsletter</a><button className="landing-nav-support" onClick={openSupport}>Support</button>
     <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon/></a>
    </nav>
   </header>
@@ -140,7 +140,7 @@ export function Landing(){
 
   <footer className="landing-footer">
    <span>{SITE_NAME} · original worlds by Arnav</span>
-   <nav aria-label="Footer"><a href={X_URL} target="_blank" rel="noreferrer">X @itsArnz</a><a href={GITHUB} target="_blank" rel="noreferrer">GitHub</a><a href="/privacy">Privacy</a><a href="/leaderboard">Explorers</a><a href="/homage">Homage Hall</a></nav>
+   <nav aria-label="Footer"><a href={X_URL} target="_blank" rel="noreferrer">X @itsArnz</a><a href={GITHUB} target="_blank" rel="noreferrer">GitHub</a><a href="/privacy">Privacy</a><a href="/leaderboard">Explorers</a><a href="/homage">Homage Hall</a><a href="/log">The Log</a></nav>
   </footer>
  </main>;
 }
