@@ -1,5 +1,6 @@
 import { topics, defaults, categories } from './topics.js';
 import { evaluate, predict, capacitor } from './models.js';
+import { createStudio } from './studio-ui.js';
 const $ = s => document.querySelector(s);
 const roman=n=>{const m=[[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let r='';for(const [v,c] of m)while(n>=v){r+=c;n-=v;}return r;};
 const embedded = window.parent !== window;
@@ -38,6 +39,7 @@ function readout(){
   if(topic.id==='firstlaw'&&r.value<0)extra='Internal energy decreases';
   $('#extra').textContent=extra;
   if(stage)stage.show(topic,values,r);
+  studio.onReadout(r);
 }
 function controls(){
   $('#controls').replaceChildren();
@@ -48,9 +50,10 @@ function controls(){
     input.addEventListener('input',()=>{values[c.key]=Number(input.value);out.textContent=unitValue(values[c.key],c);readout();makeChallenge();});label.append(row,input);$('#controls').append(label);
   }
 }
-function load(i){index=(i+topics.length)%topics.length;topic=topics[index];values=defaults(topic);$('#category').textContent=`Plate ${roman(index+1)} · ${topic.subject} · ${topic.category}`;$('#title').textContent=topic.title;$('#promise').textContent=topic.promise;$('#position').textContent=`${index+1} / 50`;$('#drag-hint').textContent=`Drag the apparatus to change ${topic.controls[0].label.toLowerCase()}.`;
+function load(i){index=(i+topics.length)%topics.length;topic=topics[index];values={...defaults(topic),...studio.initialSetup(topic)};$('#category').textContent=`Plate ${roman(index+1)} · ${topic.subject} · ${topic.category}`;$('#title').textContent=topic.title;$('#promise').textContent=topic.promise;$('#position').textContent=`${index+1} / 50`;$('#drag-hint').textContent=`Drag the apparatus to change ${topic.controls[0].label.toLowerCase()}.`;
   $('#isolate').hidden=topic.id!=='capacitor';$('#isolate').textContent='Disconnect battery';$('#isolate').setAttribute('aria-pressed','false');controls();readout();makeChallenge();
   const url=new URL(location.href);url.searchParams.set('topic',topic.id);history.replaceState(null,'',url);
+  studio.onLoad();studio.onReadout(model());
 }
 $('#isolate').addEventListener('click',()=>{if(!values.isolated){values.savedCharge=capacitor(values).charge;values.isolated=true;}else values.isolated=false;$('#isolate').textContent=values.isolated?'Reconnect battery':'Disconnect battery';$('#isolate').setAttribute('aria-pressed',String(values.isolated));readout();makeChallenge();});
 $('#reset').addEventListener('click',()=>load(index));$('#previous').addEventListener('click',()=>load(index-1));$('#next').addEventListener('click',()=>load(index+1));
@@ -61,7 +64,7 @@ $('#test').addEventListener('click',()=>{
   if(!answer||!challenge)return;const before=challenge.before;values[challenge.key]=challenge.to;const after=model().value;const correct=predict(before,after);controls();readout();
   const verdict=$('#verdict');verdict.replaceChildren();const heading=document.createElement('strong');heading.textContent=correct===answer?'You called it.':"A useful surprise.";
   const observation=document.createElement('span');observation.textContent=` ${topic.metric}: ${number(before)} → ${number(after)} ${topic.unit}.`;
-  const why=document.createElement('p');why.textContent=topic.explain;verdict.append(heading,observation,why);verdict.hidden=false;$('#test').disabled=true;saveDiscovery();
+  const why=document.createElement('p');why.textContent=topic.explain;verdict.append(heading,observation,why);verdict.hidden=false;$('#test').disabled=true;saveDiscovery();studio.onTested();
 });
 function renderTopics(filter='All'){
   $('#topic-list').replaceChildren();for(const [i,t] of topics.entries()){if(filter!=='All'&&t.category!==filter)continue;const b=document.createElement('button');b.className='topic';const n=document.createElement('span');n.className='topic-number';n.textContent=`${String(i+1).padStart(2,'0')} · ${t.subject}`;const title=document.createElement('strong');title.textContent=t.title;const promise=document.createElement('small');promise.textContent=t.promise;b.append(n,title,promise);if(discoveries.has(t.id)){const kept=document.createElement('span');kept.className='kept';kept.textContent='✓';kept.setAttribute('aria-label','Discovered');b.append(kept);}b.addEventListener('click',()=>{load(i);$('#exhibits').close();});$('#topic-list').append(b);}
@@ -77,15 +80,16 @@ function renderNotes(){
 }
 $('#notebook').addEventListener('click',()=>{renderNotes();$('#notes').showModal();});
 $('#clear-notes').addEventListener('click',()=>{discoveries.clear();try{localStorage.removeItem(storageKey);}catch{/* Optional storage. */}$('#discovery-count').textContent='0';renderNotes();});
-$('#why').addEventListener('click',()=>{$('#why-title').textContent=topic.title;$('#why-copy').textContent=topic.explain;$('#equation').textContent=topic.equation;$('#assumption').textContent=topic.assumption;$('#explanation').showModal();});
 document.querySelectorAll('.close').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();}});
 let drag=null;
 $('#stage').addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS')return;drag={x:e.clientX,start:values[topic.controls[0].key],id:e.pointerId};e.target.setPointerCapture(e.pointerId);});
 $('#stage').addEventListener('pointermove',e=>{if(!drag)return;const c=topic.controls[0];const raw=drag.start+(e.clientX-drag.x)/350*(c.max-c.min);values[c.key]=Math.max(c.min,Math.min(c.max,Math.round(raw/c.step)*c.step));$(`#control-${c.key}`).value=values[c.key];$(`#value-${c.key}`).textContent=unitValue(values[c.key],c);readout();makeChallenge();});
 $('#stage').addEventListener('pointerup',()=>drag=null);$('#stage').addEventListener('pointercancel',()=>drag=null);
+// The studio layer: guide, hologram, book page, bench, scenarios, missions, share links and path.
+const studio=createStudio({get topic(){return topic;},get values(){return values;},get index(){return index;},topics,discoveries:()=>discoveries,model,number,load:i=>load(i),apply(partial){Object.assign(values,partial);controls();readout();makeChallenge();}});
 $('#discovery-count').textContent=discoveries.size;load(index);
-try{const {Stage}=await import('./stage.js');stage=new Stage($('#stage'));$('#loading').remove();readout();if(!stage.motion){$('#motion').textContent='Play motion';$('#motion').setAttribute('aria-pressed','true');}}
+try{const {Stage}=await import('./stage.js');stage=new Stage($('#stage'));$('#loading').remove();await studio.attachStage(stage);readout();if(!stage.motion){$('#motion').textContent='Play motion';$('#motion').setAttribute('aria-pressed','true');}}
 catch{const loading=$('#loading');loading.className='error';loading.textContent='The 3D apparatus could not start in this browser. You can still use the controls and prediction experiments. Try a browser with WebGL enabled to see the scene.';$('#motion').disabled=true;$('#replay').disabled=true;}
 window.__fieldGarden={snapshot:()=>({topic:topic.id,values:{...values},result:model(),discovered:[...discoveries],sceneReady:Boolean(stage),motion:stage?.motion})};
 document.addEventListener('visibilitychange',()=>{if(stage)stage.last=performance.now();});
