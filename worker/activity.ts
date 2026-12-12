@@ -6,7 +6,7 @@ interface DB {prepare(sql:string):Stmt;batch<T=unknown>(statements:Stmt[]):Promi
 interface Stmt {bind(...values:unknown[]):Stmt;run():Promise<unknown>;all<T=unknown>():Promise<{results:T[]}>;first<T=unknown>(column?:string):Promise<T|null>}
 const knownProjects=new Set(['plate-engine','coral-memory','glorp','spacetime','leaderboard','garden','telescope','airport','lightning','galevein','hollowdeep','neuroscience','universe-clash','tides','reef-relay','aeolith','cansat','checkfirst','morse','particles','poe','edge-universe','skyline','alien-art','ben10','tokenbar','bitepdf','fable-flight']);
 for(const p of projects)knownProjects.add(p.id);
-const eventNames=new Set(['first_interaction','share','project_open','chapter','tour','clip','follow','remix','screenshot']);
+const eventNames=new Set(['first_interaction','share','project_open','chapter','tour','clip','follow','remix','screenshot','tree_cta','tip_open']);
 const signals=['Hello, explorers!','I found something wonderful.','Try the telescope.','Who wants to race?','The lightning lab is incredible.','Come explore the airport.'];
 let initialized:Promise<unknown>|null=null;
 async function schema(db:DB){return db.batch([

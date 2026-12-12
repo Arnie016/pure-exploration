@@ -1,0 +1,62 @@
+/* Lobby guide: a brass-edged field-guide plate over the garden. One job: send first-time visitors to the tree. */
+.lobby-guide{position:fixed;z-index:70;left:28px;top:78px;width:348px;max-height:calc(100vh - 110px);overflow:auto;padding:22px 24px 20px;border-radius:18px;color:#eadfca;
+ background:radial-gradient(120% 70% at 50% 0,#1f3b38f2,#101c1cf5 70%);border:1px solid #d5af7259;box-shadow:0 24px 60px #0008,inset 0 1px #fff1;backdrop-filter:blur(14px);font-family:'DM Sans',system-ui,sans-serif;
+ animation:lg-arrive .5s cubic-bezier(.2,.8,.2,1) both}
+.lobby-guide h2{font:400 31px/1.08 'Instrument Serif',Georgia,serif;letter-spacing:-.3px;color:#f6ead2;margin:6px 0 9px;text-wrap:balance}
+.lg-kicker{margin:0 0 4px;font-size:12px;color:#d5af72}
+.lg-body{margin:0 0 12px;font-size:13px;line-height:1.55;color:#c3bba8;max-width:34ch}
+.lg-close{position:absolute;right:12px;top:12px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff1f;background:#0003;color:#c7bba2;cursor:pointer}
+.lg-close:hover{color:#fff;background:#fff1}
+/* The tree drawing. Branch hues match the map. */
+.lg-tree{display:block;width:100%;height:auto;margin:2px 0 0;overflow:visible}
+.lg-trunk{fill:none;stroke:#c9a46a;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:lg-draw .55s .15s ease-out forwards}
+.lg-branch{fill:none;stroke:var(--hue);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.9;animation:lg-draw .6s calc(.6s + var(--i)*.09s) cubic-bezier(.3,.7,.3,1) forwards}
+.lg-bud{fill:var(--hue);transform-box:fill-box;transform-origin:center;transform:scale(0);animation:lg-bud .45s calc(1.05s + var(--i)*.09s + var(--k)*.12s) cubic-bezier(.2,1.8,.4,1) forwards;filter:drop-shadow(0 0 4px var(--hue))}
+.lg-root{fill:#f3d398}
+.lg-sap{fill:#fff6dc;filter:drop-shadow(0 0 5px #ffe3a3)}
+.lg-branches{display:flex;flex-wrap:wrap;gap:5px 6px;margin:0 0 14px;padding:0;list-style:none}
+.lg-branches li{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 7px;border-radius:20px;background:#ffffff0d;font-size:11px;color:#d9cfbb}
+.lg-branches li::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--hue);box-shadow:0 0 6px var(--hue)}
+.lg-steps{margin:0 0 16px;padding:0;list-style:none;counter-reset:lg;display:grid;gap:7px}
+.lg-steps li{counter-increment:lg;display:flex;align-items:center;gap:10px;font-size:13px;color:#e3d8c2}
+.lg-steps li::before{content:counter(lg);width:21px;height:21px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid #d5af7280;color:#e8c98f;font:400 13px/1 'Instrument Serif',Georgia,serif}
+.lg-actions{display:grid;gap:8px}
+.lg-primary{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border:0;border-radius:12px;cursor:pointer;font:500 15px 'DM Sans',system-ui,sans-serif;color:#1d1408;
+ background:linear-gradient(180deg,#f6d79a,#d9a654);box-shadow:0 8px 24px #e0a63b47,inset 0 1px #fff8}
+.lg-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fffbe9d0 50%,transparent 65%) -150% 0/250% 100% no-repeat;animation:lg-glint 3.6s 2s ease-in-out infinite}
+.lg-primary:hover{filter:brightness(1.06)}
+.lg-secondary{min-height:42px;border-radius:12px;border:1px solid #ffffff24;background:transparent;color:#d8ccb4;font:400 13px 'DM Sans',system-ui,sans-serif;cursor:pointer}
+.lg-secondary:hover{background:#ffffff0d;color:#fff}
+.lg-tip{display:flex;gap:8px;align-items:flex-start;margin:15px 0 0;padding-top:13px;border-top:1px solid #d5af7226;font-size:12px;line-height:1.5;color:#b8ae99}
+.lg-tip svg{color:#e46d4a;flex:none;margin-top:3px}
+.lg-tip a{color:#f2cf8f;text-underline-offset:3px}
+.lobby-guide button:focus-visible,.lobby-guide a:focus-visible,.lobby-guide-chip:focus-visible{outline:2px solid #f3d398;outline-offset:3px}
+.lobby-guide-chip{position:fixed;z-index:30;left:18px;top:66px;display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:7px;border:1px solid #d5af7266;background:#101814d9;color:#f0d9ab;font:400 12px 'DM Sans',system-ui,sans-serif;cursor:pointer}
+.lobby-guide-chip:hover{background:#1d2a25}
+.lg-hint{position:fixed;z-index:60;right:22px;top:66px;margin:0;padding:9px 13px;border-radius:9px;background:#f3d398;color:#21170a;font:500 12px 'DM Sans',system-ui,sans-serif;box-shadow:0 10px 30px #0006;animation:lg-arrive .35s ease-out both}
+.lg-hint::before{content:'';position:absolute;right:38px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#f3d398}
+.lg-spark{position:fixed;left:-7px;top:-7px;z-index:200;width:14px;height:14px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0,#ffe3a3 35%,#e0a63b00 70%);box-shadow:0 0 18px 6px #f3cf8a99}
+@keyframes lg-draw{to{stroke-dashoffset:0}}
+@keyframes lg-bud{to{transform:scale(1)}}
+@keyframes lg-glint{0%,60%{background-position:-150% 0}90%,100%{background-position:150% 0}}
+@keyframes lg-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:600px){
+ .lobby-guide{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:72vh;padding:16px 16px 14px;border-radius:16px}
+ .lobby-guide h2{font-size:25px;margin-top:2px}
+ .lg-tree{width:46%;margin:-14px auto -2px}
+ .lg-body{font-size:12.5px;margin-bottom:10px}
+ .lg-branches{display:none}
+ .lg-steps{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+ .lg-steps li{flex-direction:column;align-items:flex-start;gap:5px;font-size:11.5px;line-height:1.3}
+ .lg-actions{grid-template-columns:1.4fr 1fr}
+ .lg-secondary{font-size:12px;padding:0 6px}
+ .lg-tip{margin-top:11px;padding-top:10px;font-size:11.5px}
+ .lobby-guide-chip{top:62px;left:14px;font-size:11px;padding:8px 11px}
+ .lg-hint{right:10px;top:56px}
+}
+@media(prefers-reduced-motion:reduce){
+ .lobby-guide,.lg-hint{animation:none}
+ .lg-trunk,.lg-branch{animation:none;stroke-dashoffset:0}
+ .lg-bud{animation:none;transform:none}
+ .lg-sap,.lg-primary::after{display:none}
+}

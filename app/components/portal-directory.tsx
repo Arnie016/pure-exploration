@@ -1,5 +1,5 @@
 'use client';
-import {Fragment,useEffect,useRef,useState} from 'react';
+import {Fragment,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {ArrowUpRight,Footprints,Search,X} from 'lucide-react';
 import {projects,isChapter} from '../projects';
@@ -13,6 +13,9 @@ import {NewsletterSignup} from './newsletter-signup';
 export function PortalDirectory({current,onClose,pulse=null,onFavorite,initialView='constellation',closeLabel='Back to world',hero=null}:{closeLabel?:string;hero?:React.ReactNode;current:string;onClose:()=>void;pulse?:Pulse|null;onFavorite?:(id:string)=>void;initialView?:'shelves'|'constellation'|'orbit'|'reel'}){
  const [view,setView]=useState<'shelves'|'constellation'|'orbit'|'reel'>(initialView),[query,setQuery]=useState(''),[category,setCategory]=useState('All'),dialog=useRef<HTMLElement>(null),search=useRef<HTMLInputElement>(null),close=useRef(onClose);
  useEffect(()=>{close.current=onClose;},[onClose]);
+ // This sheet is opaque and full-screen, so the 3D garden behind it stops drawing frames until it closes.
+ // Layout effect: set before the first paint so no extra garden frame is drawn under the opening sheet.
+ useLayoutEffect(()=>{const root=document.documentElement;root.dataset.overlay='portals';return()=>{delete root.dataset.overlay;};},[]);
  const available=projects.filter(p=>p.featured!==false&&p.category!=='Tools'),rows=available.filter(p=>(category==='All'||p.category===category)&&(p.title+' '+p.subtitle+' '+p.tag+' '+(p.topics||[]).join(' ')).toLowerCase().includes(query.toLowerCase()));
  const popularity=(id:string)=>pulse?.ranking.find(r=>r.project===id)?.visits||0;
  const popular=rows.filter(p=>popularity(p.id)>0).sort((a,b)=>popularity(b.id)-popularity(a.id)||a.title.localeCompare(b.title)).slice(0,10);
