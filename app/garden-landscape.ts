@@ -68,8 +68,8 @@ export function landscape(scene:T.Scene){const motionClock={value:0};const world
  const islandCentres=shrinePortals.map((_,i)=>{const a=Math.PI+(i+.5)/shrinePortals.length*Math.PI*2;return{x:Math.sin(a)*22,z:Math.cos(a)*22};});
  const onRing=(x:number,z:number)=>{const r=Math.hypot(x,z);return[52,83].some(R=>Math.abs(r-R)<2.6);};
  const flora=buildFlora(world,(x,z)=>!((Math.abs(x)<53&&z<5&&z>-69)||Math.abs(x)<4.5||Math.abs(z)<4.5||onRing(x,z)||Math.hypot(x,z)>116||gardenArchitectureClearings.some(p=>Math.hypot(x-p.x,z-p.z)<6.5))&&gardenWalkable(x,z),islandCentres);
- const animate=(t:number,motion:boolean)=>{flora.animate(t,motion);const dt=previous===null?0:Math.max(0,Math.min(.06,(t-previous)/1000));previous=t;if(motion)motionClock.value+=dt;architecture.animate(dt,motion);};
- return Object.assign(animate,{waterMaterial:water,setDaylight:waterFx.setDaylight,leaderboardPickables:architecture.leaderboardPickables,updateCounts:architecture.updateCounts,dispose:architecture.dispose});
+ const animate=(t:number,motion:boolean)=>{flora.animate(t,motion);const dt=previous===null?0:Math.max(0,Math.min(.06,(t-previous)/1000));previous=t;if(motion)motionClock.value+=dt;waterFx.update(motionClock.value,motion);architecture.animate(dt,motion);};
+ return Object.assign(animate,{waterMaterial:water,setDaylight:waterFx.setDaylight,leaderboardPickables:architecture.leaderboardPickables,updateCounts:architecture.updateCounts,dispose:()=>{architecture.dispose();waterFx.waveMap.dispose();}});
 }
 
 // Collision footprints stay independent of decorative meshes and camera detail.

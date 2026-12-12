@@ -6,6 +6,7 @@ import {skylineBilling,skylineDeletionMaintenance,type SkylineEnv} from './skyli
 import {owner} from './private';
 import { activity } from "./activity";
 import {newsletter,type NewsletterEnv} from "./newsletter";
+import {enforceHttps} from './transport';
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
@@ -41,6 +42,8 @@ const worker = {
     await skylineDeletionMaintenance(env,Date.now(),"scheduled");
   },
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const transportResponse = enforceHttps(request);
+    if (transportResponse) return transportResponse;
     const url = new URL(request.url);
     const seoResponse=seo(url);if(seoResponse)return seoResponse;
     if (url.pathname === "/api/support") return support(request,env);
