@@ -18,6 +18,8 @@ export function CountdownIntro({worlds}:{worlds:Project[]}){
   const forced=new URLSearchParams(location.search).has('intro');
   if(!forced&&(sessionStorage.getItem(KEY)||matchMedia('(prefers-reduced-motion: reduce)').matches))return;
   sessionStorage.setItem(KEY,'1');
+  // Mark the intro as playing straight away, so the garden holds its frames and the lobby guide knows to wait for the leader.
+  document.documentElement.dataset.intro='playing';
   // Warm the ten frames before the first beat so no beat flashes black.
   for(const w of worlds.filter(w=>w.image).slice(0,10)){const img=new Image();img.decoding='async';img.src=w.image!;}
   const start=setTimeout(()=>setN(10),0);return()=>clearTimeout(start);
@@ -48,7 +50,8 @@ export function CountdownIntro({worlds}:{worlds:Project[]}){
  },[n,sound,phase]);
  useEffect(()=>()=>{audio.current?.close();},[]);
  // The garden waits behind the leader instead of rendering frames nobody can see; it resumes as the iris opens.
- useEffect(()=>{const root=document.documentElement;if(n!==null&&(phase==='fly'||phase==='count'))root.dataset.intro='playing';else if(n!==null&&(phase==='dive'||phase==='title'))root.dataset.intro='diving';else delete root.dataset.intro;return()=>{delete root.dataset.intro;};},[n,phase]);
+ useEffect(()=>{const root=document.documentElement;if(n!==null&&(phase==='fly'||phase==='count'))root.dataset.intro='playing';else if(n!==null&&(phase==='dive'||phase==='title'))root.dataset.intro='diving';else if(phase==='open')delete root.dataset.intro;},[n,phase]);
+ useEffect(()=>()=>{delete document.documentElement.dataset.intro;},[]);
  if(n===null)return null;
  const reel=worlds.filter(w=>w.image),world=reel.length?reel[(10-n)%reel.length]:null,skip=()=>setPhase('open');
  const toggleSound=(e:React.MouseEvent)=>{e.stopPropagation();if(!audio.current)audio.current=new AudioContext();audio.current.resume();setSound(s=>!s);};

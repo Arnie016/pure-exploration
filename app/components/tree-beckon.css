@@ -1,0 +1,25 @@
+/* The Tree button beckons until a visitor opens it once: a brass ring that turns, a glint that crosses the label, a slow halo. */
+@property --tree-turn{syntax:'<angle>';inherits:false;initial-value:0deg}
+.world-utilities .tree-utility.is-beckoning{isolation:isolate;overflow:visible;color:#fff1cf!important;background:linear-gradient(180deg,#3b2f1c,#1d1912)!important;border-color:transparent!important;box-shadow:0 0 0 1px #f3cf8a55,0 6px 22px #e0a63b40}
+.tree-utility.is-beckoning::before{content:'';position:absolute;inset:-2px;z-index:-1;border-radius:inherit;padding:2px;background:conic-gradient(from var(--tree-turn),#e0a63b,#fff3cf 12%,#5fc7b8 30%,#7d8cff 45%,#c46fd8 60%,#e46d4a 75%,#e0a63b);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:tree-turn 4.2s linear infinite}
+.tree-utility.is-beckoning::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 30%,#fff8e6c0 48%,transparent 62%) -140% 0/240% 100% no-repeat;animation:tree-glint 3.6s ease-in-out infinite;mix-blend-mode:screen}
+.tree-utility.is-beckoning .exploration-tree-icon{filter:drop-shadow(0 0 5px #ffd98a)}
+.tree-utility.is-beckoning .exploration-tree-icon circle{animation:tree-bud 3.6s ease-in-out infinite}
+.tree-utility.is-beckoning .exploration-tree-icon circle:nth-of-type(2){animation-delay:.25s}.tree-utility.is-beckoning .exploration-tree-icon circle:nth-of-type(3){animation-delay:.5s}
+.tree-beckon-halo{position:absolute;inset:-7px;border-radius:14px;border:1px solid #f3cf8a;pointer-events:none;animation:tree-halo 3.6s ease-out infinite}
+/* While the HUD rests, everything else dims; the tree stays lit. */
+.hud-resting .world-utilities:has(.is-beckoning){opacity:1}
+.hud-resting .world-utilities:has(.is-beckoning)>:not(.tree-utility){opacity:.16;transition:opacity .6s}
+.hud-resting .world-utilities:has(.is-beckoning):hover>*,.hud-resting .world-utilities:has(.is-beckoning):focus-within>*{opacity:1}
+/* The spark the lobby guide sends to show where the tree lives. */
+.tree-utility.is-landing{animation:tree-land .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tree-turn{to{--tree-turn:360deg}}
+@keyframes tree-glint{0%,55%{background-position:-140% 0}85%,100%{background-position:140% 0}}
+@keyframes tree-bud{0%,60%,100%{fill:none}70%{fill:currentColor}}
+@keyframes tree-halo{0%{opacity:.75;transform:scale(.92)}70%,100%{opacity:0;transform:scale(1.35)}}
+@keyframes tree-land{0%{transform:scale(1)}35%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){
+ .tree-utility.is-beckoning::before{animation:none;background:linear-gradient(135deg,#e0a63b,#fff3cf 40%,#e0a63b)}
+ .tree-utility.is-beckoning::after,.tree-beckon-halo{display:none}
+ .tree-utility.is-beckoning .exploration-tree-icon circle,.tree-utility.is-landing{animation:none}
+}
