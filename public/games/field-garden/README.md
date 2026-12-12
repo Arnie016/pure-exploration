@@ -12,6 +12,23 @@ The capacitor has both battery-connected fixed-voltage and isolated fixed-charge
 
 The prediction names the actual before/after control values. Changing live controls resets the prediction; changing a probe slider does not silently reuse the default 'double' question. Answers appear only after a prediction is selected and Test prediction is pressed. Motion can be paused and replayed, and starts paused when reduced motion is requested. A WebGL startup error preserves numerical controls and explicitly explains the missing scene.
 
+## Studio layer (Dec 2026)
+
+`studio.js` (pure, tested in `tests/field-garden-studio.test.mjs`), `studio-ui.js` (DOM), `hologram.js` (Three.js plate on the camera) and `studio.css` add ten pieces on top of every exhibit:
+
+1. **Guide me** (G): a 7-step spotlight tour generated from each exhibit's own data.
+2. **Hologram** (H): a projected glass plate with the equation and the live result. Remembered per device; off by default under 700 px.
+3. **Hologram graph**: the metric swept across the full range of any slider ("Plot against"), with a dot for the current setting and the model's local power law ("near here: F ∝ s⁻²").
+4. **Book page** (P): a two-page spread with a drop-cap explanation, the equation, the reading worked with your numbers, and what the model leaves out.
+5. **Tweak table**: what doubling each slider does to the result, computed from the live model. ≈ marks a factor that only holds near the current settings.
+6. **Experiment bench** (B, R to record): a data table of readings that can be copied as CSV.
+7. **Law finder**: finds the one slider that changed between readings, fits ln|y| against ln x, and compares the fitted exponent with the model's local exponent.
+8. **Scenarios**: one-tap real setups (Moon/Mars/Earth gravity, water/glass/sapphire, violet/green/red light, metals, isotopes). Every value sits on a slider step; literal values that fall between steps are labelled ≈.
+9. **Missions**: a reachable target for the metric within 2%, solved count kept on the device.
+10. **Share and path**: `?set=key:value,...` reproduces an exact setup (Share copies it); a "Next on the path" suggestion follows each tested prediction; ←/→ turn pages.
+
+The law finder fits only what was recorded. Curves that are not power laws (lens near focus, resonance, Doppler) are reported as such instead of being forced into an exponent.
+
 ## Sources and approximation manifest
 
 The equations are the standard introductory ideal models described in [OpenStax Physics](https://openstax.org/books/physics/pages/1-introduction). Each topic's `assumption` in `topics.js` is the authoritative per-exhibit approximation manifest, shown under Why it works. Source references:

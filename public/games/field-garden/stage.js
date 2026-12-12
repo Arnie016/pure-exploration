@@ -34,7 +34,7 @@ export class Stage {
     this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(container);
     this.resize();this.animate=this.animate.bind(this);this.frame=requestAnimationFrame(this.animate);
   }
-  resize(){const w=this.container.clientWidth,h=this.container.clientHeight;this.renderer.setSize(w,h,false);const aspect=w/h;const span=2.5;this.camera.left=-span*aspect;this.camera.right=span*aspect;this.camera.top=span;this.camera.bottom=-span;this.camera.updateProjectionMatrix();}
+  resize(){const w=this.container.clientWidth,h=this.container.clientHeight;this.renderer.setSize(w,h,false);const aspect=w/h;const span=2.5;this.camera.left=-span*aspect;this.camera.right=span*aspect;this.camera.top=span;this.camera.bottom=-span;this.camera.updateProjectionMatrix();this.onResize?.();}
   material(color,opts={}){return new THREE.MeshStandardMaterial({color,roughness:.37,metalness:color===palette.brass?.72:.12,...opts});}
   mesh(geo,color,x=0,y=0,z=0,opts={}){const m=new THREE.Mesh(geo,this.material(color,opts));m.position.set(x,y,z);m.castShadow=!opts.transparent;m.receiveShadow=true;this.group.add(m);return m;}
   box(w,h,d,color,x=0,y=0,z=0,opts={}){return this.mesh(new THREE.BoxGeometry(w,h,d),color,x,y,z,opts);}
@@ -236,6 +236,6 @@ export class Stage {
     }
   }
   replay(){this.time=0;}
-  animate(now){const delta=Math.min(.05,(now-this.last)/1000);this.last=now;if(this.motion)this.time+=delta;for(const update of this.updates)update(this.time);this.renderer.render(this.scene,this.camera);this.frame=requestAnimationFrame(this.animate);}
+  animate(now){const delta=Math.min(.05,(now-this.last)/1000);this.last=now;if(this.motion)this.time+=delta;for(const update of this.updates)update(this.time);this.onFrame?.(now);this.renderer.render(this.scene,this.camera);this.frame=requestAnimationFrame(this.animate);}
   dispose(){cancelAnimationFrame(this.frame);this.resizeObserver.disconnect();this.clear();this.renderer.dispose();}
 }

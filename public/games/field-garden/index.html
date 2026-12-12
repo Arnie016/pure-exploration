@@ -8,30 +8,44 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./antique.css">
+  <link rel="stylesheet" href="./studio.css">
 </head>
 <body class="antique">
   <div class="folio" aria-hidden="true"><i class="dust"></i><i class="dust d2"></i><i class="dust d3"></i></div>
   <header class="masthead">
     <a href="/" target="_top" class="brand" aria-label="Return to Pure Exploration"><span class="brand-mark" aria-hidden="true">✺</span><span>FIELD<br><b>GARDEN</b><small class="brand-sub">The physics textbook</small></span></a>
-    <div class="header-actions"><button id="browse"><span aria-hidden="true">▦</span> 50 exhibits</button><button id="labs-open"><span aria-hidden="true">◎</span> 10 deep labs</button><button id="notebook">My discoveries <span id="discovery-count">0</span></button></div>
+    <div class="header-actions"><button id="guide-open" class="guide-button"><span aria-hidden="true">✦</span> Guide me</button><button id="browse"><span aria-hidden="true">▦</span> 50 exhibits</button><button id="labs-open"><span aria-hidden="true">◎</span> 10 deep labs</button><button id="notebook">My discoveries <span id="discovery-count">0</span></button></div>
   </header>
   <main>
     <section class="scene-heading" aria-labelledby="title"><p id="category" class="eyebrow"></p><h1 id="title"></h1><p id="promise"></p></section>
     <div id="stage"><p id="loading" class="loading">Preparing the apparatus…</p></div>
     <aside class="reading" aria-label="Measured result"><span id="metric"></span><strong id="value"></strong><span id="extra"></span></aside>
-    <div class="scene-actions"><button id="replay" title="Replay motion"><span aria-hidden="true">↺</span> Replay</button><button id="motion" aria-pressed="false">Pause motion</button><button id="isolate" hidden aria-pressed="false">Disconnect battery</button></div>
+    <div class="scene-actions"><button id="replay" title="Replay motion"><span aria-hidden="true">↺</span> Replay</button><button id="motion" aria-pressed="false">Pause motion</button><button id="isolate" hidden aria-pressed="false">Disconnect battery</button><span class="action-rule" aria-hidden="true"></span><button id="holo-toggle" aria-pressed="true" title="Hologram (H)"><span aria-hidden="true">◈</span> Hologram</button><label class="holo-axis">Plot against <select id="holo-axis" aria-label="Hologram graph axis"></select></label><button id="bench-open" aria-pressed="false" title="Experiment bench (B)"><span aria-hidden="true">⚗</span> Experiment bench</button><button id="share" title="Copy a link to this exact setup"><span aria-hidden="true">⧉</span> Share setup</button></div>
+    <aside id="mission" class="mission" aria-live="polite"><span class="eyebrow">MISSION</span><p id="mission-text"></p><small id="mission-hint"></small><div class="mission-actions"><button id="mission-new">New target</button><span id="mission-score"></span></div></aside>
     <section class="experiment" aria-label="Experiment controls">
       <div class="control-top"><p id="drag-hint">Drag the apparatus, or use the controls.</p><button id="reset">Reset</button></div>
+      <div id="scenarios" class="scenarios" role="group" aria-label="Real-world setups"></div>
       <div id="controls"></div>
       <section class="prediction" aria-labelledby="question"><div class="prediction-copy"><span class="eyebrow">MAKE A PREDICTION</span><p id="question"></p><small id="change"></small></div><div class="prediction-actions"><div role="group" aria-label="Your prediction"><button data-answer="up" aria-pressed="false">↑ Rise</button><button data-answer="down" aria-pressed="false">↓ Fall</button><button data-answer="same" aria-pressed="false">= Stay</button></div><button id="test" class="primary" disabled>Test prediction <span aria-hidden="true">↗</span></button></div></section>
       <div id="verdict" aria-live="polite" hidden></div>
     </section>
-    <footer class="footnote"><button id="previous" aria-label="Previous exhibit">←</button><span id="position"></span><button id="next" aria-label="Next exhibit">→</button><button id="why">Why it works <span aria-hidden="true">↗</span></button><span class="scale-note">Sizes illustrative · motion slowed</span></footer>
+    <footer class="footnote"><button id="previous" aria-label="Previous exhibit">←</button><span id="position"></span><button id="next" aria-label="Next exhibit">→</button><button id="why" title="Book page (P)">Read the page <span aria-hidden="true">↗</span></button><span class="keys" aria-hidden="true">G guide · H hologram · B bench · R record · P page · ←/→ turn</span><span class="scale-note">Sizes illustrative · motion slowed</span></footer>
   </main>
   <dialog id="exhibits"><div class="dialog-header"><div><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h2>Fifty little revelations.</h2></div><button class="close" aria-label="Close exhibits">×</button></div><nav id="filters" aria-label="Topic categories"></nav><div id="topic-list"></div></dialog>
   <dialog id="labs"><div class="dialog-header"><div><p class="eyebrow">PART TWO · DEEP LABS</p><h2>Ten chapters, each a whole world.</h2></div><button class="close" aria-label="Close deep labs">×</button></div><p class="dialog-intro">When an exhibit leaves you wanting more, these labs go all the way: chaos, quantum flavours, spacetime, the sky in radio.</p><div id="lab-list" class="lab-list"></div></dialog>
   <dialog id="notes"><div class="dialog-header"><div><p class="eyebrow">SAVED ON THIS DEVICE</p><h2>My discoveries.</h2></div><button class="close" aria-label="Close discoveries">×</button></div><p class="dialog-intro">An exhibit is kept here after you test a prediction. This is your exploration trail, not a grade.</p><div id="note-list"></div><button id="clear-notes">Clear my trail</button></dialog>
-  <dialog id="explanation"><div class="dialog-header"><div><p class="eyebrow">LOOK A LITTLE CLOSER</p><h2 id="why-title"></h2></div><button class="close" aria-label="Close explanation">×</button></div><p id="why-copy"></p><div class="equation" id="equation"></div><h3>What this model leaves out</h3><p id="assumption"></p><a href="https://openstax.org/books/physics/pages/1-introduction" target="_blank" rel="noopener">Read the physics reference ↗</a><p class="privacy">Your exploration trail stays in this browser. No account needed.</p></dialog>
+  <dialog id="explanation" class="book"><div class="dialog-header"><div><p class="eyebrow" id="book-plate">LOOK A LITTLE CLOSER</p><h2 id="why-title"></h2></div><button class="close" aria-label="Close book page">×</button></div>
+    <div class="spread">
+      <article class="page page-left"><p id="why-copy" class="dropcap"></p><div class="equation" id="equation"></div><h3>Worked with your numbers</h3><ol id="worked" class="worked"></ol><h3>What this model leaves out</h3><p id="assumption"></p></article>
+      <article class="page page-right"><h3>Tweak table · double one thing</h3><table class="tweaks"><thead><tr><th>If you double</th><th>the result</th></tr></thead><tbody id="tweak-rows"></tbody></table><p class="page-note">Computed from the live model at your settings. ≈ marks a law that only holds near here.</p><h3>Try this</h3><ul id="try-list" class="try-list"></ul><a href="https://openstax.org/books/physics/pages/1-introduction" target="_blank" rel="noopener">Read the physics reference ↗</a></article>
+    </div><p class="privacy">Your exploration trail stays in this browser. No account needed.</p></dialog>
+  <section id="bench" class="bench" hidden aria-labelledby="bench-title"><div class="bench-head"><div><p class="eyebrow">EXPERIMENT BENCH</p><h2 id="bench-title">Change one thing. Record. Repeat.</h2></div><button class="close" id="bench-close" aria-label="Close experiment bench">×</button></div>
+    <p class="bench-intro">Record three or more readings while moving only one slider. The law finder fits your data.</p>
+    <div class="bench-actions"><button id="record" class="primary">● Record reading <kbd>R</kbd></button><button id="copy-csv">Copy CSV</button><button id="clear-bench">Clear</button></div>
+    <div class="bench-table-wrap"><table class="bench-table"><thead id="bench-head"></thead><tbody id="bench-rows"></tbody></table></div>
+    <div id="law" class="law" aria-live="polite"></div></section>
+  <div id="guide" class="guide" hidden><div class="guide-spot" id="guide-spot"></div><div class="guide-card" role="dialog" aria-modal="false" aria-labelledby="guide-title"><span class="eyebrow" id="guide-step"></span><h2 id="guide-title"></h2><p id="guide-body"></p><div class="guide-actions"><button id="guide-close">End tour</button><span></span><button id="guide-back">Back</button><button id="guide-next" class="primary">Next →</button></div></div></div>
+  <div id="toast" class="toast" role="status" hidden></div>
   <noscript>This interactive exhibit needs JavaScript. The <a href="https://openstax.org/books/physics/pages/1-introduction">free OpenStax physics book</a> works without this simulation.</noscript>
   <script type="module" src="./app.js"></script>
 </body>
