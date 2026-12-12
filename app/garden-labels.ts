@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type {ShrinePortal} from './garden-shrines';
 
-/** Screen-sized wayfinding, anchored above the actual shrine rather than to the HUD. */
+/** One quiet label for the doorway you are walking up to; the in-world banners and signpost do the rest. */
 export function buildPortalLabels(mount:HTMLElement,portals:ShrinePortal[],open:(id:string)=>void){
  const layer=document.createElement('div');layer.className='garden-portal-labels';mount.appendChild(layer);
  let focused='',last=0;const point=new T.Vector3();
@@ -36,7 +36,7 @@ export function buildPortalLabels(mount:HTMLElement,portals:ShrinePortal[],open:
     const x=Math.max(w/2+12,Math.min(width-w/2-12,item.x)),y=item.y;
     const compact=!expanded,box=compact?{left:x-60,right:x+60,top:y,bottom:y+h}:{left:x-w/2,right:x+w/2,top:y,bottom:y+h};
     const collides=boxes.some(b=>box.left<b.right&&box.right>b.left&&box.top<b.bottom&&box.bottom>b.top);
-    const visible=item.z>-1&&item.z<1&&item.x>0&&item.x<width&&item.y>-100&&y>74&&y<height-(narrow?215:125)&&!collides&&shown<(narrow?3:7);
+    const visible=item.z>-1&&item.z<1&&item.x>0&&item.x<width&&item.y>-100&&y>74&&y<height-(narrow?215:125)&&!collides&&(expanded||item.near)&&shown<1;
     item.button.hidden=!visible;if(!visible)continue;
     item.button.classList.toggle('is-near',expanded);item.button.classList.toggle('is-compact',!expanded);item.button.classList.add('is-below');item.button.style.width=compact?'':`${w}px`;item.button.style.left=`${x}px`;item.button.style.top=`${y}px`;
     boxes.push(box);shown++;

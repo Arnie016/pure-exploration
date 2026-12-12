@@ -58,18 +58,15 @@ export function LobbyGuide({worldCount}:{worldCount:number}){
  if(state==='waiting')return null;
  return <>
   {state==='open'?<section ref={card} className="lobby-guide" aria-labelledby="lobby-guide-title">
-   <button className="lg-close" aria-label="Fold the guide and wander the garden" onClick={fold}><X size={15}/></button>
-   <p className="lg-kicker">New here? This is the way in.</p>
+   <button className="lg-close" aria-label="Not now. Wander the garden" onClick={fold}><X size={15}/></button>
    <GrowingTree/>
-   <h2 id="lobby-guide-title">Every world grows on one tree.</h2>
-   <p className="lg-body">{worldCount} things Arnav built, from games and science labs to AI experiments, sorted into seven branches.</p>
-   <ul className="lg-branches" aria-label="The seven branches">{branches.map(b=><li key={b.label} style={{'--hue':b.hue} as CSSProperties}>{b.label}</li>)}</ul>
-   <ol className="lg-steps"><li>Open the tree</li><li>Pick a branch that sounds fun</li><li>Step into a world</li></ol>
+   <h2 id="lobby-guide-title">Explore all {worldCount} projects?</h2>
+   <p className="lg-body">Games, science labs and AI experiments, grown on one tree in seven branches. Pick a branch, open a world.</p>
    <div className="lg-actions">
     <button className="lg-primary" data-tree-cta onClick={openTree}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 20V12M12 12 5 7M12 12l7-5M12 12V4"/><circle cx="12" cy="3" r="2"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/></svg>Explore the tree</button>
-    <button ref={wander} className="lg-secondary" onClick={fold}>Wander the garden first</button>
+    <button ref={wander} className="lg-secondary" onClick={fold}>Not now</button>
    </div>
-   {tip&&<p className="lg-tip"><Heart size={13} fill="currentColor" aria-hidden="true"/><span>Every world is free. If one made your day, <a href={tip} target="_blank" rel="noopener noreferrer" onClick={()=>track('tip_open','garden')}>leave Arnav a tip</a>.</span></p>}
+   {tip&&<p className="lg-tip"><Heart size={12} fill="currentColor" aria-hidden="true"/><span>Every world is free. <a href={tip} target="_blank" rel="noopener noreferrer" onClick={()=>track('tip_open','garden')}>Leave Arnav a tip</a></span></p>}
   </section>
   :<button className="lobby-guide-chip" onClick={()=>setState('open')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 20V12M12 12 5 7M12 12l7-5M12 12V4"/></svg>Where do I start?</button>}
   {hint&&<p className="lg-hint" role="status">The tree lives here, whenever you want it.</p>}

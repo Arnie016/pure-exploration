@@ -1,0 +1,28 @@
+/* Tree map, organic edition: limbs and boughs in each region's hue, and a drawn medallion per project. */
+.exploration-map-paths .map-limb{fill:none;stroke:var(--region);stroke-width:18;stroke-linecap:round;stroke-dasharray:none!important;opacity:.5}
+.exploration-map-paths .map-bough{fill:none;stroke:var(--region);stroke-width:5;stroke-linecap:round;stroke-dasharray:none!important;opacity:.32;transition:opacity .25s}
+.exploration-map-paths .map-bough.is-active{opacity:.75}
+.map-region.map-region-soft{opacity:.045;stroke-width:420}
+.map-region.map-region-soft.is-active{opacity:.11}
+
+.map-medal{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:230px;padding:6px;border:0;background:none;color:#eadcc0;text-align:center;text-decoration:none;cursor:pointer;user-select:none;transition:opacity .25s,filter .25s}
+.map-medal-coin{position:relative;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;
+ color:color-mix(in srgb,var(--region) 55%,#fff6e4);
+ background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--region) 28%,#2a261f),#16140f 72%);
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--region) 70%,transparent),0 0 0 9px #16140fcc,0 0 0 10px color-mix(in srgb,var(--region) 30%,transparent),0 14px 30px #0008;
+ transition:transform .2s cubic-bezier(.2,1.4,.4,1),box-shadow .2s}
+.map-medal-coin svg{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--region) 55%,transparent))}
+.map-medal-coin>i{position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--region);color:#16140f;box-shadow:0 0 0 3px #16140f}
+.map-medal>strong{background:none!important;font:400 30px/1.05 'Instrument Serif',Georgia,serif;color:#f4e7cd;text-wrap:balance;text-shadow:0 2px 12px #000c}
+.map-medal>small{background:none!important;font-size:12px;letter-spacing:.3px;color:color-mix(in srgb,var(--region) 50%,#b9ad95)}
+.map-medal:hover .map-medal-coin,.map-medal:focus-visible .map-medal-coin,.map-medal.is-selected .map-medal-coin,.map-medal.is-mood .map-medal-coin{transform:scale(1.1);box-shadow:0 0 0 3px var(--region),0 0 0 9px #16140fcc,0 0 0 11px color-mix(in srgb,var(--region) 55%,transparent),0 0 46px color-mix(in srgb,var(--region) 45%,transparent)}
+.map-medal.is-explored .map-medal-coin{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--region) 50%,#3a3326),#1b1812 75%);color:#fff6e4}
+.map-medal:focus-visible{outline:2px solid #f2d29b;outline-offset:6px;border-radius:14px}
+/* Repositories are smaller coins with a dashed outer ring: they open GitHub, not a world. */
+.map-medal.is-workshop{width:200px;gap:8px}
+.map-medal.is-workshop .map-medal-coin{width:82px;height:82px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--region) 60%,transparent),0 10px 22px #0008}
+.map-medal.is-workshop .map-medal-coin::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--region) 40%,transparent)}
+.map-medal.is-workshop>strong{font-size:23px}
+.map-medal.is-dim{opacity:.3;filter:saturate(.4)}
+.exploration-map.has-mood .map-medal.map-world:not(.is-mood):not(.is-selected){opacity:.55;filter:saturate(.6)}
+@media(prefers-reduced-motion:reduce){.map-medal-coin{transition:none}}

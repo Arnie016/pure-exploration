@@ -1,14 +1,20 @@
 import * as T from 'three';
+import{spectralWaves,packWaves}from'./garden-fft';
 
-/** Art-directed surface, falling sheets and impact foam. No fluid solver or buoyancy. */
+/** Spectral (FFT) ripples drive the lake normals and the falling sheets; shaders stay art-directed on top. */
 export function gardenWater(clock:{value:number}){
  const daylight={value:0},sunDirection={value:new T.Vector3(-.4,1,.3).normalize()};
- const surface=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time:clock,daylight,sunDirection},
+ // One 64² Phillips-spectrum patch, evolved on the CPU and shared by every water material as a tileable texture.
+ const waves=spectralWaves({n:64,size:24}),pixels=new Uint8Array(64*64*4);waves.step(0);packWaves(waves,pixels);
+ const waveMap=new T.DataTexture(pixels,64,64,T.RGBAFormat);waveMap.wrapS=waveMap.wrapT=T.RepeatWrapping;waveMap.magFilter=waveMap.minFilter=T.LinearFilter;waveMap.needsUpdate=true;
+ const fft={value:waveMap};let tick=0;
+ const surface=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time:clock,daylight,sunDirection,fft},
   vertexShader:`uniform float time;varying vec3 vWorld;void main(){vec4 w=modelMatrix*vec4(position,1.);w.y+=sin(w.x*.47+w.z*.24+time*.62)*.026+sin(w.x*-.21+w.z*.63-time*.48)*.017+sin(w.x*.88+w.z*.71+time*.91)*.007;vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform float time;uniform float daylight;uniform vec3 sunDirection;varying vec3 vWorld;
+  fragmentShader:`uniform float time;uniform float daylight;uniform vec3 sunDirection;uniform sampler2D fft;varying vec3 vWorld;
    void main(){vec2 p=vWorld.xz;float a=p.x*.47+p.y*.24+time*.62,b=p.x*-.21+p.y*.63-time*.48,c=p.x*.88+p.y*.71+time*.91;
     vec2 gradient=vec2(.47,.24)*cos(a)*.026+vec2(-.21,.63)*cos(b)*.017+vec2(.88,.71)*cos(c)*.007;
-    gradient+=vec2(sin(p.y*2.3-time*.82),cos(p.x*1.8+time*.71))*.025;
+    vec4 w1=texture2D(fft,p/24.),w2=texture2D(fft,p/9.3+vec2(.37,.11));
+    gradient+=(w1.rg-.5)*.34+(w2.rg-.5)*.14;
     vec3 n=normalize(vec3(-gradient.x,1.,-gradient.y));
     vec3 eye=normalize(cameraPosition-vWorld);float fresnel=pow(1.-max(dot(n,eye),0.),3.);
     float spec=pow(max(dot(reflect(-normalize(sunDirection),n),eye),0.),100.);
@@ -21,20 +27,28 @@ export function gardenWater(clock:{value:number}){
     vec3 color=mix(deep,sky,.14+fresnel*.78)+vec3(.15,.36,.28)*caustic*.22+mix(vec3(.35,.62,.69),vec3(.9,.75,.48),daylight)*spec*.85;
     float bank=length(vec2(p.x/41.25,(p.y+54.)/25.));
     float shoreline=exp(-pow((bank-.98)*90.,2.))*(.2+.8*pow(.5+.5*sin(p.x*2.7+p.y*2.-time*.45),3.));
-    color+=vec3(.3,.48,.42)*shoreline*.23;
+    color+=vec3(.3,.48,.42)*shoreline*.23+vec3(.42,.6,.56)*w1.a*.09;
     gl_FragColor=vec4(color,.93);
    }`});
- const curtain=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time:clock},
-  vertexShader:`uniform float time;varying vec2 vUv;varying vec3 vWorld;void main(){vUv=uv;vec3 p=position;float fall=1.-uv.y;p.z+=sin(uv.x*23.+time*2.1+uv.y*7.)*.08*fall;p.x+=sin(time*1.4+uv.y*9.)*.035*fall;vec4 w=modelMatrix*vec4(p,1.);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform float time;varying vec2 vUv;varying vec3 vWorld;
-   void main(){float down=1.-vUv.y;float phase=sqrt(down+.05)*10.-time*3.4+vWorld.x*.071;
-    float strands=pow(.5+.5*sin(vUv.x*116.+sin(down*19.-time*1.7)*.55),3.);
-    float rush=pow(.5+.5*sin(phase*7.+vUv.x*23.),6.);
-    float veil=.5+.5*sin(vUv.x*39.+phase*1.6);
+ const curtain=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time:clock,fft},
+  vertexShader:`uniform float time;uniform sampler2D fft;varying vec2 vUv;varying vec3 vWorld;varying vec4 vWave;void main(){vUv=uv;vec3 p=position;float fall=1.-uv.y;
+   // The spectral patch scrolls down the sheet faster as the water accelerates (v grows with sqrt of the drop).
+   vec2 q=vec2(uv.x*.55,sqrt(fall+.04)*1.7-time*.55);vec4 wv=texture2D(fft,q);vWave=wv;
+   p.z+=(wv.b-.5)*.34*(.25+fall)+sin(uv.x*23.+time*2.1+uv.y*7.)*.03*fall;p.x+=(wv.r-.5)*.12*fall;
+   vec4 w=modelMatrix*vec4(p,1.);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform float time;uniform sampler2D fft;varying vec2 vUv;varying vec3 vWorld;varying vec4 vWave;
+   void main(){float down=1.-vUv.y;float speed=sqrt(down+.04);
+    vec4 a=texture2D(fft,vec2(vUv.x*.55+vWorld.x*.013,speed*1.7-time*.55)),b=texture2D(fft,vec2(vUv.x*1.9+.3,speed*4.2-time*1.35));
+    vec2 slope=(a.rg-.5)*1.1+(b.rg-.5)*.7;
+    // Stretch the spectral detail into vertical strands: water elongates as it falls.
+    float strands=pow(.5+.5*sin(vUv.x*96.+slope.x*9.+b.b*6.),3.);
+    float sheen=pow(clamp(.5+slope.y*1.6,0.,1.),5.);
+    float foam=clamp(a.a+b.a*.8,0.,1.);
     float edges=smoothstep(0.,.055,vUv.x)*(1.-smoothstep(.945,1.,vUv.x));
     float crest=1.-smoothstep(.0,.12,down);float impact=smoothstep(.72,1.,down);
-    vec3 color=mix(vec3(.08,.29,.32),vec3(.58,.83,.78),.18+strands*.45+rush*.23+crest*.2);
-    gl_FragColor=vec4(color,edges*(.38+strands*.23+veil*.1+impact*.11));
+    vec3 color=mix(vec3(.06,.25,.28),vec3(.6,.85,.8),.16+strands*.38+sheen*.3+crest*.2+foam*.35*down);
+    color+=vec3(.75,.92,.88)*foam*impact*.4;
+    gl_FragColor=vec4(color,edges*(.34+strands*.2+sheen*.12+foam*.18+impact*.14));
    }`});
  const impact=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time:clock},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
@@ -47,5 +61,8 @@ export function gardenWater(clock:{value:number}){
     gl_FragColor=vec4(.53,.81,.73,foam*.66);
    }`});
  surface.name='garden-water-surface';curtain.name='garden-water-curtain';impact.name='garden-water-impact';
- return{surface,curtain,impact,setDaylight(value:number,direction:T.Vector3){daylight.value=value;sunDirection.value.copy(direction);}};
+ return{surface,curtain,impact,waveMap,
+  /** Evolve the spectrum. Every other frame is plenty: the texture is sampled at several scales and speeds. */
+  update(seconds:number,motion=true){if(!motion||(tick++&1))return;waves.step(seconds*.85);packWaves(waves,pixels);waveMap.needsUpdate=true;},
+  setDaylight(value:number,direction:T.Vector3){daylight.value=value;sunDirection.value.copy(direction);}};
 }
